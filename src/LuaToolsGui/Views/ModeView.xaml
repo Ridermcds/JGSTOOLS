@@ -21,32 +21,19 @@
             <StackPanel MaxWidth="760" Margin="8,16,16,8">
 
                 <!-- Header -->
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <StackPanel>
-                        <TextBlock
-                            FontSize="22"
-                            FontWeight="Bold"
-                            Text="{x:Static res:Strings.Mode_Title}" />
-                        <TextBlock
-                            Margin="0,2,0,0"
-                            FontSize="13"
-                            Foreground="#9ca3af"
-                            Text="{x:Static res:Strings.Mode_Subtitle}" />
-                    </StackPanel>
-                    <ui:Button
-                        Grid.Column="1"
-                        VerticalAlignment="Top"
-                        Command="{Binding CheckForUpdatesCommand}"
-                        Content="{x:Static res:Strings.Mode_CheckForUpdates}"
-                        Icon="{ui:SymbolIcon ArrowSync24}"
-                        IsEnabled="{Binding NotBusy}" />
-                </Grid>
+                <StackPanel>
+                    <TextBlock
+                        FontSize="22"
+                        FontWeight="Bold"
+                        Text="{x:Static res:Strings.Mode_Title}" />
+                    <TextBlock
+                        Margin="0,2,0,0"
+                        FontSize="13"
+                        Foreground="#9ca3af"
+                        Text="{x:Static res:Strings.Mode_Subtitle}" />
+                </StackPanel>
 
-                <!-- Mode cards -->
+                <!-- Mode cards (BetterSteamTools only) -->
                 <ItemsControl Margin="0,18,0,0" ItemsSource="{Binding Cards}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
@@ -120,29 +107,6 @@
                                                         Text="{x:Static res:Strings.Mode_Recommended}" />
                                                 </StackPanel>
                                             </Border>
-                                            <!-- BST: electric cyan-blue "CloudRedirect Support" badge. -->
-                                            <Border
-                                                Margin="6,0,0,0"
-                                                Padding="7,2"
-                                                VerticalAlignment="Center"
-                                                Background="#2038bdf8"
-                                                CornerRadius="4"
-                                                Visibility="{Binding SupportsCloudRedirect, Converter={StaticResource BoolToVis}}">
-                                                <StackPanel Orientation="Horizontal">
-                                                    <ui:SymbolIcon
-                                                        VerticalAlignment="Center"
-                                                        FontSize="10"
-                                                        Foreground="#38bdf8"
-                                                        Symbol="Cloud24" />
-                                                    <TextBlock
-                                                        Margin="4,0,0,0"
-                                                        VerticalAlignment="Center"
-                                                        FontSize="10.5"
-                                                        FontWeight="SemiBold"
-                                                        Foreground="#38bdf8"
-                                                        Text="{x:Static res:Strings.Mode_CloudRedirectSupport}" />
-                                                </StackPanel>
-                                            </Border>
                                         </StackPanel>
                                         <TextBlock
                                             Margin="0,6,0,0"
@@ -160,7 +124,6 @@
                                     <StackPanel
                                         Grid.Column="1"
                                         VerticalAlignment="Center">
-                                        <!-- Hidden on the active Custom card: nothing to install or update there. -->
                                         <ui:Button
                                             HorizontalAlignment="Stretch"
                                             HorizontalContentAlignment="Center"
@@ -179,108 +142,15 @@
             </StackPanel>
         </ScrollViewer>
 
-        <!-- Fixed bottom dock: separator + CloudRedirect add-on + shared progress. -->
+        <!-- Fixed bottom dock: shared progress while installing/switching -->
         <StackPanel Grid.Row="1" MaxWidth="760" Margin="8,0,16,16">
-
-                <!-- Divider between the scrolling mode cards and the docked add-on. -->
-                <Border Height="1" Margin="0,0,0,14" Background="{DynamicResource SubtleBorderBrush}" />
-
-                <!-- CloudRedirect add-on: a feature of the BST build. Locked (dimmed, buttons
-                      disabled) unless BetterSteamTools is the active mode. -->
-                <Border
-                    Margin="0,0,0,0"
-                    Padding="18"
-                    Background="{DynamicResource CardSurfaceBrush}"
-                    BorderBrush="{DynamicResource SubtleBorderBrush}"
-                    BorderThickness="1"
-                    CornerRadius="12">
-                    <Border.Style>
-                        <Style TargetType="Border">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding CloudRedirectUnlocked}" Value="False">
-                                    <Setter Property="Opacity" Value="0.55" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Border.Style>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel>
-                            <StackPanel Orientation="Horizontal">
-                                <ui:SymbolIcon
-                                    VerticalAlignment="Center"
-                                    Foreground="#38bdf8"
-                                    Symbol="Cloud24" />
-                                <TextBlock
-                                    Margin="10,0,0,0"
-                                    VerticalAlignment="Center"
-                                    FontSize="15"
-                                    FontWeight="SemiBold"
-                                    Text="CloudRedirect" />
-                            </StackPanel>
-                            <TextBlock
-                                Margin="0,6,0,0"
-                                FontSize="12"
-                                Foreground="#7c8593"
-                                Text="{x:Static res:Strings.Mode_CloudRedirect_AddonDesc}"
-                                TextWrapping="Wrap" />
-                            <TextBlock
-                                Margin="0,6,0,0"
-                                FontSize="12.5"
-                                Foreground="#9ca3af"
-                                Text="{Binding CloudRedirectStatusText}"
-                                TextWrapping="Wrap" />
-                        </StackPanel>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <ui:Button
-                                MinWidth="96"
-                                HorizontalAlignment="Stretch"
-                                HorizontalContentAlignment="Center"
-                                Command="{Binding ToggleCloudRedirectCommand}"
-                                Content="{Binding CloudRedirectToggleText}"
-                                IsEnabled="{Binding CanUseCloudRedirect}" />
-                            <ui:Button
-                                Margin="0,8,0,0"
-                                HorizontalAlignment="Stretch"
-                                HorizontalContentAlignment="Center"
-                                Command="{Binding OpenLuaCloudCommand}"
-                                Content="{x:Static res:Strings.LuaCloud_Button}"
-                                Icon="{ui:SymbolIcon CloudArrowUp24}"
-                                IsEnabled="{Binding CanUseCloudRedirect}" />
-                            <ui:Button
-                                Margin="0,8,0,0"
-                                HorizontalAlignment="Stretch"
-                                HorizontalContentAlignment="Center"
-                                Command="{Binding UpdateCloudRedirectCommand}"
-                                Content="{x:Static res:Strings.Mode_Btn_Update}"
-                                Icon="{ui:SymbolIcon ArrowSync24}"
-                                IsEnabled="{Binding CanUseCloudRedirect}"
-                                Visibility="{Binding ShowCloudRedirectUpdate, Converter={StaticResource BoolToVis}}" />
-                            <ui:Button
-                                Margin="0,8,0,0"
-                                HorizontalAlignment="Stretch"
-                                HorizontalContentAlignment="Center"
-                                Command="{Binding ManageCloudRedirectCommand}"
-                                Content="{x:Static res:Strings.Mode_CloudRedirect_Manage}"
-                                Icon="{ui:SymbolIcon Cloud24}"
-                                IsEnabled="{Binding CanUseCloudRedirect}"
-                                Visibility="{Binding ShowCloudRedirectManage, Converter={StaticResource BoolToVis}}" />
-                        </StackPanel>
-                    </Grid>
-                </Border>
-
-                <!-- Shared progress while installing/switching -->
-                <ProgressBar
-                    Height="6"
-                    Margin="0,2,0,0"
-                    IsIndeterminate="{Binding IsProgressIndeterminate}"
-                    Maximum="100"
-                    Value="{Binding Progress}"
-                    Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
-
+            <ProgressBar
+                Height="6"
+                Margin="0,2,0,0"
+                IsIndeterminate="{Binding IsProgressIndeterminate}"
+                Maximum="100"
+                Value="{Binding Progress}"
+                Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
         </StackPanel>
 
         <!-- Steam-shutdown confirmation overlay (covers the whole page, both rows) -->
@@ -324,93 +194,6 @@
                             Command="{Binding ConfirmInstallCommand}"
                             Content="{x:Static res:Strings.Mode_CloseSteamContinue}"
                             Icon="{ui:SymbolIcon Power24}" />
-                    </StackPanel>
-                </StackPanel>
-            </Border>
-        </Grid>
-
-        <!-- LuaCloud popup: paste a key or fetch it with the signed-in account -->
-        <Grid
-            Grid.Row="0"
-            Grid.RowSpan="2"
-            Background="#B3090B0E"
-            Visibility="{Binding IsLuaCloudOpen, Converter={StaticResource BoolToVis}}">
-            <Border
-                Width="440"
-                Margin="8"
-                Padding="20"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                Background="{DynamicResource ElevatedSurfaceBrush}"
-                BorderBrush="{DynamicResource SubtleBorderBrush}"
-                BorderThickness="1"
-                CornerRadius="12">
-                <StackPanel>
-                    <StackPanel Orientation="Horizontal">
-                        <ui:SymbolIcon
-                            VerticalAlignment="Center"
-                            Foreground="#38bdf8"
-                            Symbol="CloudArrowUp24" />
-                        <TextBlock
-                            Margin="10,0,0,0"
-                            VerticalAlignment="Center"
-                            FontSize="16"
-                            FontWeight="Bold"
-                            Text="{x:Static res:Strings.LuaCloud_Button}" />
-                    </StackPanel>
-                    <TextBlock
-                        Margin="0,8,0,0"
-                        FontSize="12.5"
-                        Foreground="#9ca3af"
-                        Text="{x:Static res:Strings.LuaCloud_Desc}"
-                        TextWrapping="Wrap" />
-                    <TextBlock
-                        Margin="0,10,0,0"
-                        FontSize="12.5"
-                        Text="{Binding LuaCloudStatus}"
-                        TextWrapping="Wrap">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="Foreground" Value="{DynamicResource AccentLightTextBrush}" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding LuaCloudError}" Value="True">
-                                        <Setter Property="Foreground" Value="#f87171" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
-                    <Grid Margin="0,14,0,0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <ui:PasswordBox
-                            Password="{Binding LuaCloudKey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                            PlaceholderText="{x:Static res:Strings.LuaCloud_KeyPlaceholder}" />
-                        <ui:Button
-                            Grid.Column="1"
-                            Margin="8,0,0,0"
-                            Appearance="Primary"
-                            Command="{Binding SaveLuaCloudKeyCommand}"
-                            Content="{x:Static res:Strings.LuaCloud_SaveKey}"
-                            IsEnabled="{Binding LuaCloudIdle}" />
-                    </Grid>
-                    <ui:Button
-                        Margin="0,10,0,0"
-                        HorizontalAlignment="Stretch"
-                        HorizontalContentAlignment="Center"
-                        Command="{Binding FetchLuaCloudKeyCommand}"
-                        Content="{x:Static res:Strings.LuaCloud_GetMyKey}"
-                        Icon="{ui:SymbolIcon Person24}"
-                        IsEnabled="{Binding LuaCloudIdle}" />
-                    <StackPanel
-                        Margin="0,16,0,0"
-                        HorizontalAlignment="Right"
-                        Orientation="Horizontal">
-                        <ui:Button
-                            Command="{Binding CloseLuaCloudCommand}"
-                            Content="{x:Static res:Strings.LuaCloud_Close}" />
                     </StackPanel>
                 </StackPanel>
             </Border>

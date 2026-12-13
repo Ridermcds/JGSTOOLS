@@ -299,6 +299,13 @@ public class PluginAddService(
     /// </remarks>
     private async Task DownloadAsync(long appId, AddState state, SourceRow row)
     {
+        if (!access.IsGameUnlocked(appId))
+        {
+            state.Error = LockedMessage(appId);
+            state.InstallFailed = true;
+            PluginLog.Log($"PluginAdd.Download appid={appId} source='{row.Name}' -> BLOCKED (game locked)");
+            return;
+        }
         if (state.Busy) return;
         state.Busy = true;
         state.Error = null;

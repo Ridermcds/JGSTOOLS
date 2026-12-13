@@ -1,3 +1,4 @@
+#if ADMIN_BUILD
 using System.Windows.Input;
 using LuaToolsGui.ViewModels;
 
@@ -41,3 +42,4 @@ public partial class AdminLoginView : Wpf.Ui.Controls.FluentWindow
         }
     }
 }
+#endif

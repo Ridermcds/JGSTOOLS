@@ -315,12 +315,11 @@ public partial class ModeViewModel : ObservableObject
         return root is not null && File.Exists(Path.Combine(root, def.HiddenUnlessFile));
     }
 
-    /// <summary>Rebuild the visible card list (hidden modes appear only when revealed). Preserves
-    /// existing cards so their bound state isn't reset; adds/removes as visibility changes.</summary>
+    /// <summary>Rebuild the visible card list (only BetterSteamTools is displayed).</summary>
     private void SyncCards()
     {
         var visible = _unlocker.Modes
-            .Where(IsModeVisible)
+            .Where(d => d.Mode == UnlockerMode.Bst)
             .ToList();
 
         // Remove cards no longer visible.
@@ -355,7 +354,7 @@ public partial class ModeViewModel : ObservableObject
             await _unlocker.DetectActiveModeAsync();
         }
 
-        // Re-evaluate which cards are visible (hidden modes appear only when revealed).
+        // Re-evaluate which cards are visible (BetterSteamTools only).
         SyncCards();
 
         var active = _unlocker.SelectedMode;
@@ -372,9 +371,6 @@ public partial class ModeViewModel : ObservableObject
                 Apply(card, new ModeState(card.Mode, ModeStatus.NotInstalled, IsActive: false, null));
             }
         }
-
-        // Bottom CloudRedirect add-on panel (locked unless BST is the active mode).
-        await RefreshCloudRedirectAsync(forceRefresh);
     }
 
     private DateTime _lastCheck;

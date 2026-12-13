@@ -1,3 +1,4 @@
+#if ADMIN_BUILD
 using System.Collections.ObjectModel;
 using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -63,9 +64,9 @@ public sealed class RedeemCodeRowViewModel
 }
 
 /// <summary>
-/// ViewModel for the Admin Panel: searchable Games/DLC catalog picker (powered by GameCatalogService),
-/// per-game PB-{appId}-XXXX-XXXX random code generator (1 or batch of 5), code table with Copy/Revoke,
-/// and PC-wide Unlock All / Re-Lock All / Logout Admin controls.
+/// ViewModel for the Admin Panel (compiled ONLY in <c>ADMIN_BUILD</c>): searchable Games/DLC catalog picker,
+/// per-game PB-{appId}-XXXX-XXXX random code generator (1 or batch of 5) with automatic Supabase sync when
+/// configured, code table with Copy/Revoke, and PC-wide Unlock All / Re-Lock All / Logout Admin controls.
 /// </summary>
 public partial class AdminPanelViewModel : ObservableObject
 {
@@ -103,7 +104,8 @@ public partial class AdminPanelViewModel : ObservableObject
         : "Select a base game or DLC above to generate redeem codes.";
 
     public string CatalogStatsLabel =>
-        $"Catalog loaded: {_catalog.GameCount:N0} games · {_catalog.DlcCount:N0} DLCs";
+        $"Catalog loaded: {_catalog.GameCount:N0} games · {_catalog.DlcCount:N0} DLCs"
+        + (_access.IsOnlineValidationEnabled ? " · Supabase Sync ON" : " · Local Mode");
 
     // ── Access & Code Summary State ─────────────────────────────────
     [ObservableProperty] private bool _isAllGamesUnlocked;
@@ -200,19 +202,20 @@ public partial class AdminPanelViewModel : ObservableObject
     private bool CanGenerateForSelection() => SelectedCatalogItem is not null;
 
     [RelayCommand(CanExecute = nameof(CanGenerateForSelection))]
-    private void GenerateSingleCode()
+    private async Task GenerateSingleCodeAsync()
     {
         if (!_access.IsAdminLoggedIn || SelectedCatalogItem is not { } item) return;
-        var entry = _access.GenerateCodeForGame(item.AppId, item.Name, item.IsDlc);
-        StatusBanner = $"Generated {entry.Code} for {item.Name} (AppID: {item.AppId}).";
+        var (codes, _, syncNote) = await _access.GenerateAndSyncCodesAsync(item.AppId, item.Name, item.IsDlc, 1);
+        if (codes.Count > 0)
+            StatusBanner = $"Generated {codes[0].Code} for {item.Name} (AppID: {item.AppId}) — {syncNote}";
     }
 
     [RelayCommand(CanExecute = nameof(CanGenerateForSelection))]
-    private void GenerateBatchCodes()
+    private async Task GenerateBatchCodesAsync()
     {
         if (!_access.IsAdminLoggedIn || SelectedCatalogItem is not { } item) return;
-        var batch = _access.GenerateCodesForGame(item.AppId, item.Name, item.IsDlc, 5);
-        StatusBanner = $"Generated {batch.Count} codes for {item.Name} (AppID: {item.AppId}).";
+        var (codes, _, syncNote) = await _access.GenerateAndSyncCodesAsync(item.AppId, item.Name, item.IsDlc, 5);
+        StatusBanner = $"Generated {codes.Count} codes for {item.Name} (AppID: {item.AppId}) — {syncNote}";
     }
 
     [RelayCommand]
@@ -232,11 +235,12 @@ public partial class AdminPanelViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void RevokeCode(RedeemCodeRowViewModel? row)
+    private async Task RevokeCodeAsync(RedeemCodeRowViewModel? row)
     {
         if (row is null || !_access.IsAdminLoggedIn) return;
-        if (_access.RevokeCode(row.Code))
-            StatusBanner = $"Revoked and removed code {row.Code}.";
+        var (removed, note) = await _access.RevokeCodeAsync(row.Code);
+        if (removed)
+            StatusBanner = $"Revoked {row.Code} ({note})";
     }
 
     [RelayCommand]
@@ -265,3 +269,4 @@ public partial class AdminPanelViewModel : ObservableObject
         RequestClose?.Invoke();
     }
 }
+#endif

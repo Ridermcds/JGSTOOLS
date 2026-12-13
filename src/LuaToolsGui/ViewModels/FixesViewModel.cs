@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.IO.Compression;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -119,11 +119,12 @@ public partial class FixesViewModel : PagedListViewModel<FixGameCardVm>
     private readonly ManifestJobFactory jobs;
     private readonly SteamLibraryService library;
     private readonly SteamService steam;
+    private readonly AccessControlService access;
 
     public FixesViewModel(
         LuaToolsApiClient api, AuthService auth, CoverCache covers, ToastService toast,
         SettingsService settings, DownloadQueue queue, ManifestJobFactory jobs,
-        SteamLibraryService library, SteamService steam)
+        SteamLibraryService library, SteamService steam, AccessControlService access)
     {
         this.api = api;
         this.auth = auth;
@@ -134,11 +135,15 @@ public partial class FixesViewModel : PagedListViewModel<FixGameCardVm>
         this.jobs = jobs;
         this.library = library;
         this.steam = steam;
+        this.access = access;
         InitPageSize(settings.FixesPageSize);
     }
 
     /// <summary>Set by App so a guest hitting a download is sent through the Discord sign-in flow.</summary>
     public Func<Task>? RequestSignIn { get; set; }
+
+    /// <summary>Set by App: redirect to Add Game redeem modal when an action hits a locked game.</summary>
+    public Action<long>? RequestUnlockGame { get; set; }
 
     // The master list; the displayed page slice lives in the base's Items collection.
     private List<FixGameCardVm> _allGames = [];
@@ -312,6 +317,13 @@ public partial class FixesViewModel : PagedListViewModel<FixGameCardVm>
     /// </summary>
     public async Task OpenForAppIdAsync(long appId)
     {
+        if (!access.IsGameUnlocked(appId))
+        {
+            toast.Show("Game Locked", $"AppID {appId} is locked. Claim a redeem code to unlock fixes for this game.", error: true);
+            RequestUnlockGame?.Invoke(appId);
+            return;
+        }
+
         if (_allGames.Count == 0)
             await LoadAsync();
 
@@ -469,9 +481,17 @@ public partial class FixesViewModel : PagedListViewModel<FixGameCardVm>
     /// </summary>
     private async Task RunDownload(FixItemVm fix, string slot)
     {
-        if (await PromptSignInIfGuestAsync(Resources.Strings.Fixes_SignIn)) return;
         if (SelectedGame is not { } game) return;
         if (!long.TryParse(game.AppId, out long appId)) return;
+
+        if (!access.IsGameUnlocked(appId))
+        {
+            toast.Show("Game Locked", $"\"{game.Name}\" (AppID: {appId}) is locked. Claim a redeem code to unlock fixes.", error: true);
+            RequestUnlockGame?.Invoke(appId);
+            return;
+        }
+
+        if (await PromptSignInIfGuestAsync(Resources.Strings.Fixes_SignIn)) return;
 
         // The Fix button is disabled for uninstalled games, but the flyout's snapshot can be stale by
         // now (and nothing stops a programmatic caller). Cheap local check, so do it before queueing

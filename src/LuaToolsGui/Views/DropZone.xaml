@@ -4,91 +4,159 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:res="clr-namespace:LuaToolsGui.Resources"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     xmlns:vm="clr-namespace:LuaToolsGui.ViewModels"
     d:DataContext="{d:DesignInstance Type=vm:DropInstallViewModel}"
-    AllowDrop="True"
-    DragEnter="OnDragEnter"
-    DragLeave="OnDragLeave"
-    DragOver="OnDragOver"
-    Drop="OnDrop"
+    AllowDrop="False"
     mc:Ignorable="d">
 
-    <Grid>
-        <!-- The drop box -->
-        <Border
-            MinHeight="92"
-            Padding="18,16"
-            CornerRadius="12"
-            SnapsToDevicePixels="True">
-            <Border.Style>
-                <Style TargetType="Border">
-                    <Setter Property="Background" Value="{DynamicResource CardSurfaceBrush}" />
-                    <Setter Property="BorderBrush" Value="{DynamicResource SubtleBorderBrush}" />
-                    <Setter Property="BorderThickness" Value="1.4" />
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding IsDragOver}" Value="True">
-                            <Setter Property="Background" Value="{DynamicResource AccentSoftFillBrush}" />
-                            <Setter Property="BorderBrush" Value="{DynamicResource AccentPrimaryBrush}" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </Border.Style>
-
-            <StackPanel
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                Orientation="Horizontal">
-                <ui:SymbolIcon
+    <ui:Card
+        Padding="18,16"
+        Background="{DynamicResource CardSurfaceBrush}"
+        BorderBrush="{DynamicResource SubtleBorderBrush}"
+        BorderThickness="1">
+        <StackPanel>
+            <!-- Card Header -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border
+                    Width="36"
+                    Height="36"
                     VerticalAlignment="Center"
-                    FontSize="22"
-                    Foreground="{DynamicResource AccentTextBrush}"
-                    Symbol="ArrowDownload24" />
-                <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                    Background="{DynamicResource AccentSoftFillBrush}"
+                    BorderBrush="{DynamicResource AccentSoftBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                    <ui:SymbolIcon
+                        FontSize="18"
+                        Foreground="{DynamicResource AccentTextBrush}"
+                        Symbol="Key24" />
+                </Border>
+                <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
                     <TextBlock
-                        FontSize="13.5"
+                        FontSize="14"
                         FontWeight="SemiBold"
                         Foreground="{DynamicResource TextPrimaryBrush}"
-                        Text="{x:Static res:Strings.Drop_Title}" />
-                    <!-- The box also takes a dragged SteamDB / Steam store link (installs that appid)                         a separate line because Drop_Title is already translated into 29 languages and
-                         rewording it would leave every one of them describing the old behaviour. -->
+                        Text="Claim Game / DLC Redeem Code" />
                     <TextBlock
                         Margin="0,2,0,0"
                         FontSize="11.5"
                         Foreground="{DynamicResource TextSecondaryBrush}"
-                        Text="{x:Static res:Strings.Drop_LinkHint}" />
+                        Text="Enter your redeem code to unlock a game (+ all DLCs) or standalone DLC on this PC." />
+                </StackPanel>
+            </Grid>
 
-                    <!-- Alternative to dragging: pick files from a dialog. Reuses the same install path. -->
-                    <ui:Button
-                        Margin="0,8,0,0"
-                        Padding="10,5"
-                        HorizontalAlignment="Left"
-                        Click="OnBrowseClick"
-                        Content="{x:Static res:Strings.Drop_BrowseFiles}"
-                        FontSize="11.5"
-                        Icon="{ui:SymbolIcon FolderOpen24}" />
+            <!-- Redeem Code Input + Primary Claim CTA -->
+            <Grid Margin="0,12,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ui:TextBox
+                    x:Name="ClaimCodeBox"
+                    CharacterCasing="Upper"
+                    FontFamily="Consolas"
+                    FontSize="13.5"
+                    Icon="{ui:SymbolIcon Key24}"
+                    IsEnabled="{Binding NotBusy}"
+                    KeyDown="ClaimCodeBox_KeyDown"
+                    PlaceholderText="PB-APPID-XXXX-XXXX"
+                    Text="{Binding CodeInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <ui:Button
+                    Grid.Column="1"
+                    Margin="8,0,0,0"
+                    Padding="16,8"
+                    Appearance="Primary"
+                    Command="{Binding ClaimCodeCommand}"
+                    Content="Claim Code"
+                    FontSize="12.5"
+                    FontWeight="SemiBold"
+                    Icon="{ui:SymbolIcon LockOpen24}"
+                    IsEnabled="{Binding NotBusy}" />
+            </Grid>
 
-                    <!-- Result banner (inline under the hint) -->
-                    <TextBlock
-                        Margin="0,8,0,0"
-                        FontSize="12"
-                        Text="{Binding ResultText}"
-                        TextWrapping="Wrap"
-                        Visibility="{Binding HasResult, Converter={StaticResource BoolToVis}}">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="Foreground" Value="#34d399" />
+            <!-- Status / Error Confirmation Banner -->
+            <Border
+                Margin="0,12,0,0"
+                Padding="12,10"
+                BorderThickness="1"
+                CornerRadius="8"
+                Visibility="{Binding HasFeedback, Converter={StaticResource BoolToVis}}">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="{DynamicResource StatusSuccessFillBrush}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource StatusSuccessBorderBrush}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsError}" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource StatusDangerFillBrush}" />
+                                <Setter Property="BorderBrush" Value="{DynamicResource StatusDangerBorderBrush}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <ui:SymbolIcon VerticalAlignment="Center" FontSize="16">
+                        <ui:SymbolIcon.Style>
+                            <Style TargetType="ui:SymbolIcon">
+                                <Setter Property="Symbol" Value="CheckmarkCircle24" />
+                                <Setter Property="Foreground" Value="{DynamicResource StatusSuccessTextBrush}" />
                                 <Style.Triggers>
-                                    <DataTrigger Binding="{Binding ResultFailed}" Value="True">
-                                        <Setter Property="Foreground" Value="#f0a868" />
+                                    <DataTrigger Binding="{Binding IsError}" Value="True">
+                                        <Setter Property="Symbol" Value="Warning24" />
+                                        <Setter Property="Foreground" Value="{DynamicResource StatusDangerTextBrush}" />
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
-                </StackPanel>
-            </StackPanel>
-        </Border>
-    </Grid>
+                        </ui:SymbolIcon.Style>
+                    </ui:SymbolIcon>
+
+                    <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center">
+                        <TextBlock
+                            FontSize="12.5"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource StatusSuccessTextBrush}"
+                            Text="{Binding ClaimedHeaderLabel}"
+                            TextWrapping="Wrap"
+                            Visibility="{Binding HasClaimedApp, Converter={StaticResource BoolToVis}}" />
+                        <TextBlock
+                            Margin="0,1,0,0"
+                            FontSize="12"
+                            Text="{Binding FeedbackMessage}"
+                            TextWrapping="Wrap">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{DynamicResource StatusSuccessTextBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsError}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource StatusDangerTextBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+
+                    <ui:Button
+                        Grid.Column="2"
+                        Padding="12,6"
+                        VerticalAlignment="Center"
+                        Appearance="Primary"
+                        Command="{Binding OpenClaimedInAddGameCommand}"
+                        Content="Open in Add Game"
+                        FontSize="12"
+                        Icon="{ui:SymbolIcon ArrowRight24}"
+                        Visibility="{Binding HasClaimedApp, Converter={StaticResource BoolToVis}}" />
+                </Grid>
+            </Border>
+        </StackPanel>
+    </ui:Card>
 </UserControl>

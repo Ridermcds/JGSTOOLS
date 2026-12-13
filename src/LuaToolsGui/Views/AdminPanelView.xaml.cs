@@ -1,3 +1,4 @@
+#if ADMIN_BUILD
 using LuaToolsGui.ViewModels;
 
 namespace LuaToolsGui.Views;
@@ -16,3 +17,4 @@ public partial class AdminPanelView : Wpf.Ui.Controls.FluentWindow
         Closed += (_, _) => _vm.Detach();
     }
 }
+#endif

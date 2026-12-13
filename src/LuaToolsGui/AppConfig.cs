@@ -6,9 +6,15 @@ namespace LuaToolsGui;
 /// </summary>
 public static class AppConfig
 {
-    public const string SupabaseUrl = "https://db.lua.tools";
+    // Project B Unlocker online redeem key Supabase configuration (rest/v1/redeem_keys).
+    // Defaults to empty strings so local fallback works seamlessly until configured.
+    public const string SupabaseUrl = "";
+    public const string SupabaseAnonKey = "";
 
-    public const string SupabaseAnonKey =
+    // Upstream auth/usage Supabase configuration used by AuthService and LuaToolsApiClient.
+    public const string AuthSupabaseUrl = "https://db.lua.tools";
+
+    public const string AuthSupabaseAnonKey =
         "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3NzYwMzkzNzYsImV4cCI6MTg5MzQ1NjAwMCwicm9sZSI6ImFub24iLCJpc3MiOiJzdXBhYmFzZSJ9.f_-K38u3odjltP-g_67FVmG32Vg-_-k-lNBvIaVUVBM";
 
     public const string ApiBaseUrl = "https://lua.tools";

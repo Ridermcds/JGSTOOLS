@@ -26,40 +26,61 @@ public partial class SettingsViewModel : ObservableObject
     private readonly AccessControlService _access;
 
     // ── Access Control & Admin ──────────────────────────────────────
+#if ADMIN_BUILD
+    public bool IsAdminBuild => true;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(AccessStatusLabel))]
     private bool _isAllGamesUnlocked;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(AccessStatusLabel))]
-    private int _unlockedAppCount;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(AccessStatusLabel))]
     [NotifyPropertyChangedFor(nameof(AdminButtonText))]
     private bool _isAdminLoggedIn;
-
-    public string AccessStatusLabel => IsAdminLoggedIn
-        ? "Admin Session Active (All games unlocked)"
-        : IsAllGamesUnlocked
-            ? "All Games Unlocked on This PC"
-            : UnlockedAppCount > 0
-                ? $"Per-Game Mode ({UnlockedAppCount} game/DLC unlocked)"
-                : "Per-Game Lock Active (Redeem a code per game)";
 
     public string AdminButtonText => IsAdminLoggedIn ? "Open Admin Panel" : "Admin Login";
 
     /// <summary>Set by App: open Admin Login dialog (or Admin Panel directly when already authenticated).</summary>
     public Action? RequestOpenAdmin { get; set; }
+#else
+    public bool IsAdminBuild => false;
+    public string AdminButtonText => "";
+#endif
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AccessStatusLabel))]
+    private int _unlockedAppCount;
+
+    public string AccessStatusLabel =>
+#if ADMIN_BUILD
+        IsAdminLoggedIn
+            ? "Admin Session Active (All games unlocked)"
+            : IsAllGamesUnlocked
+                ? "All Games Unlocked on This PC"
+                : UnlockedAppCount > 0
+                    ? $"Per-Game Mode ({UnlockedAppCount} game/DLC unlocked)"
+                    : "Per-Game Lock Active (Redeem a code per game)";
+#else
+        UnlockedAppCount > 0
+            ? $"Per-Game License Active ({UnlockedAppCount} game/DLC unlocked on this PC)"
+            : "Per-Game License Lock Active (Claim a redeem code to unlock a game)";
+#endif
 
     [RelayCommand]
-    private void OpenAdmin() => RequestOpenAdmin?.Invoke();
+    private void OpenAdmin()
+    {
+#if ADMIN_BUILD
+        RequestOpenAdmin?.Invoke();
+#endif
+    }
 
     private void SyncAccessState()
     {
-        IsAllGamesUnlocked = _access.IsAllGamesUnlocked;
         UnlockedAppCount = _access.UnlockedAppCount;
+#if ADMIN_BUILD
+        IsAllGamesUnlocked = _access.IsAllGamesUnlocked;
         IsAdminLoggedIn = _access.IsAdminLoggedIn;
+#endif
     }
 
     private void OnAccessStateChanged()

@@ -7,10 +7,14 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
-    <AssemblyName>ProjectBUnlocker</AssemblyName>
-    <AssemblyTitle>Project B Unlocker</AssemblyTitle>
-    <Product>Project B Unlocker</Product>
-    <Title>Project B Unlocker</Title>
+    <AssemblyName Condition="!$(DefineConstants.Contains('ADMIN_BUILD'))">ProjectBUnlocker</AssemblyName>
+    <AssemblyName Condition="$(DefineConstants.Contains('ADMIN_BUILD'))">ProjectBUnlocker-Admin</AssemblyName>
+    <AssemblyTitle Condition="!$(DefineConstants.Contains('ADMIN_BUILD'))">Project B Unlocker</AssemblyTitle>
+    <AssemblyTitle Condition="$(DefineConstants.Contains('ADMIN_BUILD'))">Project B Unlocker (Admin)</AssemblyTitle>
+    <Product Condition="!$(DefineConstants.Contains('ADMIN_BUILD'))">Project B Unlocker</Product>
+    <Product Condition="$(DefineConstants.Contains('ADMIN_BUILD'))">Project B Unlocker (Admin)</Product>
+    <Title Condition="!$(DefineConstants.Contains('ADMIN_BUILD'))">Project B Unlocker</Title>
+    <Title Condition="$(DefineConstants.Contains('ADMIN_BUILD'))">Project B Unlocker (Admin)</Title>
     <Authors>Project B</Authors>
     <Company>JGS</Company>
     <Description>Project B Unlocker - Supported by JGS</Description>
@@ -20,7 +24,7 @@
     <StartupObject>LuaToolsGui.Program</StartupObject>
     <!-- Vendored SAM.API (ThirdParty/SAM) marshals Steam's native strings through pointers. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <!-- Single-file executable packaging: emit a single clean ProjectBUnlocker.exe on publish
+    <!-- Single-file executable packaging: emit a single clean exe on publish
          with zero loose DLLs, PDBs, or satellite language folders. -->
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
@@ -29,6 +33,16 @@
     <DebugType>none</DebugType>
     <DebugSymbols>false</DebugSymbols>
   </PropertyGroup>
+
+  <!-- Customer builds omit Admin XAML/BAML views and Admin ViewModels completely from the binary. -->
+  <ItemGroup Condition="!$(DefineConstants.Contains('ADMIN_BUILD'))">
+    <Page Remove="Views\AdminLoginView.xaml" />
+    <Page Remove="Views\AdminPanelView.xaml" />
+    <Compile Remove="Views\AdminLoginView.xaml.cs" />
+    <Compile Remove="Views\AdminPanelView.xaml.cs" />
+    <Compile Remove="ViewModels\AdminLoginViewModel.cs" />
+    <Compile Remove="ViewModels\AdminPanelViewModel.cs" />
+  </ItemGroup>
 
   <!-- UseWindowsForms (for the tray NotifyIcon) injects WinForms into the implicit global usings, which
        collides with WPF types (Application, UserControl, DragEventArgs…). We reference WinForms fully

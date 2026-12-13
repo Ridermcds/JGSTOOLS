@@ -103,17 +103,24 @@ public partial class DownloadViewModel : ObservableObject
     /// <summary>Set by App: navigate to Manage and open this appid's detail (the install banner's "Reveal").</summary>
     public Action<long>? NavigateToGame { get; set; }
 
+#if ADMIN_BUILD
     /// <summary>Set by App: open Admin Login (or Admin Panel directly if already signed in as Admin).</summary>
     public Action? RequestOpenAdmin { get; set; }
 
-    // ── Per-Game + Auto-DLC Access Control ──────────────────────────
+    public bool IsAdminBuild => true;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(AdminButtonLabel))]
     private bool _isAdminLoggedIn;
 
     public string AdminButtonLabel => IsAdminLoggedIn ? "Admin Panel" : "Admin Login";
+#else
+    public bool IsAdminBuild => false;
+    public string AdminButtonLabel => "";
+#endif
 
-    /// <summary>True when the currently loaded game/DLC card is unlocked (direct, parent base game, all-games, or admin).</summary>
+    // ── Per-Game + Auto-DLC Access Control ──────────────────────────
+    /// <summary>True when the currently loaded game/DLC card is unlocked (direct, parent base game, or admin).</summary>
     public bool IsSelectedGameUnlocked => Details is not null && _access.IsGameUnlocked(Details.AppId);
     public string SelectedGameLockLabel => IsSelectedGameUnlocked ? "Unlocked" : "Locked";
 
@@ -160,7 +167,7 @@ public partial class DownloadViewModel : ObservableObject
     [RelayCommand]
     private async Task RedeemTopBarCodeAsync()
     {
-        var outcome = _access.RedeemCodeForGame(TopRedeemCodeInput, expectedAppId: null);
+        var outcome = await _access.RedeemCodeForGameAsync(TopRedeemCodeInput, expectedAppId: null);
         IsTopRedeemError = !outcome.IsSuccess;
         TopRedeemFeedback = outcome.Message;
 
@@ -177,7 +184,7 @@ public partial class DownloadViewModel : ObservableObject
     [RelayCommand]
     private async Task SubmitModalRedeemAsync()
     {
-        var outcome = _access.RedeemCodeForGame(ModalRedeemCodeInput, expectedAppId: RedeemModalAppId);
+        var outcome = await _access.RedeemCodeForGameAsync(ModalRedeemCodeInput, expectedAppId: RedeemModalAppId);
         IsModalRedeemError = !outcome.IsSuccess;
         ModalRedeemFeedback = outcome.Message;
 
@@ -205,7 +212,12 @@ public partial class DownloadViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void OpenAdminLogin() => RequestOpenAdmin?.Invoke();
+    private void OpenAdminLogin()
+    {
+#if ADMIN_BUILD
+        RequestOpenAdmin?.Invoke();
+#endif
+    }
 
     private void OpenRedeemModal(long appId, string? gameName, bool isDlc, Func<Task>? onUnlocked = null)
     {
@@ -237,7 +249,9 @@ public partial class DownloadViewModel : ObservableObject
 
     private void SyncAccessState()
     {
+#if ADMIN_BUILD
         IsAdminLoggedIn = _access.IsAdminLoggedIn;
+#endif
         OnPropertyChanged(nameof(IsSelectedGameUnlocked));
         OnPropertyChanged(nameof(SelectedGameLockLabel));
         RefreshSearchResultBadges();

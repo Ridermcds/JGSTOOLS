@@ -603,7 +603,8 @@
                         Appearance="Secondary"
                         Command="{Binding OpenAdminCommand}"
                         Content="{Binding AdminButtonText}"
-                        Icon="{ui:SymbolIcon ShieldKeyhole24}" />
+                        Icon="{ui:SymbolIcon ShieldKeyhole24}"
+                        Visibility="{Binding IsAdminBuild, Converter={StaticResource BoolToVis}}" />
                 </Grid>
             </Border>
 

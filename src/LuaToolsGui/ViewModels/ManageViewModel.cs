@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Media;
@@ -184,6 +184,7 @@ public partial class ManageViewModel : PagedListViewModel<LuaTileViewModel>
     private readonly ToastService _toast;
     private readonly SettingsService _settings;
     private readonly SteamlessService _steamless;
+    private readonly AccessControlService _access;
 
     private List<LuaTileViewModel> _all = [];
     private CancellationTokenSource? _prefetchCts;
@@ -193,6 +194,9 @@ public partial class ManageViewModel : PagedListViewModel<LuaTileViewModel>
 
     /// <summary>Set by App so "Manage Build" can open this game on the Builds page.</summary>
     public Action<long>? NavigateToBuilds { get; set; }
+
+    /// <summary>Set by App: redirect to Add Game redeem modal when an action hits a locked game.</summary>
+    public Action<long>? RequestUnlockGame { get; set; }
 
     // Paging (Items/PageSize/CurrentPage/…), the filtered slice, refresh cooldown, IsLoading/EmptyMessage
     // and the empty-state gating all live in PagedListViewModel<LuaTileViewModel>.
@@ -275,7 +279,7 @@ public partial class ManageViewModel : PagedListViewModel<LuaTileViewModel>
 
     public ManageViewModel(SteamService steam, SteamAppListCache appList, SteamAppInfoCache appInfo,
         CoverCache covers, ToastService toast, SettingsService settings,
-        SteamlessService steamless)
+        SteamlessService steamless, AccessControlService access)
     {
         _steam = steam;
         _appList = appList;
@@ -284,7 +288,18 @@ public partial class ManageViewModel : PagedListViewModel<LuaTileViewModel>
         _toast = toast;
         _settings = settings;
         _steamless = steamless;
+        _access = access;
         InitPageSize(settings.ManagePageSize);
+    }
+
+    private bool EnsureGameUnlocked(long appId, string? gameName = null)
+    {
+        if (_access.IsGameUnlocked(appId)) return true;
+
+        string label = string.IsNullOrWhiteSpace(gameName) ? $"AppID {appId}" : $"{gameName} (AppID: {appId})";
+        _toast.Show("Game Locked", $"{label} is locked. Claim a redeem code to unlock it.", error: true);
+        RequestUnlockGame?.Invoke(appId);
+        return false;
     }
 
     partial void OnSearchTextChanged(string value) => ApplyFilter();
@@ -299,6 +314,8 @@ public partial class ManageViewModel : PagedListViewModel<LuaTileViewModel>
     /// </summary>
     public async Task OpenDetailForAppIdAsync(long appId)
     {
+        if (!EnsureGameUnlocked(appId)) return;
+
         var tile = _all.FirstOrDefault(t => t.AppId == appId);
         if (tile is null)
         {
@@ -344,14 +361,22 @@ public partial class ManageViewModel : PagedListViewModel<LuaTileViewModel>
 
     /// <summary>Open this game on the Builds page (switch build, inspect depots/manifests, edit).</summary>
     [RelayCommand]
-    private void ManageBuild(LuaTileViewModel tile) => NavigateToBuilds?.Invoke(tile.AppId);
+    private void ManageBuild(LuaTileViewModel tile)
+    {
+        if (!EnsureGameUnlocked(tile.AppId, tile.Name)) return;
+        NavigateToBuilds?.Invoke(tile.AppId);
+    }
 
     /// <summary>Set by App. Opens the launch-option editor for a game (appid, name).</summary>
     public Action<long, string>? OpenLaunchOptions { get; set; }
 
     /// <summary>Edit this game's Steam launch options (the entries behind the Play button).</summary>
     [RelayCommand]
-    private void EditLaunchOptions(LuaTileViewModel tile) => OpenLaunchOptions?.Invoke(tile.AppId, tile.Name);
+    private void EditLaunchOptions(LuaTileViewModel tile)
+    {
+        if (!EnsureGameUnlocked(tile.AppId, tile.Name)) return;
+        OpenLaunchOptions?.Invoke(tile.AppId, tile.Name);
+    }
 
     [RelayCommand]
     private static void OpenStorePage(LuaTileViewModel tile) =>
@@ -373,7 +398,11 @@ public partial class ManageViewModel : PagedListViewModel<LuaTileViewModel>
     }
 
     [RelayCommand]
-    private void Update(LuaTileViewModel tile) => NavigateToAdd?.Invoke(tile.AppId);
+    private void Update(LuaTileViewModel tile)
+    {
+        if (!EnsureGameUnlocked(tile.AppId, tile.Name)) return;
+        NavigateToAdd?.Invoke(tile.AppId);
+    }
 
     // ── Steamless: remove SteamStub DRM ──────────────────────────────
     [ObservableProperty]
@@ -389,6 +418,7 @@ public partial class ManageViewModel : PagedListViewModel<LuaTileViewModel>
     private async Task RemoveDrm(LuaTileViewModel? tile)
     {
         if (tile is null || IsBusy) return;
+        if (!EnsureGameUnlocked(tile.AppId, tile.Name)) return;
 
         var confirm = MessageBox.Show(
             Resources.Strings.Manage_Steamless_Confirm_Body,

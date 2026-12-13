@@ -210,7 +210,7 @@
                 </StackPanel>
             </Border>
 
-            <!-- Drag-and-drop install -->
+            <!-- Claim Game / DLC Redeem Code -->
             <views:DropZone Margin="0,14,0,0" DataContext="{Binding Drop}" />
 
             <!-- Recently added -->
@@ -274,8 +274,5 @@
             </StackPanel>
         </StackPanel>
     </ScrollViewer>
-
-    <!-- Drag-and-drop overwrite confirm (the DropZone's own flow), page-spanning. -->
-    <views:ConfirmOverlay DataContext="{Binding Drop}" />
     </Grid>
 </UserControl>

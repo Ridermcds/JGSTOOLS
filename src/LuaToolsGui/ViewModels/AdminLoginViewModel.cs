@@ -1,3 +1,4 @@
+#if ADMIN_BUILD
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LuaToolsGui.Services;
@@ -54,3 +55,4 @@ public partial class AdminLoginViewModel : ObservableObject
     [RelayCommand]
     private void Cancel() => RequestClose?.Invoke();
 }
+#endif

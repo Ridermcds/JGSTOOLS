@@ -31,7 +31,9 @@ public static class Program
         // Register the luatools:// protocol handler so browser links can open the app.
         Services.ProtocolService.Register();
 
-        // Check if we were launched with a luatools:// protocol URL.
+        // Check if we were launched with a luatools:// protocol URL or launcher flag.
+        // Local file-drop arguments (.lua / .manifest / .zip) are intentionally ignored so
+        // drag-and-drop file installation cannot bypass per-game redeem code enforcement.
         string? protocolUrl = null;
         bool startMinimized = false;
         bool trayLocked = false;
@@ -51,6 +53,7 @@ public static class Program
                 {
                     trayLocked = true;
                 }
+                // Any other argument (including local file paths) is ignored.
             }
         }
 

@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text.Json;
@@ -106,11 +106,11 @@ public class LuaToolsApiClient(AuthService auth, SteamAppInfoCache appInfo, Cove
         {
             // Count today's rows without fetching them: HEAD + Prefer: count=exact → Content-Range header.
             var todayUtc = DateTime.UtcNow.Date.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'");
-            string url = $"{AppConfig.SupabaseUrl}/rest/v1/user_downloads" +
+            string url = $"{AppConfig.AuthSupabaseUrl}/rest/v1/user_downloads" +
                          $"?select=appid&downloaded_at=gte.{Uri.EscapeDataString(todayUtc)}";
 
             var req = new HttpRequestMessage(HttpMethod.Head, url);
-            req.Headers.TryAddWithoutValidation("apikey", AppConfig.SupabaseAnonKey);
+            req.Headers.TryAddWithoutValidation("apikey", AppConfig.AuthSupabaseAnonKey);
             req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", await auth.GetValidAccessTokenAsync());
             req.Headers.TryAddWithoutValidation("Prefer", "count=exact");
 

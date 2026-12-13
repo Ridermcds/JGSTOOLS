@@ -89,7 +89,7 @@ public class AuthService
         string challenge = Base64Url(SHA256.HashData(Encoding.ASCII.GetBytes(verifier)));
 
         string authorizeUrl =
-            $"{AppConfig.SupabaseUrl}/auth/v1/authorize?provider=discord" +
+            $"{AppConfig.AuthSupabaseUrl}/auth/v1/authorize?provider=discord" +
             $"&redirect_to={Uri.EscapeDataString(AppConfig.OAuthCallbackUrl)}" +
             $"&code_challenge={challenge}&code_challenge_method=s256";
 
@@ -153,13 +153,13 @@ public class AuthService
 
     private async Task<SupabaseSession> VerifyMagicTokenAsync(string tokenHash, CancellationToken ct)
     {
-        var req = new HttpRequestMessage(HttpMethod.Post, $"{AppConfig.SupabaseUrl}/auth/v1/verify")
+        var req = new HttpRequestMessage(HttpMethod.Post, $"{AppConfig.AuthSupabaseUrl}/auth/v1/verify")
         {
             Content = new StringContent(
                 JsonSerializer.Serialize(new { type = "magiclink", token_hash = tokenHash }),
                 Encoding.UTF8, "application/json"),
         };
-        req.Headers.Add("apikey", AppConfig.SupabaseAnonKey);
+        req.Headers.Add("apikey", AppConfig.AuthSupabaseAnonKey);
 
         var res = await _http.SendAsync(req, ct);
         string body = await res.Content.ReadAsStringAsync(ct);
@@ -213,13 +213,13 @@ public class AuthService
 
     private async Task<SupabaseSession> ExchangeCodeAsync(string code, string verifier, CancellationToken ct)
     {
-        var req = new HttpRequestMessage(HttpMethod.Post, $"{AppConfig.SupabaseUrl}/auth/v1/token?grant_type=pkce")
+        var req = new HttpRequestMessage(HttpMethod.Post, $"{AppConfig.AuthSupabaseUrl}/auth/v1/token?grant_type=pkce")
         {
             Content = new StringContent(
                 JsonSerializer.Serialize(new { auth_code = code, code_verifier = verifier }),
                 Encoding.UTF8, "application/json"),
         };
-        req.Headers.Add("apikey", AppConfig.SupabaseAnonKey);
+        req.Headers.Add("apikey", AppConfig.AuthSupabaseAnonKey);
 
         var res = await _http.SendAsync(req, ct);
         string body = await res.Content.ReadAsStringAsync(ct);
@@ -255,13 +255,13 @@ public class AuthService
 
     private async Task RefreshAsync()
     {
-        var req = new HttpRequestMessage(HttpMethod.Post, $"{AppConfig.SupabaseUrl}/auth/v1/token?grant_type=refresh_token")
+        var req = new HttpRequestMessage(HttpMethod.Post, $"{AppConfig.AuthSupabaseUrl}/auth/v1/token?grant_type=refresh_token")
         {
             Content = new StringContent(
                 JsonSerializer.Serialize(new { refresh_token = _refreshToken }),
                 Encoding.UTF8, "application/json"),
         };
-        req.Headers.Add("apikey", AppConfig.SupabaseAnonKey);
+        req.Headers.Add("apikey", AppConfig.AuthSupabaseAnonKey);
 
         var res = await _http.SendAsync(req);
         string body = await res.Content.ReadAsStringAsync();

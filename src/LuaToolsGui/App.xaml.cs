@@ -58,6 +58,8 @@ public partial class App : Application
                 services.AddSingleton<HubcapService>();
                 services.AddSingleton<UpdateService>();
                 services.AddSingleton<GameCatalogService>();
+                services.AddSingleton<HardwareIdService>();
+                services.AddSingleton<OnlineRedeemService>();
                 services.AddSingleton<AccessControlService>();
                 // Central download queue. Singleton + hosted service (same pattern as HttpServerService
                 // below): the hosted lifetime runs the scheduler pump, and view models resolve the same
@@ -78,8 +80,10 @@ public partial class App : Application
                 services.AddSingleton<ManageViewModel>();
                 services.AddSingleton<BuildsViewModel>();
                 services.AddTransient<LaunchOptionsViewModel>(); // one per dialog
-                services.AddTransient<AdminLoginViewModel>();    // one per dialog
-                services.AddTransient<AdminPanelViewModel>();    // one per dialog
+#if ADMIN_BUILD
+                services.AddTransient<AdminLoginViewModel>();    // one per dialog (Admin build only)
+                services.AddTransient<AdminPanelViewModel>();    // one per dialog (Admin build only)
+#endif
                 services.AddSingleton<HomeViewModel>();
                 services.AddSingleton<ModeViewModel>();
                 services.AddSingleton<FixesViewModel>();
@@ -320,12 +324,21 @@ public partial class App : Application
 
         var download = _host.Services.GetRequiredService<DownloadViewModel>();
 
-        // Admin Login → Admin Panel flow (reachable from the Add Game lock screen and Settings).
+#if ADMIN_BUILD
+        // Admin Login → Admin Panel flow (compiled in ADMIN_BUILD only).
         Action openAdmin = () => Dispatcher.Invoke(() => OpenAdminFlow(window));
         download.RequestOpenAdmin = openAdmin;
         settingsVm.RequestOpenAdmin = openAdmin;
+#endif
 
         var manage = _host.Services.GetRequiredService<ManageViewModel>();
+        var fixes = _host.Services.GetRequiredService<FixesViewModel>();
+
+        // Redirect locked game actions from Manage/Fixes straight to Add Game's per-game redeem modal.
+        Action<long> unlockInAdd = appId =>
+            Dispatcher.Invoke(() => { window.NavigateToAdd(); _ = download.OpenRedeemModalForAppIdAsync(appId); });
+        manage.RequestUnlockGame = unlockInAdd;
+        fixes.RequestUnlockGame = unlockInAdd;
 
         // Manage page "Update" → go to the Add page pre-seeded with that appid.
         manage.NavigateToAdd = appId =>
@@ -385,17 +398,12 @@ public partial class App : Application
         // Depot download queues one item covering the whole selection; show the user where it went.
         builds.RequestShowDownloads = () => Dispatcher.Invoke(window.NavigateToDownloads);
 
-        // Dragging a SteamDB / Steam store link onto either drop box installs that appid. Routed through
-        // HandleProtocolUrl rather than calling ProtocolInstall directly, so a dropped link and
-        // luatools://install/<id> are literally the same path and can't drift apart later.
-        // DropInstallViewModel is transient, so Home and Add each hold their own instance.
-        Func<long, Task> installByAppId = appId =>
-        {
-            Dispatcher.Invoke(() => HandleProtocolUrl($"luatools://install/{appId}"));
-            return Task.CompletedTask;
-        };
-        home.Drop.InstallByAppId = installByAppId;
-        download.Drop.InstallByAppId = installByAppId;
+        // Claim Game / DLC Redeem Code card "Open in Add Game" → navigate to Add Game and load that AppID.
+        // File-drop and dragged-link installations are disabled.
+        Action<int> openClaimedInAdd = appId =>
+            Dispatcher.Invoke(() => { window.NavigateToAdd(); _ = download.SelectAppIdAsync(appId); });
+        home.Drop.OpenInAddGame = openClaimedInAdd;
+        download.Drop.OpenInAddGame = openClaimedInAdd;
 
         // Home dashboard cells → section navigation.
         home.NavigateToPlugin = () => Dispatcher.Invoke(window.NavigateToPlugin);
@@ -487,7 +495,8 @@ public partial class App : Application
         _ = _host.Services.GetRequiredService<DepotCacheMigrationService>().RunAsync();
     }
 
-    /// <summary>Open Admin Login first when not authenticated, then open the Admin Panel.</summary>
+#if ADMIN_BUILD
+    /// <summary>Open Admin Login first when not authenticated, then open the Admin Panel (Admin build only).</summary>
     private void OpenAdminFlow(MainWindow mainWindow)
     {
         var access = _host.Services.GetRequiredService<AccessControlService>();
@@ -509,6 +518,7 @@ public partial class App : Application
         };
         panel.ShowDialog();
     }
+#endif
 
     protected override async void OnExit(ExitEventArgs e)
     {
@@ -604,10 +614,24 @@ public partial class App : Application
                 }
                 break;
             case "manage":
+                if (!access.IsGameUnlocked(appId.Value))
+                {
+                    window.NavigateToAdd();
+                    toast.Show("Game Locked", $"AppID {appId.Value} is locked. Enter a redeem code to manage this game.", error: true);
+                    _ = download.OpenRedeemModalForAppIdAsync(appId.Value);
+                    break;
+                }
                 window.NavigateToManage();
                 _ = manage.OpenDetailForAppIdAsync(appId.Value);
                 break;
             case "fix":
+                if (!access.IsGameUnlocked(appId.Value))
+                {
+                    window.NavigateToAdd();
+                    toast.Show("Game Locked", $"AppID {appId.Value} is locked. Enter a redeem code to access fixes for this game.", error: true);
+                    _ = download.OpenRedeemModalForAppIdAsync(appId.Value);
+                    break;
+                }
                 window.NavigateToFixes();
                 _ = fixes.OpenForAppIdAsync(appId.Value);
                 break;

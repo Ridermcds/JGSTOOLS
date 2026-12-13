@@ -236,6 +236,10 @@ public class HttpServerService : IHostedService
     /// usage, FastFetch auto-download). Uses services only; the app window is never touched.</summary>
     private async Task<(int, string)> HandleAdd(long appId, HttpListenerRequest req)
     {
+        var access = _services.GetRequiredService<AccessControlService>();
+        if (!access.IsGameUnlocked(appId))
+            return (403, JsonErr($"This game (AppID: {appId}) is locked. Open Project B Unlocker and redeem a code to unlock it."));
+
         // The store page passes the game name it already displays, so PluginAddService can skip a
         // lua.tools /details lookup. Best-effort: a missing/blank name just falls back to a fetch.
         string? name = null;
@@ -293,6 +297,10 @@ public class HttpServerService : IHostedService
     /// <summary>Plugin picked a source by name (FastFetch-off path) → download+install it headlessly.</summary>
     private async Task<(int, string)> HandleAddSource(long appId, HttpListenerRequest req)
     {
+        var access = _services.GetRequiredService<AccessControlService>();
+        if (!access.IsGameUnlocked(appId))
+            return (403, JsonErr($"This game (AppID: {appId}) is locked. Open Project B Unlocker and redeem a code to unlock it."));
+
         string body;
         using (var reader = new StreamReader(req.InputStream, req.ContentEncoding))
             body = await reader.ReadToEndAsync();
@@ -313,6 +321,10 @@ public class HttpServerService : IHostedService
 
     private async Task<(int, string)> HandleCheckSources(long appId)
     {
+        var access = _services.GetRequiredService<AccessControlService>();
+        if (!access.IsGameUnlocked(appId))
+            return (403, JsonErr($"This game (AppID: {appId}) is locked. Open Project B Unlocker and redeem a code to unlock it."));
+
         // Dynamic source list from the app's real manifest backend (same call the app's
         // DownloadViewModel uses). Sources have no per-source URL. Downloads go through
         // the app's authenticated proxy by source NAME (see HandleDownload).
@@ -458,6 +470,10 @@ public class HttpServerService : IHostedService
     /// <summary>Open the Fixes page for a game (same as the fix:// protocol).</summary>
     private (int, string) HandleOpenFix(long appId)
     {
+        var access = _services.GetRequiredService<AccessControlService>();
+        if (!access.IsGameUnlocked(appId))
+            return (403, JsonErr($"This game (AppID: {appId}) is locked. Open Project B Unlocker and redeem a code to unlock it."));
+
         return OnUiThread(() =>
         {
             var window = _services.GetRequiredService<MainWindow>();

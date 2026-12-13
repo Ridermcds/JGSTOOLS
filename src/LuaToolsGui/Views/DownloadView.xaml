@@ -166,7 +166,8 @@
                     Command="{Binding OpenAdminLoginCommand}"
                     Content="{Binding AdminButtonLabel}"
                     FontSize="12"
-                    Icon="{ui:SymbolIcon ShieldKeyhole24}" />
+                    Icon="{ui:SymbolIcon ShieldKeyhole24}"
+                    Visibility="{Binding IsAdminBuild, Converter={StaticResource BoolToVis}}" />
             </Grid>
 
             <!-- Compact top "Have a Redeem Code?" quick-unlock bar -->
@@ -776,16 +777,6 @@
                                     </Border>
 
                                     <ui:Button
-                                        Grid.Column="3"
-                                        Margin="0,0,8,0"
-                                        Padding="8,5"
-                                        Command="{Binding OpenDiscordCommand}"
-                                        Content="{x:Static res:Strings.Add_Discord}"
-                                        FontSize="11.5"
-                                        ToolTip="{x:Static res:Strings.Add_JoinDiscord}"
-                                        Visibility="{Binding DiscordUrl, Converter={StaticResource NullToCollapsed}}" />
-
-                                    <ui:Button
                                         Grid.Column="4"
                                         Appearance="Primary"
                                         Command="{Binding DownloadCommand}"
@@ -996,15 +987,6 @@
                     TextAlignment="Center"
                     TextWrapping="Wrap" />
             </StackPanel>
-
-            <!-- Already have files? Drag them in -->
-            <TextBlock
-                Margin="0,24,0,0"
-                FontSize="13"
-                FontWeight="SemiBold"
-                Foreground="#d1d5db"
-                Text="{x:Static res:Strings.Add_AlreadyHaveFiles}" />
-            <views:DropZone Margin="0,8,0,0" DataContext="{Binding Drop}" />
         </StackPanel>
     </ScrollViewer>
 
@@ -1104,9 +1086,6 @@
         </Border>
     </Grid>
 
-    <!-- Drag-and-drop overwrite confirm (the DropZone's own flow), page-spanning. -->
-    <views:ConfirmOverlay DataContext="{Binding Drop}" />
-
     <!-- =========================================================================
          Per-Game Redeem Code Modal Overlay (opens on Download/Add/Install of a locked game or DLC)
          ========================================================================= -->
@@ -1114,7 +1093,7 @@
         Background="#CC090B0E"
         Visibility="{Binding IsRedeemModalOpen, Converter={StaticResource BoolToVis}}">
 
-        <!-- Subtle Admin Login trigger in the top-right corner -->
+        <!-- Subtle Admin Login trigger in the top-right corner (Admin build only) -->
         <ui:Button
             Margin="0,16,20,0"
             Padding="12,6"
@@ -1125,7 +1104,8 @@
             Content="{Binding AdminButtonLabel}"
             FontSize="12"
             Icon="{ui:SymbolIcon ShieldKeyhole24}"
-            Opacity="0.88" />
+            Opacity="0.88"
+            Visibility="{Binding IsAdminBuild, Converter={StaticResource BoolToVis}}" />
 
         <!-- Centered Modal Redeem Card -->
         <ui:Card
@@ -1233,7 +1213,7 @@
                     FontWeight="SemiBold"
                     Icon="{ui:SymbolIcon LockOpen24}" />
 
-                <!-- Secondary Actions: Cancel & Subtle Admin Login -->
+                <!-- Secondary Actions: Cancel & Subtle Admin Login (Admin build only) -->
                 <Grid Margin="0,10,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -1254,7 +1234,8 @@
                         Command="{Binding OpenAdminLoginCommand}"
                         Content="{Binding AdminButtonLabel}"
                         FontSize="12"
-                        Icon="{ui:SymbolIcon ShieldKeyhole24}" />
+                        Icon="{ui:SymbolIcon ShieldKeyhole24}"
+                        Visibility="{Binding IsAdminBuild, Converter={StaticResource BoolToVis}}" />
                 </Grid>
 
                 <!-- Error / Status Feedback Banner -->
