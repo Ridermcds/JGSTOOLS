@@ -1,15 +1,16 @@
 name: Release
 
-# Actions tab -> Release -> Run workflow -> type the version (e.g. 1.4.0).
-# Runs the tests, publishes + packs (as build-release.ps1 does locally), uploads the Velopack release as a DRAFT v<version>
-# with placeholder notes. Write the notes on GitHub, then hit Publish: that creates the tag on the
-# commit you ran it from, and only then do users get the update.
+# Actions tab -> Release -> Run workflow -> type the version (e.g. 1.1.3).
+# Runs the full Windows unit test suite, publishes the single-file ProjectBUnlocker.exe
+# with the embedded encrypted Steam catalogs, zips it into ProjectBUnlocker-SingleFile.zip,
+# and publishes GitHub Release v<version> with the zip attached.
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version, e.g. 1.4.0'
+        description: 'Version, e.g. 1.1.3'
         required: true
+        default: '1.1.3'
 
 permissions:
   contents: write
@@ -18,55 +19,71 @@ jobs:
   release:
     runs-on: windows-latest
     env:
-      # NOT "VERSION": MSBuild reads env vars as properties, so VERSION=v1.3.4 became the test
-      # project's package version and broke its restore (MSB4181, no other error).
+      # NOT "VERSION": MSBuild reads env vars as properties.
       RELEASE_VERSION: ${{ inputs.version }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
 
-      # 8 = the runtime the app/tests target; 10 = the SDK we build with locally.
       - uses: actions/setup-dotnet@v4
-        id: dotnet
         with:
           dotnet-version: |
             8.0.x
-            10.0.x
-
-      # Build with the same SDK major as local dev (the runner image defaults to a newer one).
-      # No global.json in the repo, so pin it just for this run.
-      - name: Pin SDK
-        run: dotnet new globaljson --sdk-version ${{ steps.dotnet.outputs.dotnet-version }} --roll-forward latestPatch
-
-      # Keep in step with the Velopack PackageReference in LuaToolsGui.csproj.
-      - name: Install vpk
-        run: dotnet tool install -g vpk --version 1.2.0
 
       - name: Test
         run: dotnet test LuaToolsGui.sln -c Release
 
-      # Same publish + pack as the local (gitignored) build-release.ps1. -p:Version keeps the exe's
-      # version in step with the package. obj/bin must go first: Test just built them at the csproj
-      # version, and satellite (translation) DLLs left at that version crash the app on startup.
-      - name: Build
+      - name: Publish single-file executable
         shell: pwsh
         run: |
           $v = $env:RELEASE_VERSION.TrimStart('v')
           Remove-Item src/LuaToolsGui/obj, src/LuaToolsGui/bin -Recurse -Force -ErrorAction SilentlyContinue
-          dotnet publish src/LuaToolsGui/LuaToolsGui.csproj -c Release -o publish -p:Version=$v
+          dotnet publish src/LuaToolsGui/LuaToolsGui.csproj -c Release -r win-x64 --no-self-contained -p:SelfContained=false -p:Version=$v
           if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed ($LASTEXITCODE)" }
-          vpk pack --packId LuaTools --packVersion $v --packDir publish --mainExe LuaTools.exe `
-            --framework net8-x64-desktop --icon src/LuaToolsGui/icon.ico
-          if ($LASTEXITCODE -ne 0) { throw "vpk pack failed ($LASTEXITCODE)" }
 
-      - name: Upload
+          $pubDir = "src/LuaToolsGui/bin/Release/net8.0-windows/win-x64/publish"
+          $files = Get-ChildItem -Path $pubDir -Force
+          Write-Host "Publish directory contents:"
+          $files | Format-Table Name, Length
+          if ($files.Count -ne 1 -or $files[0].Name -ne "ProjectBUnlocker.exe") {
+            throw "Expected only ProjectBUnlocker.exe in publish directory, found: $($files.Name -join ', ')"
+          }
+
+          Compress-Archive -Path "$pubDir/ProjectBUnlocker.exe" -DestinationPath "ProjectBUnlocker-SingleFile.zip" -CompressionLevel Optimal -Force
+          Get-Item "ProjectBUnlocker-SingleFile.zip" | Format-Table Name, Length
+
+      - name: Create or update GitHub Release
         shell: pwsh
         run: |
           $v = $env:RELEASE_VERSION.TrimStart('v')
-          vpk upload github --outputDir Releases --repoUrl "https://github.com/${{ github.repository }}" `
-            --token $env:GH_TOKEN --tag "v$v" --releaseName "v$v" --targetCommitish "${{ github.sha }}"
-          if ($LASTEXITCODE -ne 0) { throw "vpk upload failed ($LASTEXITCODE)" }
+          $tag = "v$v"
+          $notes = @'
+          ## Project B Unlocker __TAG__ — Supported by JGS
 
-      - name: Placeholder notes
-        shell: bash
-        run: gh release edit "v${RELEASE_VERSION#v}" --notes "Release notes loading 👀"
+          ### What's Included
+          - **Single-File Windows Executable (`ProjectBUnlocker.exe`)**: Zero loose DLLs, PDBs, or satellite language folders (requires .NET 8 Desktop Runtime x64 on Windows).
+          - **Full Encrypted Steam Catalogs Embedded In-Memory**:
+            - **202,824 base games** (`games_catalog.enc`, Brotli + AES-256-GCM)
+            - **65,374 DLC entries** (`dlc_catalog.enc`, Brotli + AES-256-GCM)
+            - Decrypted purely in memory at startup with automatic longest-prefix parent-DLC inference and live Steam DLC mapping.
+          - **Per-Game + Auto-DLC Redeem Code System**:
+            - `PB-{AppId}-XXXX-XXXX` code generation (single or batch of 5) in the Admin Panel with searchable Games/DLC catalog picker.
+            - Redeeming a base game code automatically unlocks all of its DLCs; standalone DLC codes unlock only that DLC.
+            - Per-game lock badges, top quick-redeem bar, modal redeem overlay, and anti-bypass enforcement.
+
+          ### Usage
+          1. Download and extract `ProjectBUnlocker.exe` from `ProjectBUnlocker-SingleFile.zip`.
+          2. Run `ProjectBUnlocker.exe` on Windows x64 (.NET 8 Desktop Runtime).
+          '@ -replace '__TAG__', $tag
+
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag ProjectBUnlocker-SingleFile.zip --clobber
+            gh release edit $tag --title "Project B Unlocker $tag (Single-File + Full Steam Catalogs)" --notes $notes
+          } else {
+            gh release create $tag ProjectBUnlocker-SingleFile.zip `
+              --target "${{ github.sha }}" `
+              --title "Project B Unlocker $tag (Single-File + Full Steam Catalogs)" `
+              --notes $notes
+          }
+          if ($LASTEXITCODE -ne 0) { throw "gh release failed ($LASTEXITCODE)" }

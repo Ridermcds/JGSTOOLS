@@ -89,12 +89,14 @@
     <PackageReference Include="WPF-UI" Version="4.3.0" />
   </ItemGroup>
 
-  <!-- Build-time incremental catalog encryption & Brotli compression (never leaks raw JSON to bin/publish). -->
+  <!-- Build-time incremental catalog encryption & Brotli compression (never leaks raw JSON to bin/publish).
+       Preserves committed .enc catalogs on fresh clones when gitignored Data\*.json is absent; auto-generates
+       default sample catalogs if neither Data\*.json nor Resources\*.enc exists. -->
   <Target Name="PackGamesCatalog"
           BeforeTargets="BeforeBuild;PrepareResourceNames"
           Inputs="Data\games_catalog.json;Services\CatalogCrypto.cs"
           Outputs="Resources\games_catalog.enc"
-          Condition="'$(DesignTimeBuild)' != 'true' And !$(MSBuildProjectFile.Contains('_wpftmp'))">
+          Condition="'$(DesignTimeBuild)' != 'true' And !$(MSBuildProjectFile.Contains('_wpftmp')) And (Exists('Data\games_catalog.json') Or !Exists('Resources\games_catalog.enc'))">
     <Message Importance="High" Text="Packing encrypted games catalog..." />
     <Exec Command="dotnet run --project &quot;$(MSBuildProjectDirectory)/../../tools/CatalogPacker/CatalogPacker.csproj&quot; -- &quot;$(MSBuildProjectDirectory)/Data/games_catalog.json&quot; &quot;$(MSBuildProjectDirectory)/Resources/games_catalog.enc&quot; --default-type games" />
   </Target>
@@ -103,7 +105,7 @@
           BeforeTargets="BeforeBuild;PrepareResourceNames"
           Inputs="Data\dlc_catalog.json;Services\CatalogCrypto.cs"
           Outputs="Resources\dlc_catalog.enc"
-          Condition="'$(DesignTimeBuild)' != 'true' And !$(MSBuildProjectFile.Contains('_wpftmp'))">
+          Condition="'$(DesignTimeBuild)' != 'true' And !$(MSBuildProjectFile.Contains('_wpftmp')) And (Exists('Data\dlc_catalog.json') Or !Exists('Resources\dlc_catalog.enc'))">
     <Message Importance="High" Text="Packing encrypted DLC catalog..." />
     <Exec Command="dotnet run --project &quot;$(MSBuildProjectDirectory)/../../tools/CatalogPacker/CatalogPacker.csproj&quot; -- &quot;$(MSBuildProjectDirectory)/Data/dlc_catalog.json&quot; &quot;$(MSBuildProjectDirectory)/Resources/dlc_catalog.enc&quot; --default-type dlc" />
   </Target>
