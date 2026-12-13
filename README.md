@@ -1,66 +1,111 @@
-<p align="center">
-  <img width="1920" alt="lt" src="https://github.com/user-attachments/assets/658f539a-f4a9-4ad5-a3a2-6bb7aa6809bd" />
+# Project B Unlocker
 
-</p>
+**Supported by JGS**
 
-# LuaTools
-<p>
-  <img align="right" height="250" src="https://github.com/user-attachments/assets/df083fb0-9be7-4690-9f0f-c8b0a73da881" />
+A modern .NET 8 WPF desktop application built with WPF-UI and CommunityToolkit.Mvvm, featuring a dark Electric Blue interface, embedded AES-256-GCM encrypted Steam catalogs, per-game + auto-DLC license key control with DPAPI + HWID protection, optional Supabase online key binding, and clean single-file Windows x64 packaging.
 
-  [Discord](https://discord.gg/luatools) • [Website](https://lua.tools) • [Git Mirror](https://git.lua.tools/luatools)
-  
-  A Windows desktop client for managing Steam manifest/lua configurations, built with WPF on .NET 8.
-    
-  LuaTools browses and installs manifest sources, edits `stplug-in` lua files (depot pinning,
-  per-depot enable/disable), manages unlocker modes, and injects a companion plugin into Steam's
-  store pages.
-  
-  It ships fully translated in 29 languages and auto-updates via Velopack.
-  <br><sub>Found a translation error? Tell us about it over on [Discord](https://discord.gg/luatools)</sub>
-</p>
+---
 
-## Statistics
-<div>
-  <img src="https://img.shields.io/github/downloads/madoiscool/luatools/LuaTools-win-Setup.exe?displayAssetName=true&style=for-the-badge" />
-  <img src="https://img.shields.io/github/downloads/madoiscool/luatools/LuaTools-win-Portable.zip?displayAssetName=true&style=for-the-badge" />
-</div>
+## Highlights
 
-<a href="https://www.star-history.com/?repos=madoiscool%2Fluatools&type=date&legend=top-left">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=madoiscool/luatools&type=date&theme=dark&legend=top-left&sealed_token=1SX6CDP2N0Emx5IbGfQmEz4TxM11iXtfLKL9K1utRzINJPEDv55f5XEYjliBUB1No6wbcWbMs-cSzO65OC7kAlMLAHJXjqmDoeRCM6hVtW9xd7fyg8cr2DG4gATwkgym1JvgPs4_PeGi6XMAm7_2CVXU9UxRLBW_GP4-Qmd3-AosSRCM1Nkm7dEr2_Ut" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=madoiscool/luatools&type=date&legend=top-left&sealed_token=1SX6CDP2N0Emx5IbGfQmEz4TxM11iXtfLKL9K1utRzINJPEDv55f5XEYjliBUB1No6wbcWbMs-cSzO65OC7kAlMLAHJXjqmDoeRCM6hVtW9xd7fyg8cr2DG4gATwkgym1JvgPs4_PeGi6XMAm7_2CVXU9UxRLBW_GP4-Qmd3-AosSRCM1Nkm7dEr2_Ut" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=madoiscool/luatools&type=date&legend=top-left&sealed_token=1SX6CDP2N0Emx5IbGfQmEz4TxM11iXtfLKL9K1utRzINJPEDv55f5XEYjliBUB1No6wbcWbMs-cSzO65OC7kAlMLAHJXjqmDoeRCM6hVtW9xd7fyg8cr2DG4gATwkgym1JvgPs4_PeGi6XMAm7_2CVXU9UxRLBW_GP4-Qmd3-AosSRCM1Nkm7dEr2_Ut" />
- </picture>
-</a>
+- **Modern Dark UI (`Theme.xaml`):** Deep Electric Blue (`#2563EB`) accent on `#0F1115` dark canvas, `#171A21` card surfaces, `#232834` subtle borders, custom `PB` branding icon (`src/LuaToolsGui/icon.ico`), and clean BetterSteamTools-focused Mode & LuaLoader Plugin views.
+- **Full Embedded Encrypted Catalogs:**
+  - **202,824 base games** (`Resources/games_catalog.enc`) and **65,374 DLC entries** (`Resources/dlc_catalog.enc`), compressed with Brotli (`CompressionLevel.Optimal`) and encrypted with AES-256-GCM at build time via `tools/CatalogPacker`.
+  - Decrypted strictly in memory at startup by `GameCatalogService` (raw catalog JSONs are gitignored and never copied to `bin/` or `publish/`).
+  - Automatic longest-prefix parent-DLC inference plus live Steam DLC mapping so unlocking a base game automatically unlocks all of its DLCs.
+- **Per-Game + Auto-DLC Redeem System:**
+  - Home dashboard **Claim Game / DLC Redeem Code** card, compact top quick-redeem bar on Add Game, and per-game modal redeem overlay.
+  - Access checks enforced across Add Game, Manage, Fixes, Steam store plugin hooks, local HTTP endpoints, and protocol links.
+  - Drag-and-drop local file installation is disabled to prevent bypassing per-game access control.
+- **Hardened License Persistence & Online Validation:**
+  - **DPAPI + HWID AES-256-GCM (`%AppData%\ProjectBUnlocker\access_data.dat`):** Protected with Windows `ProtectedData` (`CurrentUser`) and an inner AES-256-GCM layer keyed to a deterministic SHA-256 hardware ID (`MachineGuid` + CPU/BIOS/motherboard identifiers). Tampered files or files copied from another PC are rejected automatically.
+  - **Optional Supabase REST (`rest/v1/redeem_keys`):** Atomic `bound_hwid` claim on first redemption, seamless re-verification on the same PC, rejection of keys bound to another PC, and automatic local fallback when `AppConfig.SupabaseUrl` / `AppConfig.SupabaseAnonKey` are left empty.
+- **Separate Customer & Admin Builds (`ADMIN_BUILD`):**
+  - **Customer Build (`ProjectBUnlocker.exe`):** Compiles with **zero** Admin views, ViewModels, SHA-256 credential hashes, key-generation code, or `IsAllGamesUnlocked` overrides.
+  - **Admin Build (`ProjectBUnlocker-Admin.exe`):** Compiled with `-p:DefineConstants=ADMIN_BUILD`; includes Admin Login, searchable Games/DLC catalog picker, single & 5-batch `PB-{AppId}-XXXX-XXXX` key generation, optional Supabase key sync/revocation, and PC-wide lock controls.
+- **Zero Auto-Update Overwrites:** Upstream Velopack auto-updates are disabled so custom builds are never overwritten.
+- **29 Languages Supported:** All `.resx` localization files remain intact and validated via `scripts/check-i18n.py`.
 
-## Requirements
+---
 
-- Windows 10/11
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) (the released installer bundles a
-  check for the .NET 8 **Desktop Runtime** and installs it if missing; [building from source](https://github.com/madoiscool/LuaTools/blob/main/CONTRIBUTING.md#building-from-source--developing) needs
-  the full SDK
+## Downloads & Requirements
 
-## Installation
-You can find release builds on the [luatools website](https://lua.tools/app) or in the [releases](https://github.com/madoiscool/LuaTools/releases/latest) tab. 
+### Requirements
+- **OS:** Windows 10 / 11 (64-bit)
+- **Runtime:** [.NET 8 Desktop Runtime (x64)](https://dotnet.microsoft.com/en-us/download/dotnet/8.0)
 
-## Credits / Adjacent software
+### Release Packages
+Download the latest single-file builds from [**GitHub Releases**](https://github.com/Ridermcds/JGSTOOLS/releases/latest):
 
-- [Millennium](https://steambrew.app/): the Steam plugin framework whose injection API this app
-  polyfills when Millennium isn't installed
-- [Velopack](https://velopack.io/): installer and auto-update framework
-- [DepotDownloaderMod](https://github.com/SteamAutoCracks/DepotDownloaderMod): downloads depot content
-  from Steam's CDN, powering the Download action on the Tools page's Depots tab. A fork of
-  [DepotDownloader](https://github.com/SteamRE/DepotDownloader), fetched and run as a standalone tool
-- [SteamAutoCrack](https://github.com/SteamAutoCracks/Steam-auto-crack): fetched and launched from the
-  Downloads page
-- [Steamless](https://github.com/atom0s/Steamless): removes SteamStub from game executables
-- [Steam Achievement Manager](https://github.com/gibbed/SteamAchievementManager): its Steam API wrapper
-  powers achievement and stat editing on the Tools page
-- [CloudRedirect](https://github.com/madoiscool/CloudRedirect): Steam Cloud revival project, can be turned on via the mode page
+| Package | Executable | Audience |
+| :--- | :--- | :--- |
+| **`ProjectBUnlocker-Customer.zip`** | `ProjectBUnlocker.exe` | End users — zero loose DLLs/PDBs/language folders, zero admin code |
+| **`ProjectBUnlocker-Admin.zip`** | `ProjectBUnlocker-Admin.exe` | Administrators — includes Admin Login, catalog key generator, and Supabase sync |
 
-## Licence
+Extract the `.exe` and run it directly — no installation required.
+
+---
+
+## Configuring Supabase Online Key Validation (Optional)
+
+By default, `AppConfig.SupabaseUrl` and `AppConfig.SupabaseAnonKey` in `src/LuaToolsGui/AppConfig.cs` are empty strings (`""`), enabling local encrypted fallback.
+
+To enable online HWID-bound redemption and Admin key syncing:
+
+1. Create a `redeem_keys` table in your Supabase project:
+   ```sql
+   create table public.redeem_keys (
+     code text primary key,
+     app_id integer not null,
+     game_name text not null,
+     is_dlc boolean not null default false,
+     bound_hwid text,
+     redeemed_at timestamptz,
+     created_at timestamptz not null default now(),
+     is_revoked boolean not null default false
+   );
+   ```
+2. Set `SupabaseUrl` and `SupabaseAnonKey` in `src/LuaToolsGui/AppConfig.cs`, then rebuild both Customer and Admin executables.
+
+---
+
+## Building from Source
+
+### Prerequisites
+- [.NET 8 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/8.0) (or .NET 10 SDK targeting `net8.0-windows`)
+- Python 3 (optional, for localization parity checks)
+
+### Updating the Embedded Catalogs (Optional)
+Committed encrypted catalogs (`src/LuaToolsGui/Resources/games_catalog.enc` and `dlc_catalog.enc`) are preserved automatically on fresh clones. To rebuild them from updated raw JSON arrays (`appid`, `name`, `last_modified`, `price_change_number`):
+
+1. Place your JSON files at `src/LuaToolsGui/Data/games_catalog.json` and `src/LuaToolsGui/Data/dlc_catalog.json` (both are gitignored).
+2. Run `dotnet build` or `dotnet publish` — the incremental MSBuild target runs `tools/CatalogPacker` automatically.
+
+### Build & Test
+```bash
+# Verify i18n parity across all 29 languages
+python3 scripts/check-i18n.py
+
+# Run unit tests (Customer build & Admin build on Windows)
+dotnet test LuaToolsGui.sln -c Release
+dotnet test LuaToolsGui.sln -c Release -p:DefineConstants=ADMIN_BUILD
+```
+
+### Publish Single-File Executables
+Each command outputs **only one `.exe`** in `src/LuaToolsGui/bin/Release/net8.0-windows/win-x64/publish/`:
+
+```bash
+# Customer build -> ProjectBUnlocker.exe
+dotnet publish src/LuaToolsGui -c Release -r win-x64 --no-self-contained -p:SelfContained=false
+
+# Admin build -> ProjectBUnlocker-Admin.exe
+dotnet publish src/LuaToolsGui -c Release -r win-x64 --no-self-contained -p:SelfContained=false -p:DefineConstants=ADMIN_BUILD
+```
+
+*(To swap the application icon later, replace `src/LuaToolsGui/icon.ico` and rebuild.)*
+
+---
+
+## License
 
 MIT. See [LICENSE](LICENSE).
-
-<img width="100%" alt="928c14bad5bbc258894b050af1e17ba8" src="https://github.com/user-attachments/assets/90ed4a2b-6fec-4afa-a56d-4983ea190ddb" />
-
