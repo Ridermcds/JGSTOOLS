@@ -4,7 +4,6 @@ using System.Text.Json;
 using System.Threading;
 using System.Windows;
 using System.Windows.Markup;
-using Velopack;
 
 namespace LuaToolsGui;
 
@@ -13,13 +12,12 @@ public static class Program
     [STAThread]
     public static void Main(string[] args)
     {
-        // MUST run before any WPF/UI work: handles Velopack install/update hooks,
-        // then no-ops on a normal launch.
-        VelopackApp.Build().Run();
+        // Velopack startup hooks are disabled in Project B Unlocker so upstream releases
+        // never auto-update or overwrite this custom build.
 
         // Headless stats helper (Game tools page): bound to one game through Steam's API, so it must be its
         // own process. Leave before the UI culture, protocol registration and single-instance mutex below —
-        // it is not a second LuaTools window and must never be treated as one.
+        // it is not a second Project B Unlocker window and must never be treated as one.
         if (args is ["--stats-helper", var helperApp] && long.TryParse(helperApp, out long helperAppId))
         {
             Environment.ExitCode = Services.GameData.StatsHelper.Run(helperAppId);
@@ -101,18 +99,7 @@ public static class Program
                 }
                 catch { /* best effort */ }
 
-                // A --tray-locked relaunch is the loader firing on Steam-open. Poke the live instance to
-                // re-run its update flow (app + plugin), so an already-running app still updates when the
-                // user opens Steam. Gated to --tray-locked so manual/protocol relaunches never trigger it.
-                try
-                {
-                    if (EventWaitHandle.TryOpenExisting(RecheckUpdatesEventName, out var ru))
-                    {
-                        ru.Set();
-                        ru.Dispose();
-                    }
-                }
-                catch { /* best effort */ }
+                // App auto-updates are disabled in Project B Unlocker; do not trigger update rechecks.
             }
             return;
         }

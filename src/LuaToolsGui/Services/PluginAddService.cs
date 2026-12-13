@@ -1,4 +1,4 @@
-﻿using System.Collections.Concurrent;
+using System.Collections.Concurrent;
 using System.IO;
 using LuaToolsGui.Models;
 using LuaToolsGui.Services.Downloads;
@@ -18,9 +18,11 @@ public class PluginAddService(
     SettingsService settings,
     AuthService auth,
     DownloadQueue queue,
-    ManifestJobFactory jobs)
+    ManifestJobFactory jobs,
+    AccessControlService access)
 {
     private const string HubcapSourceName = "Sadie (Morrenus)";
+    private const string LockedMessage = "Add Game is locked. Open Project B Unlocker and enter a redeem code to unlock.";
 
     public class SourceRow
     {
@@ -59,6 +61,19 @@ public class PluginAddService(
     /// is on, auto-download the best source. FastFetch off leaves the sources for the plugin to pick.</summary>
     public void Start(long appId, string? gameName = null)
     {
+        if (!access.HasAddGameAccess)
+        {
+            _states[appId] = new AddState
+            {
+                AppId = appId,
+                Checking = false,
+                InstallFailed = true,
+                Error = LockedMessage,
+            };
+            PluginLog.Log($"PluginAdd.Start appid={appId} -> BLOCKED (Add Game locked)");
+            return;
+        }
+
         var state = new AddState
         {
             AppId = appId,
@@ -76,6 +91,17 @@ public class PluginAddService(
     /// <summary>Plugin picked a source (FastFetch-off path) → download+install it.</summary>
     public void Pick(long appId, string sourceName)
     {
+        if (!access.HasAddGameAccess)
+        {
+            if (_states.TryGetValue(appId, out var lockedState))
+            {
+                lockedState.Error = LockedMessage;
+                lockedState.InstallFailed = true;
+            }
+            PluginLog.Log($"PluginAdd.Pick appid={appId} source='{sourceName}' -> BLOCKED (Add Game locked)");
+            return;
+        }
+
         if (!_states.TryGetValue(appId, out var state))
         {
             PluginLog.Log($"PluginAdd.Pick appid={appId} source='{sourceName}' -> NO STATE (Start not called?)");

@@ -7,13 +7,14 @@
     Title="{x:Static res:Strings.Launch_AllOverrides}"
     Width="640"
     Height="520"
+    Background="{DynamicResource AppBackgroundBrush}"
     ExtendsContentIntoTitleBar="True"
     ResizeMode="CanResize"
-    WindowBackdropType="Mica"
+    WindowBackdropType="None"
     WindowCornerPreference="Round"
     WindowStartupLocation="CenterOwner">
 
-    <Grid>
+    <Grid Background="{DynamicResource AppBackgroundBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -39,8 +40,8 @@
                         <Border
                             Margin="0,0,0,10"
                             Padding="12,10"
-                            Background="#0DFFFFFF"
-                            BorderBrush="#1FFFFFFF"
+                            Background="{DynamicResource CardSurfaceBrush}"
+                            BorderBrush="{DynamicResource SubtleBorderBrush}"
                             BorderThickness="1"
                             CornerRadius="8">
                             <Grid>

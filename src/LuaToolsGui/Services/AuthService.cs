@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.IO;
 using System.Net;
 using System.Net.Http;
@@ -368,18 +368,20 @@ public class AuthService
 
     private static string ResultPage(bool ok, string? error) => $$"""
         <!doctype html>
-        <html><head><meta charset="utf-8"><title>LuaTools</title>
+        <html><head><meta charset="utf-8"><title>Project B Unlocker</title>
         <style>
-          body { background:#0b0b12; color:#e5e7eb; font-family:'Segoe UI',sans-serif;
+          body { background:#0F1115; color:#F3F4F6; font-family:'Segoe UI',sans-serif;
                  display:flex; align-items:center; justify-content:center; height:100vh; margin:0; }
-          .card { text-align:center; padding:2.5rem 3rem; background:#14141c;
-                  border:1px solid rgba(255,255,255,.08); border-radius:14px; }
-          h1 { font-size:1.3rem; margin:0 0 .5rem; color:{{(ok ? "#a78bfa" : "#f87171")}}; }
-          p { color:#9ca3af; font-size:.95rem; margin:0; }
+          .card { text-align:center; padding:2.5rem 3rem; background:#171A21;
+                  border:1px solid #232834; border-radius:12px; }
+          h1 { font-size:1.3rem; margin:0 0 .5rem; color:{{(ok ? "#60A5FA" : "#F87171")}}; }
+          p { color:#9CA3AF; font-size:.95rem; margin:0; }
+          .brand { margin-top:1rem; font-size:.75rem; color:rgba(156,163,175,.6); }
         </style></head>
         <body><div class="card">
           <h1>{{(ok ? "Signed in!" : "Sign-in failed")}}</h1>
-          <p>{{(ok ? "You can close this tab and return to LuaTools." : WebUtility.HtmlEncode(error ?? "Please try again from the app."))}}</p>
+          <p>{{(ok ? "You can close this tab and return to Project B Unlocker." : WebUtility.HtmlEncode(error ?? "Please try again from the app."))}}</p>
+          <div class="brand">Project B Unlocker · Supported by JGS</div>
         </div></body></html>
         """;
 }

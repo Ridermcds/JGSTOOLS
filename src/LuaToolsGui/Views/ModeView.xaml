@@ -53,10 +53,10 @@
                             <Border
                                 Margin="0,0,0,12"
                                 Padding="18"
-                                Background="#0DFFFFFF"
-                                BorderBrush="#1FFFFFFF"
+                                Background="{DynamicResource CardSurfaceBrush}"
+                                BorderBrush="{DynamicResource SubtleBorderBrush}"
                                 BorderThickness="1"
-                                CornerRadius="10">
+                                CornerRadius="12">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
@@ -66,7 +66,7 @@
                                         <StackPanel Orientation="Horizontal">
                                             <ui:SymbolIcon
                                                 VerticalAlignment="Center"
-                                                Foreground="#a78bfa"
+                                                Foreground="{DynamicResource AccentTextBrush}"
                                                 Symbol="Wrench24" />
                                             <TextBlock
                                                 Margin="10,0,0,0"
@@ -102,44 +102,44 @@
                                                 Margin="6,0,0,0"
                                                 Padding="7,2"
                                                 VerticalAlignment="Center"
-                                                Background="#202563eb"
+                                                Background="{DynamicResource AccentSoftFillBrush}"
                                                 CornerRadius="4"
                                                 Visibility="{Binding IsRecommended, Converter={StaticResource BoolToVis}}">
                                                 <StackPanel Orientation="Horizontal">
                                                     <ui:SymbolIcon
                                                         VerticalAlignment="Center"
                                                         FontSize="10"
-                                                        Foreground="#60a5fa"
+                                                        Foreground="{DynamicResource AccentTextBrush}"
                                                         Symbol="Star24" />
                                                     <TextBlock
                                                         Margin="4,0,0,0"
                                                         VerticalAlignment="Center"
                                                         FontSize="10.5"
                                                         FontWeight="SemiBold"
-                                                        Foreground="#60a5fa"
+                                                        Foreground="{DynamicResource AccentTextBrush}"
                                                         Text="{x:Static res:Strings.Mode_Recommended}" />
                                                 </StackPanel>
                                             </Border>
-                                            <!-- BST: purple "CloudRedirect Support" badge. -->
+                                            <!-- BST: electric cyan-blue "CloudRedirect Support" badge. -->
                                             <Border
                                                 Margin="6,0,0,0"
                                                 Padding="7,2"
                                                 VerticalAlignment="Center"
-                                                Background="#207c3aed"
+                                                Background="#2038bdf8"
                                                 CornerRadius="4"
                                                 Visibility="{Binding SupportsCloudRedirect, Converter={StaticResource BoolToVis}}">
                                                 <StackPanel Orientation="Horizontal">
                                                     <ui:SymbolIcon
                                                         VerticalAlignment="Center"
                                                         FontSize="10"
-                                                        Foreground="#c4b5fd"
+                                                        Foreground="#38bdf8"
                                                         Symbol="Cloud24" />
                                                     <TextBlock
                                                         Margin="4,0,0,0"
                                                         VerticalAlignment="Center"
                                                         FontSize="10.5"
                                                         FontWeight="SemiBold"
-                                                        Foreground="#c4b5fd"
+                                                        Foreground="#38bdf8"
                                                         Text="{x:Static res:Strings.Mode_CloudRedirectSupport}" />
                                                 </StackPanel>
                                             </Border>
@@ -183,17 +183,17 @@
         <StackPanel Grid.Row="1" MaxWidth="760" Margin="8,0,16,16">
 
                 <!-- Divider between the scrolling mode cards and the docked add-on. -->
-                <Border Height="1" Margin="0,0,0,14" Background="#1FFFFFFF" />
+                <Border Height="1" Margin="0,0,0,14" Background="{DynamicResource SubtleBorderBrush}" />
 
                 <!-- CloudRedirect add-on: a feature of the BST build. Locked (dimmed, buttons
                       disabled) unless BetterSteamTools is the active mode. -->
                 <Border
                     Margin="0,0,0,0"
                     Padding="18"
-                    Background="#0DFFFFFF"
-                    BorderBrush="#1FFFFFFF"
+                    Background="{DynamicResource CardSurfaceBrush}"
+                    BorderBrush="{DynamicResource SubtleBorderBrush}"
                     BorderThickness="1"
-                    CornerRadius="10">
+                    CornerRadius="12">
                     <Border.Style>
                         <Style TargetType="Border">
                             <Style.Triggers>
@@ -287,7 +287,7 @@
         <Grid
             Grid.Row="0"
             Grid.RowSpan="2"
-            Background="#99000000"
+            Background="#B3090B0E"
             Visibility="{Binding IsConfirming, Converter={StaticResource BoolToVis}}">
             <Border
                 MaxWidth="420"
@@ -295,8 +295,8 @@
                 Padding="20"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
-                Background="#1c1c22"
-                BorderBrush="#33FFFFFF"
+                Background="{DynamicResource ElevatedSurfaceBrush}"
+                BorderBrush="{DynamicResource SubtleBorderBrush}"
                 BorderThickness="1"
                 CornerRadius="12">
                 <StackPanel>
@@ -329,11 +329,11 @@
             </Border>
         </Grid>
 
-        <!-- LuaCloud popup: paste a key, fetch it with the signed-in account, or manage on the website -->
+        <!-- LuaCloud popup: paste a key or fetch it with the signed-in account -->
         <Grid
             Grid.Row="0"
             Grid.RowSpan="2"
-            Background="#99000000"
+            Background="#B3090B0E"
             Visibility="{Binding IsLuaCloudOpen, Converter={StaticResource BoolToVis}}">
             <Border
                 Width="440"
@@ -341,8 +341,8 @@
                 Padding="20"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
-                Background="#1c1c22"
-                BorderBrush="#33FFFFFF"
+                Background="{DynamicResource ElevatedSurfaceBrush}"
+                BorderBrush="{DynamicResource SubtleBorderBrush}"
                 BorderThickness="1"
                 CornerRadius="12">
                 <StackPanel>
@@ -371,7 +371,7 @@
                         TextWrapping="Wrap">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">
-                                <Setter Property="Foreground" Value="#a5b4fc" />
+                                <Setter Property="Foreground" Value="{DynamicResource AccentLightTextBrush}" />
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding LuaCloudError}" Value="True">
                                         <Setter Property="Foreground" Value="#f87171" />
@@ -408,11 +408,6 @@
                         Margin="0,16,0,0"
                         HorizontalAlignment="Right"
                         Orientation="Horizontal">
-                        <ui:Button
-                            Margin="0,0,8,0"
-                            Command="{Binding ManageLuaCloudCommand}"
-                            Content="{x:Static res:Strings.LuaCloud_Manage}"
-                            Icon="{ui:SymbolIcon Open24}" />
                         <ui:Button
                             Command="{Binding CloseLuaCloudCommand}"
                             Content="{x:Static res:Strings.LuaCloud_Close}" />

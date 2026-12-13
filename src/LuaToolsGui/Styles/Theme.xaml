@@ -1,0 +1,118 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+
+    <!-- =========================================================================
+         Project B Unlocker — Dark Electric Blue Design System (Supported by JGS)
+         Main Background : #0F1115
+         Card Surface    : #171A21
+         Elevated Surface: #1C2029
+         Subtle Border   : #232834
+         Primary Accent  : #2563EB (Hover: #3B82F6, Pressed: #1D4ED8, Text: #60A5FA)
+         ========================================================================= -->
+
+    <!-- Core Palette Colors -->
+    <Color x:Key="AppBackgroundColor">#0F1115</Color>
+    <Color x:Key="SidebarBackgroundColor">#12151B</Color>
+    <Color x:Key="CardSurfaceColor">#171A21</Color>
+    <Color x:Key="CardSurfaceHoverColor">#1D212B</Color>
+    <Color x:Key="ElevatedSurfaceColor">#1C2029</Color>
+    <Color x:Key="InputSurfaceColor">#13161C</Color>
+    <Color x:Key="SubtleBorderColor">#232834</Color>
+    <Color x:Key="BorderHoverColor">#334155</Color>
+
+    <Color x:Key="AccentPrimaryColor">#2563EB</Color>
+    <Color x:Key="AccentHoverColor">#3B82F6</Color>
+    <Color x:Key="AccentPressedColor">#1D4ED8</Color>
+    <Color x:Key="AccentTextColor">#60A5FA</Color>
+    <Color x:Key="AccentLightTextColor">#93C5FD</Color>
+
+    <!-- Semantic Brushes -->
+    <SolidColorBrush x:Key="AppBackgroundBrush" Color="{StaticResource AppBackgroundColor}" />
+    <SolidColorBrush x:Key="SidebarBackgroundBrush" Color="{StaticResource SidebarBackgroundColor}" />
+    <SolidColorBrush x:Key="CardSurfaceBrush" Color="{StaticResource CardSurfaceColor}" />
+    <SolidColorBrush x:Key="CardSurfaceHoverBrush" Color="{StaticResource CardSurfaceHoverColor}" />
+    <SolidColorBrush x:Key="ElevatedSurfaceBrush" Color="{StaticResource ElevatedSurfaceColor}" />
+    <SolidColorBrush x:Key="InputSurfaceBrush" Color="{StaticResource InputSurfaceColor}" />
+    <SolidColorBrush x:Key="SubtleBorderBrush" Color="{StaticResource SubtleBorderColor}" />
+    <SolidColorBrush x:Key="BorderHoverBrush" Color="{StaticResource BorderHoverColor}" />
+
+    <SolidColorBrush x:Key="AccentPrimaryBrush" Color="{StaticResource AccentPrimaryColor}" />
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="{StaticResource AccentHoverColor}" />
+    <SolidColorBrush x:Key="AccentPressedBrush" Color="{StaticResource AccentPressedColor}" />
+    <SolidColorBrush x:Key="AccentTextBrush" Color="{StaticResource AccentTextColor}" />
+    <SolidColorBrush x:Key="AccentLightTextBrush" Color="{StaticResource AccentLightTextColor}" />
+    <SolidColorBrush x:Key="AccentSoftFillBrush" Color="#202563EB" />
+    <SolidColorBrush x:Key="AccentSoftBorderBrush" Color="#552563EB" />
+
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F3F4F6" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#9CA3AF" />
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#6B7280" />
+
+    <SolidColorBrush x:Key="StatusSuccessFillBrush" Color="#1F22C55E" />
+    <SolidColorBrush x:Key="StatusSuccessBorderBrush" Color="#4D22C55E" />
+    <SolidColorBrush x:Key="StatusSuccessTextBrush" Color="#4ADE80" />
+    <SolidColorBrush x:Key="StatusWarningFillBrush" Color="#1FF59E0B" />
+    <SolidColorBrush x:Key="StatusWarningBorderBrush" Color="#4DF59E0B" />
+    <SolidColorBrush x:Key="StatusWarningTextBrush" Color="#FBBF24" />
+    <SolidColorBrush x:Key="StatusDangerFillBrush" Color="#1FEF4444" />
+    <SolidColorBrush x:Key="StatusDangerBorderBrush" Color="#4DEF4444" />
+    <SolidColorBrush x:Key="StatusDangerTextBrush" Color="#F87171" />
+
+    <!-- WPF-UI Dark Theme Surface & Accent Overrides -->
+    <SolidColorBrush x:Key="ApplicationBackgroundBrush" Color="#0F1115" />
+    <SolidColorBrush x:Key="SolidBackgroundFillColorBaseBrush" Color="#0F1115" />
+    <SolidColorBrush x:Key="SolidBackgroundFillColorSecondaryBrush" Color="#14171E" />
+    <SolidColorBrush x:Key="LayerFillColorDefaultBrush" Color="#171A21" />
+    <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="#171A21" />
+    <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#232834" />
+    <SolidColorBrush x:Key="ControlStrokeColorDefaultBrush" Color="#232834" />
+    <SolidColorBrush x:Key="NavigationViewContentBackground" Color="#0F1115" />
+    <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#2563EB" />
+    <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#3B82F6" />
+    <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#1D4ED8" />
+
+    <!-- Consistent Corner Radii & Control Polish -->
+    <CornerRadius x:Key="ControlCornerRadius">8</CornerRadius>
+    <CornerRadius x:Key="OverlayCornerRadius">12</CornerRadius>
+
+    <Style BasedOn="{StaticResource {x:Type ui:Button}}" TargetType="ui:Button">
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+
+    <Style BasedOn="{StaticResource {x:Type ui:Card}}" TargetType="ui:Card">
+        <Setter Property="Background" Value="{DynamicResource CardSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource SubtleBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <!-- Shared Surface Container Styles -->
+    <Style x:Key="AppCardBorderStyle" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource CardSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource SubtleBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="12" />
+    </Style>
+
+    <Style x:Key="AppCompactCardBorderStyle" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource CardSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource SubtleBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+    </Style>
+
+    <Style x:Key="AppModalCardBorderStyle" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource ElevatedSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource SubtleBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="12" />
+    </Style>
+
+    <Style x:Key="AppDividerStyle" TargetType="Border">
+        <Setter Property="Height" Value="1" />
+        <Setter Property="Background" Value="{DynamicResource SubtleBorderBrush}" />
+    </Style>
+
+</ResourceDictionary>

@@ -89,7 +89,7 @@
   <data name="Settings_BotCode_Invalid" xml:space="preserve"><value>Ugyldig eller ukjent kode.</value></data>
   <data name="Settings_BotCode_ServerError" xml:space="preserve"><value>Serverfeil — prøv igjen.</value></data>
   <data name="Settings_BotLink_Title" xml:space="preserve"><value>Fullfør sammenkoblingen av kontoen din</value></data>
-  <data name="Settings_BotLink_Body" xml:space="preserve"><value>Du er logget på med en midlertidig Discord-konto. Logg på lua.tools, kjør deretter /login på nytt og skriv inn koden for å koble til hele kontoen din.</value></data>
+  <data name="Settings_BotLink_Body" xml:space="preserve"><value>Du er logget på med en midlertidig Discord-konto. Logg på Project B Unlocker, kjør deretter /login på nytt og skriv inn koden for å koble til hele kontoen din.</value></data>
   <data name="Settings_BotLink_Dismiss" xml:space="preserve"><value>Avvis</value></data>
   <data name="Settings_LoginRequired" xml:space="preserve"><value>Innlogging er nødvendig for denne handlingen.</value></data>
   <data name="Settings_Section_Hubcap" xml:space="preserve"><value>HUBCAP</value></data>
@@ -108,16 +108,16 @@
   <data name="Settings_Language_Hint" xml:space="preserve"><value>Velg appens visningsspråk. Tas i bruk etter en omstart.</value></data>
   <data name="Settings_Language_SystemDefault" xml:space="preserve"><value>Systemstandard</value></data>
   <data name="Settings_Dns" xml:space="preserve"><value>DNS-oppslag</value></data>
-  <data name="Settings_Dns_Hint" xml:space="preserve"><value>Hvis leverandøren din blokkerer lua.tools, kan appen slå opp adresser via Cloudflare (1.1.1.1) i stedet for systemets oppslag. «Automatisk» bytter først når vanlig DNS feiler.</value></data>
+  <data name="Settings_Dns_Hint" xml:space="preserve"><value>Hvis leverandøren din blokkerer Project B Unlocker, kan appen slå opp adresser via Cloudflare (1.1.1.1) i stedet for systemets oppslag. «Automatisk» bytter først når vanlig DNS feiler.</value></data>
   <data name="Settings_Dns_Auto" xml:space="preserve"><value>Automatisk</value></data>
   <data name="Settings_Dns_Always" xml:space="preserve"><value>Bruk alltid Cloudflare</value></data>
   <data name="Settings_Dns_Never" xml:space="preserve"><value>Bruk bare systemets DNS</value></data>
   <data name="Settings_Section_About" xml:space="preserve"><value>OM</value></data>
-  <data name="Settings_Version" xml:space="preserve"><value>LuaTools {0}</value></data>
+  <data name="Settings_Version" xml:space="preserve"><value>Project B Unlocker {0}</value></data>
   <data name="Settings_Update_Checking" xml:space="preserve"><value>Ser etter oppdateringer…</value></data>
   <data name="Settings_Update_ReadyTitle" xml:space="preserve"><value>Oppdatering klar</value></data>
-  <data name="Settings_Update_Ready" xml:space="preserve"><value>Versjon {0} er lastet ned. Start på nytt for å fullføre oppdateringen, ellers installeres den når du lukker LuaTools.</value></data>
-  <data name="Settings_Update_DevBuild" xml:space="preserve"><value>Denne versjonen kan ikke oppdatere seg selv. Installer LuaTools fra lua.tools for å få oppdateringer.</value></data>
+  <data name="Settings_Update_Ready" xml:space="preserve"><value>Versjon {0} er lastet ned. Start på nytt for å fullføre oppdateringen, ellers installeres den når du lukker Project B Unlocker.</value></data>
+  <data name="Settings_Update_DevBuild" xml:space="preserve"><value>Denne versjonen kan ikke oppdatere seg selv. Installer Project B Unlocker fra Project B Unlocker for å få oppdateringer.</value></data>
   <data name="Nav_GameTools" xml:space="preserve"><value>Verktøy</value></data>
   <data name="GameTools_PickGame" xml:space="preserve"><value>Velg et spill til venstre for å administrere depoter, prestasjoner, statistikk, oppstartsvalg og spilletid.</value></data>
   <data name="GameTools_Tab_Achievements" xml:space="preserve"><value>Prestasjoner</value></data>
@@ -126,7 +126,7 @@
   <data name="GameTools_Set_Base" xml:space="preserve"><value>Grunnspill</value></data>
   <data name="GameTools_SearchAchievements" xml:space="preserve"><value>Søk i prestasjoner</value></data>
   <data name="GameTools_NoAchievementMatch" xml:space="preserve"><value>Ingen prestasjoner samsvarer med søket.</value></data>
-  <data name="GameTools_NoSchema" xml:space="preserve"><value>Steam har ikke lastet ned prestasjonslisten for spillet ennå. Åpne Steam og kom tilbake, så henter LuaTools den.</value></data>
+  <data name="GameTools_NoSchema" xml:space="preserve"><value>Steam har ikke lastet ned prestasjonslisten for spillet ennå. Åpne Steam og kom tilbake, så henter Project B Unlocker den.</value></data>
   <data name="GameTools_FetchingSchema" xml:space="preserve"><value>Henter prestasjonslisten fra Steam…</value></data>
   <data name="GameTools_FetchFailed" xml:space="preserve"><value>Kunne ikke hente prestasjonslisten fra Steam ({0}). Trykk Oppdater for å prøve igjen.</value></data>
   <data name="GameTools_NoAccount" xml:space="preserve"><value>Fant ingen Steam-innlogging på denne PC-en.</value></data>
@@ -164,7 +164,7 @@
   <data name="Lang_Changed_Title" xml:space="preserve"><value>Språk endret</value></data>
   <data name="Lang_Changed_Body" xml:space="preserve"><value>Start appen på nytt for å ta i bruk det nye språket.</value></data>
   <data name="Lang_Changed_Restart" xml:space="preserve"><value>Start på nytt nå</value></data>
-  <data name="Home_Welcome" xml:space="preserve"><value>Velkommen til LuaTools</value></data>
+  <data name="Home_Welcome" xml:space="preserve"><value>Velkommen til Project B Unlocker</value></data>
   <data name="Home_LuasOnBoard" xml:space="preserve"><value>Lua-er om bord</value></data>
   <data name="Home_PluginStatus" xml:space="preserve"><value>Programtilleggsstatus</value></data>
   <data name="Home_RecentlyAdded" xml:space="preserve"><value>Nylig lagt til</value></data>
@@ -178,14 +178,14 @@
   <data name="Home_NoModeSelected" xml:space="preserve"><value>Ingen modus valgt</value></data>
   <data name="Home_ModeIs" xml:space="preserve"><value>Modus · {0}</value></data>
   <data name="Mode_Title" xml:space="preserve"><value>Modus</value></data>
-  <data name="Mode_Subtitle" xml:space="preserve"><value>Bytt backend som brukes til å låse opp spill lagt til med LuaTools — bare én aktiv om gangen.</value></data>
+  <data name="Mode_Subtitle" xml:space="preserve"><value>Bytt backend som brukes til å låse opp spill lagt til med Project B Unlocker — bare én aktiv om gangen.</value></data>
   <data name="Mode_CheckForUpdates" xml:space="preserve"><value>Se etter oppdateringer</value></data>
   <data name="Mode_Active" xml:space="preserve"><value>AKTIV</value></data>
   <data name="Mode_Recommended" xml:space="preserve"><value>ANBEFALT</value></data>
   <data name="Mode_Confirm_Body" xml:space="preserve"><value>Steam lukkes slik at filene kan endres, og startes deretter automatisk på nytt. Alle spill eller nedlastinger som kjører, stopper.</value></data>
   <data name="Mode_Cancel" xml:space="preserve"><value>Avbryt</value></data>
   <data name="Mode_CloseSteamContinue" xml:space="preserve"><value>Lukk Steam og fortsett</value></data>
-  <data name="Mode_Desc_Bst" xml:space="preserve"><value>En åpen kildekode-fork av OpenSteamTools som vedlikeholdes aktivt av LuaTools-teamet. Med feilrettinger og nye funksjoner!</value></data>
+  <data name="Mode_Desc_Bst" xml:space="preserve"><value>En åpen kildekode-fork av OpenSteamTools som vedlikeholdes aktivt av Project B Unlocker-teamet. Med feilrettinger og nye funksjoner!</value></data>
   <data name="Mode_CloudRedirect_Manage" xml:space="preserve"><value>Administrer</value></data>
   <data name="Mode_CloudRedirect_LaunchFailed" xml:space="preserve"><value>Kunne ikke laste ned eller starte CloudRedirect.</value></data>
   <data name="Mode_UserManaged" xml:space="preserve"><value>Nå er du på egen hånd</value></data>
@@ -203,13 +203,13 @@
   <data name="Mode_CloudRedirect_Toast_Enabled" xml:space="preserve"><value>Aktivert — start Steam på nytt for å ta i bruk.</value></data>
   <data name="Mode_CloudRedirect_Toast_Disabled" xml:space="preserve"><value>Deaktivert — start Steam på nytt for å ta i bruk.</value></data>
   <data name="Mode_CloudRedirect_Toast_Updated" xml:space="preserve"><value>Oppdatert — start Steam på nytt for å ta i bruk.</value></data>
-  <data name="Onboarding_Title" xml:space="preserve"><value>Velkommen til LuaTools-appen!</value></data>
+  <data name="Onboarding_Title" xml:space="preserve"><value>Velkommen til Project B Unlocker-appen!</value></data>
   <data name="Onboarding_SignIn_Blurb" xml:space="preserve"><value>Logg inn for å låse opp tillegg av spill og fikser.</value></data>
   <data name="Onboarding_SignedIn" xml:space="preserve"><value>Logget inn ✓</value></data>
   <data name="Onboarding_Recommended_Title" xml:space="preserve"><value>Bruk anbefalte innstillinger</value></data>
   <data name="Onboarding_Recommended_Detail" xml:space="preserve"><value>Modus: BetterSteamTools · FastFetch på</value></data>
   <data name="Onboarding_Plugin_Title" xml:space="preserve"><value>Installer vår berømte plugin</value></data>
-  <data name="Onboarding_Plugin_Detail" xml:space="preserve"><value>Legger til «Add via LuaTools»-knappen på Steam-butikksider.</value></data>
+  <data name="Onboarding_Plugin_Detail" xml:space="preserve"><value>Legger til «Add via Project B Unlocker»-knappen på Steam-butikksider.</value></data>
   <data name="Onboarding_Yes" xml:space="preserve"><value>Ja takk</value></data>
   <data name="Onboarding_No" xml:space="preserve"><value>Nei takk</value></data>
   <data name="Onboarding_Go" xml:space="preserve"><value>Kom i gang!</value></data>
@@ -394,24 +394,24 @@ Dette sletter .lua-filene fra Steam\config\stplug-in.</value></data>
   <data name="Confirm_Replace" xml:space="preserve"><value>Erstatt</value></data>
   <data name="Settings_Section_Startup" xml:space="preserve"><value>OPPSTART</value></data>
   <data name="Settings_StartWithWindows" xml:space="preserve"><value>Start med Windows</value></data>
-  <data name="Settings_StartWithWindows_Hint" xml:space="preserve"><value>Start LuaTools automatisk når Windows starter.</value></data>
+  <data name="Settings_StartWithWindows_Hint" xml:space="preserve"><value>Start Project B Unlocker automatisk når Windows starter.</value></data>
   <data name="Settings_MinimizeToTray" xml:space="preserve"><value>Minimer til systemstatusfeltet</value></data>
-  <data name="Settings_MinimizeToTray_Hint" xml:space="preserve"><value>Når du lukker vinduet, la LuaTools fortsette å kjøre i systemstatusfeltet i stedet for å avslutte. Dobbeltklikk på ikonet for å gjenopprette.</value></data>
-  <data name="Tray_Open" xml:space="preserve"><value>Åpne LuaTools</value></data>
+  <data name="Settings_MinimizeToTray_Hint" xml:space="preserve"><value>Når du lukker vinduet, la Project B Unlocker fortsette å kjøre i systemstatusfeltet i stedet for å avslutte. Dobbeltklikk på ikonet for å gjenopprette.</value></data>
+  <data name="Tray_Open" xml:space="preserve"><value>Åpne Project B Unlocker</value></data>
   <data name="Tray_Exit" xml:space="preserve"><value>Avslutt</value></data>
 
   <data name="Add_FastFetch" xml:space="preserve"><value>FastFetch™️</value></data>
   <data name="Add_FastFetch_Hint" xml:space="preserve"><value>Automatisk nedlasting fra første tilgjengelige kilde</value></data>
   <data name="Add_FastFetch_NoSource" xml:space="preserve"><value>Ingen tilgjengelige kilder funnet for dette spillet</value></data>
   <data name="Add_FastFetch_Via" xml:space="preserve"><value>· via {0}</value></data>
-  <data name="Plugin_Title" xml:space="preserve"><value>LuaTools-programtillegg</value></data>
-  <data name="Plugin_Subtitle" xml:space="preserve"><value>LuaTools Steam-programtillegget! — Bruker nå LuaLoader i stedet for Shittenium</value></data>
+  <data name="Plugin_Title" xml:space="preserve"><value>Project B Unlocker-programtillegg</value></data>
+  <data name="Plugin_Subtitle" xml:space="preserve"><value>Project B Unlocker Steam-programtillegget! — Bruker nå LuaLoader i stedet for Shittenium</value></data>
   <data name="Plugin_CardTitle" xml:space="preserve"><value>Status</value></data>
   <data name="Plugin_Badge_UpdateAvailable" xml:space="preserve"><value>Oppdatering tilgjengelig</value></data>
   <data name="Plugin_Row_InstalledVersion" xml:space="preserve"><value>Installert versjon</value></data>
   <data name="Plugin_Row_Frontend" xml:space="preserve"><value>Frontend</value></data>
   <data name="Plugin_Row_Loader" xml:space="preserve"><value>Laster (winmm.dll)</value></data>
-  <data name="Plugin_Millennium_Coexisting" xml:space="preserve"><value>Millennium oppdaget — LuaTools kjører ved siden av det. Installasjon deaktiverer Milleniums egen kopi av dette programtillegget, slik at bare LuaLoader injiserer.</value></data>
+  <data name="Plugin_Millennium_Coexisting" xml:space="preserve"><value>Millennium oppdaget — Project B Unlocker kjører ved siden av det. Installasjon deaktiverer Milleniums egen kopi av dette programtillegget, slik at bare LuaLoader injiserer.</value></data>
   <data name="Plugin_Footer" xml:space="preserve"><value>LuaLoader installeres i Steam-mappen din. Denne appen fungerer som backend — hvis du lukker den fra systemstatusfeltet, slutter programtillegget å fungere!</value></data>
   <data name="Plugin_Btn_Install" xml:space="preserve"><value>Installer</value></data>
   <data name="Plugin_Btn_Update" xml:space="preserve"><value>Oppdater</value></data>
@@ -442,7 +442,7 @@ Dette sletter .lua-filene fra Steam\config\stplug-in.</value></data>
   <data name="Plugin_Err_VerifyFailed" xml:space="preserve"><value>Hash-verifisering av {0} mislyktes.</value></data>
   <data name="Plugin_Err_NoLuatoolsJs" xml:space="preserve"><value>plugin.zip inneholdt ikke public/luatools.js.</value></data>
   <data name="Plugin_About_Header" xml:space="preserve"><value>Viktige funksjoner</value></data>
-  <data name="Plugin_Feature_StoreButton" xml:space="preserve"><value>Legger til en «Add via LuaTools»-knapp på Steam-butikksider</value></data>
+  <data name="Plugin_Feature_StoreButton" xml:space="preserve"><value>Legger til en «Add via Project B Unlocker»-knapp på Steam-butikksider</value></data>
   <data name="Plugin_Feature_AutoUpdate" xml:space="preserve"><value>Oppdaterer seg selv automatisk</value></data>
   <data name="Plugin_Feature_Millennium" xml:space="preserve"><value>Fungerer med eller uten Millennium</value></data>
   <data name="Drop_LinkHint" xml:space="preserve"><value>…eller dra inn en SteamDB-/Steam-butikklenke for å legge til det spillet.</value></data>
@@ -495,7 +495,7 @@ Dette sletter .lua-filene fra Steam\config\stplug-in.</value></data>
   <data name="Launch_Title" xml:space="preserve"><value>Oppstartsvalg</value></data>
   <data name="Launch_Loading" xml:space="preserve"><value>Leser Steams app-buffer…</value></data>
   <data name="Launch_NotFound" xml:space="preserve"><value>Steam har ennå ingen bufret informasjon om dette spillet. Start Steam én gang, og prøv på nytt.</value></data>
-  <data name="Launch_UnsupportedFormat" xml:space="preserve"><value>Steams app-buffer har et format denne versjonen ikke forstår ({0}). Oppdater LuaTools.</value></data>
+  <data name="Launch_UnsupportedFormat" xml:space="preserve"><value>Steams app-buffer har et format denne versjonen ikke forstår ({0}). Oppdater Project B Unlocker.</value></data>
   <data name="Launch_ReadFailed" xml:space="preserve"><value>Kunne ikke lese Steams app-buffer. {0}</value></data>
   <data name="Launch_ExecutableRequired" xml:space="preserve"><value>Hvert oppstartsvalg trenger en kjørbar fil.</value></data>
   <data name="Launch_Add" xml:space="preserve"><value>Legg til</value></data>
@@ -511,7 +511,7 @@ Dette sletter .lua-filene fra Steam\config\stplug-in.</value></data>
   <data name="Launch_Field_OwnsDlc" xml:space="preserve"><value>Bare hvis DLC-en eies (App ID)</value></data>
   <data name="Launch_InstallPath" xml:space="preserve"><value>Installasjonsbane: {0}</value></data>
   <data name="Launch_Restore" xml:space="preserve"><value>Gjenopprett original</value></data>
-  <data name="Launch_Restore_Tip" xml:space="preserve"><value>Setter tilbake oppstartsvalgene Steam kom med, før LuaTools endret dem.</value></data>
+  <data name="Launch_Restore_Tip" xml:space="preserve"><value>Setter tilbake oppstartsvalgene Steam kom med, før Project B Unlocker endret dem.</value></data>
   <data name="Launch_Restore_Title" xml:space="preserve"><value>Gjenopprette de opprinnelige oppstartsvalgene?</value></data>
   <data name="Launch_Restore_Body" xml:space="preserve"><value>Dette setter oppstartsvalgene tilbake slik Steam hadde dem, og forkaster endringene dine. Steam lukkes og åpnes på nytt. Fortsette?</value></data>
   <data name="Launch_NothingToRestore" xml:space="preserve"><value>Dette spillet er ikke endret, så det er ingenting å gjenopprette.</value></data>
@@ -654,15 +654,15 @@ Avbryt - fortsett nedlastingen</value></data>
   <data name="Fixes_Revert_Partial" xml:space="preserve"><value>Rettelse delvis angret</value></data>
   <data name="Fixes_Revert_Partial_Body" xml:space="preserve"><value>{0} fil(er) kunne ikke gjenopprettes. Lukk spillet og prøv igjen.</value></data>
   <data name="LuaCloud_Button" xml:space="preserve"><value>LuaCloud™</value></data>
-  <data name="LuaCloud_Desc" xml:space="preserve"><value>Hostede skylagringer for LuaTools-Supportere. Når du lagrer en nøkkel, bytter CloudRedirect til LuaCloud; start Steam på nytt for å ta det i bruk.</value></data>
+  <data name="LuaCloud_Desc" xml:space="preserve"><value>Hostede skylagringer for Project B Unlocker-Supportere. Når du lagrer en nøkkel, bytter CloudRedirect til LuaCloud; start Steam på nytt for å ta det i bruk.</value></data>
   <data name="LuaCloud_KeyPlaceholder" xml:space="preserve"><value>Lim inn LuaCloud-nøkkelen din (lc_…)</value></data>
   <data name="LuaCloud_SaveKey" xml:space="preserve"><value>Lagre nøkkel</value></data>
   <data name="LuaCloud_GetMyKey" xml:space="preserve"><value>Hent nøkkelen min</value></data>
-  <data name="LuaCloud_Manage" xml:space="preserve"><value>Administrer på lua.tools</value></data>
+  <data name="LuaCloud_Manage" xml:space="preserve"><value>Administrer på Project B Unlocker</value></data>
   <data name="LuaCloud_Close" xml:space="preserve"><value>Lukk</value></data>
   <data name="LuaCloud_Status_NotSet" xml:space="preserve"><value>CloudRedirect bruker ikke LuaCloud ennå.</value></data>
   <data name="LuaCloud_Status_Connected" xml:space="preserve"><value>CloudRedirect bruker LuaCloud.</value></data>
-  <data name="LuaCloud_InvalidKey" xml:space="preserve"><value>Det er ikke en LuaCloud-nøkkel. Kopier den fra lua.tools/cloud; den starter med lc_.</value></data>
-  <data name="LuaCloud_SignInFirst" xml:space="preserve"><value>Logg inn på LuaTools først, eller lim inn nøkkelen fra lua.tools/cloud.</value></data>
+  <data name="LuaCloud_InvalidKey" xml:space="preserve"><value>Det er ikke en LuaCloud-nøkkel. Kopier den fra Project B Unlocker Cloud; den starter med lc_.</value></data>
+  <data name="LuaCloud_SignInFirst" xml:space="preserve"><value>Logg inn på Project B Unlocker først, eller lim inn nøkkelen fra Project B Unlocker Cloud.</value></data>
   <data name="LuaCloud_Saved" xml:space="preserve"><value>LuaCloud er satt opp. Start Steam på nytt for å begynne å synkronisere.</value></data>
 </root>

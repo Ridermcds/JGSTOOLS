@@ -89,7 +89,7 @@
   <data name="Settings_BotCode_Invalid" xml:space="preserve"><value>Mã không hợp lệ hoặc không xác định.</value></data>
   <data name="Settings_BotCode_ServerError" xml:space="preserve"><value>Lỗi máy chủ — vui lòng thử lại.</value></data>
   <data name="Settings_BotLink_Title" xml:space="preserve"><value>Hoàn tất liên kết tài khoản của bạn</value></data>
-  <data name="Settings_BotLink_Body" xml:space="preserve"><value>Bạn đã đăng nhập bằng tài khoản Discord tạm thời. Đăng nhập tại lua.tools, sau đó chạy /login lại và nhập mã để liên kết tài khoản đầy đủ của bạn.</value></data>
+  <data name="Settings_BotLink_Body" xml:space="preserve"><value>Bạn đã đăng nhập bằng tài khoản Discord tạm thời. Đăng nhập tại Project B Unlocker, sau đó chạy /login lại và nhập mã để liên kết tài khoản đầy đủ của bạn.</value></data>
   <data name="Settings_BotLink_Dismiss" xml:space="preserve"><value>Bỏ qua</value></data>
   <data name="Settings_LoginRequired" xml:space="preserve"><value>Cần đăng nhập để thực hiện thao tác này.</value></data>
   <data name="Settings_Section_Hubcap" xml:space="preserve"><value>HUBCAP</value></data>
@@ -108,16 +108,16 @@
   <data name="Settings_Language_Hint" xml:space="preserve"><value>Chọn ngôn ngữ hiển thị của ứng dụng. Áp dụng sau khi khởi động lại.</value></data>
   <data name="Settings_Language_SystemDefault" xml:space="preserve"><value>Mặc định của hệ thống</value></data>
   <data name="Settings_Dns" xml:space="preserve"><value>Phân giải DNS</value></data>
-  <data name="Settings_Dns_Hint" xml:space="preserve"><value>Nếu nhà mạng chặn lua.tools, ứng dụng có thể tra cứu địa chỉ qua Cloudflare (1.1.1.1) thay cho bộ phân giải hệ thống. «Tự động» chỉ chuyển sang sau khi DNS thông thường thất bại.</value></data>
+  <data name="Settings_Dns_Hint" xml:space="preserve"><value>Nếu nhà mạng chặn Project B Unlocker, ứng dụng có thể tra cứu địa chỉ qua Cloudflare (1.1.1.1) thay cho bộ phân giải hệ thống. «Tự động» chỉ chuyển sang sau khi DNS thông thường thất bại.</value></data>
   <data name="Settings_Dns_Auto" xml:space="preserve"><value>Tự động</value></data>
   <data name="Settings_Dns_Always" xml:space="preserve"><value>Luôn dùng Cloudflare</value></data>
   <data name="Settings_Dns_Never" xml:space="preserve"><value>Chỉ dùng DNS hệ thống</value></data>
   <data name="Settings_Section_About" xml:space="preserve"><value>GIỚI THIỆU</value></data>
-  <data name="Settings_Version" xml:space="preserve"><value>LuaTools {0}</value></data>
+  <data name="Settings_Version" xml:space="preserve"><value>Project B Unlocker {0}</value></data>
   <data name="Settings_Update_Checking" xml:space="preserve"><value>Đang kiểm tra cập nhật…</value></data>
   <data name="Settings_Update_ReadyTitle" xml:space="preserve"><value>Bản cập nhật đã sẵn sàng</value></data>
-  <data name="Settings_Update_Ready" xml:space="preserve"><value>Đã tải xuống phiên bản {0}. Khởi động lại để hoàn tất cập nhật, hoặc bản này sẽ được cài khi bạn đóng LuaTools.</value></data>
-  <data name="Settings_Update_DevBuild" xml:space="preserve"><value>Bản dựng này không tự cập nhật được. Hãy cài LuaTools từ lua.tools để nhận bản cập nhật.</value></data>
+  <data name="Settings_Update_Ready" xml:space="preserve"><value>Đã tải xuống phiên bản {0}. Khởi động lại để hoàn tất cập nhật, hoặc bản này sẽ được cài khi bạn đóng Project B Unlocker.</value></data>
+  <data name="Settings_Update_DevBuild" xml:space="preserve"><value>Bản dựng này không tự cập nhật được. Hãy cài Project B Unlocker từ Project B Unlocker để nhận bản cập nhật.</value></data>
   <data name="Nav_GameTools" xml:space="preserve"><value>Công cụ</value></data>
   <data name="GameTools_PickGame" xml:space="preserve"><value>Chọn một trò chơi bên trái để quản lý depot, thành tựu, thống kê, tùy chọn khởi chạy và thời gian chơi.</value></data>
   <data name="GameTools_Tab_Achievements" xml:space="preserve"><value>Thành tựu</value></data>
@@ -126,7 +126,7 @@
   <data name="GameTools_Set_Base" xml:space="preserve"><value>Trò chơi gốc</value></data>
   <data name="GameTools_SearchAchievements" xml:space="preserve"><value>Tìm thành tựu</value></data>
   <data name="GameTools_NoAchievementMatch" xml:space="preserve"><value>Không có thành tựu nào khớp với tìm kiếm.</value></data>
-  <data name="GameTools_NoSchema" xml:space="preserve"><value>Steam chưa tải danh sách thành tựu của trò chơi này. Hãy mở Steam rồi quay lại, LuaTools sẽ lấy nó.</value></data>
+  <data name="GameTools_NoSchema" xml:space="preserve"><value>Steam chưa tải danh sách thành tựu của trò chơi này. Hãy mở Steam rồi quay lại, Project B Unlocker sẽ lấy nó.</value></data>
   <data name="GameTools_FetchingSchema" xml:space="preserve"><value>Đang lấy danh sách thành tựu từ Steam…</value></data>
   <data name="GameTools_FetchFailed" xml:space="preserve"><value>Không lấy được danh sách thành tựu từ Steam ({0}). Nhấn Làm mới để thử lại.</value></data>
   <data name="GameTools_NoAccount" xml:space="preserve"><value>Không tìm thấy đăng nhập Steam trên máy này.</value></data>
@@ -164,7 +164,7 @@
   <data name="Lang_Changed_Title" xml:space="preserve"><value>Đã thay đổi ngôn ngữ</value></data>
   <data name="Lang_Changed_Body" xml:space="preserve"><value>Khởi động lại ứng dụng để áp dụng ngôn ngữ mới.</value></data>
   <data name="Lang_Changed_Restart" xml:space="preserve"><value>Khởi động lại ngay</value></data>
-  <data name="Home_Welcome" xml:space="preserve"><value>Chào mừng đến với LuaTools</value></data>
+  <data name="Home_Welcome" xml:space="preserve"><value>Chào mừng đến với Project B Unlocker</value></data>
   <data name="Home_LuasOnBoard" xml:space="preserve"><value>Lua đã có</value></data>
   <data name="Home_PluginStatus" xml:space="preserve"><value>Trạng thái plugin</value></data>
   <data name="Home_RecentlyAdded" xml:space="preserve"><value>Mới thêm gần đây</value></data>
@@ -178,14 +178,14 @@
   <data name="Home_NoModeSelected" xml:space="preserve"><value>Chưa chọn chế độ</value></data>
   <data name="Home_ModeIs" xml:space="preserve"><value>Chế độ · {0}</value></data>
   <data name="Mode_Title" xml:space="preserve"><value>Chế độ</value></data>
-  <data name="Mode_Subtitle" xml:space="preserve"><value>Chuyển đổi backend dùng để mở khóa các trò chơi được thêm bằng LuaTools — chỉ một cái hoạt động tại một thời điểm.</value></data>
+  <data name="Mode_Subtitle" xml:space="preserve"><value>Chuyển đổi backend dùng để mở khóa các trò chơi được thêm bằng Project B Unlocker — chỉ một cái hoạt động tại một thời điểm.</value></data>
   <data name="Mode_CheckForUpdates" xml:space="preserve"><value>Kiểm tra cập nhật</value></data>
   <data name="Mode_Active" xml:space="preserve"><value>ĐANG HOẠT ĐỘNG</value></data>
   <data name="Mode_Recommended" xml:space="preserve"><value>ĐỀ XUẤT</value></data>
   <data name="Mode_Confirm_Body" xml:space="preserve"><value>Steam sẽ được đóng để có thể thay đổi các tệp của nó, sau đó tự động khởi động lại. Mọi trò chơi hoặc lượt tải đang chạy sẽ dừng lại.</value></data>
   <data name="Mode_Cancel" xml:space="preserve"><value>Hủy</value></data>
   <data name="Mode_CloseSteamContinue" xml:space="preserve"><value>Đóng Steam và tiếp tục</value></data>
-  <data name="Mode_Desc_Bst" xml:space="preserve"><value>Một bản fork mã nguồn mở của OpenSteamTools, được nhóm LuaTools duy trì tích cực. Mang đến các bản sửa lỗi và tính năng mới!</value></data>
+  <data name="Mode_Desc_Bst" xml:space="preserve"><value>Một bản fork mã nguồn mở của OpenSteamTools, được nhóm Project B Unlocker duy trì tích cực. Mang đến các bản sửa lỗi và tính năng mới!</value></data>
   <data name="Mode_CloudRedirect_Manage" xml:space="preserve"><value>Quản lý</value></data>
   <data name="Mode_CloudRedirect_LaunchFailed" xml:space="preserve"><value>Không thể tải xuống hoặc khởi chạy CloudRedirect.</value></data>
   <data name="Mode_UserManaged" xml:space="preserve"><value>Từ giờ bạn tự lo</value></data>
@@ -203,13 +203,13 @@
   <data name="Mode_CloudRedirect_Toast_Enabled" xml:space="preserve"><value>Đã bật — khởi động lại Steam để áp dụng.</value></data>
   <data name="Mode_CloudRedirect_Toast_Disabled" xml:space="preserve"><value>Đã tắt — khởi động lại Steam để áp dụng.</value></data>
   <data name="Mode_CloudRedirect_Toast_Updated" xml:space="preserve"><value>Đã cập nhật — khởi động lại Steam để áp dụng.</value></data>
-  <data name="Onboarding_Title" xml:space="preserve"><value>Chào mừng đến với ứng dụng LuaTools!</value></data>
+  <data name="Onboarding_Title" xml:space="preserve"><value>Chào mừng đến với ứng dụng Project B Unlocker!</value></data>
   <data name="Onboarding_SignIn_Blurb" xml:space="preserve"><value>Đăng nhập để mở khóa thêm trò chơi và bản sửa lỗi.</value></data>
   <data name="Onboarding_SignedIn" xml:space="preserve"><value>Đã đăng nhập ✓</value></data>
   <data name="Onboarding_Recommended_Title" xml:space="preserve"><value>Áp dụng cài đặt được đề xuất</value></data>
   <data name="Onboarding_Recommended_Detail" xml:space="preserve"><value>Chế độ: BetterSteamTools · Bật FastFetch</value></data>
   <data name="Onboarding_Plugin_Title" xml:space="preserve"><value>Cài đặt plugin nổi tiếng của chúng tôi</value></data>
-  <data name="Onboarding_Plugin_Detail" xml:space="preserve"><value>Thêm nút "Add via LuaTools" vào các trang cửa hàng Steam.</value></data>
+  <data name="Onboarding_Plugin_Detail" xml:space="preserve"><value>Thêm nút "Add via Project B Unlocker" vào các trang cửa hàng Steam.</value></data>
   <data name="Onboarding_Yes" xml:space="preserve"><value>Vâng</value></data>
   <data name="Onboarding_No" xml:space="preserve"><value>Không, cảm ơn</value></data>
   <data name="Onboarding_Go" xml:space="preserve"><value>Bắt đầu thôi!</value></data>
@@ -394,24 +394,24 @@ Thao tác này xóa các tệp .lua khỏi Steam\config\stplug-in.</value></data
   <data name="Confirm_Replace" xml:space="preserve"><value>Thay thế</value></data>
   <data name="Settings_Section_Startup" xml:space="preserve"><value>KHỞI ĐỘNG</value></data>
   <data name="Settings_StartWithWindows" xml:space="preserve"><value>Khởi động cùng Windows</value></data>
-  <data name="Settings_StartWithWindows_Hint" xml:space="preserve"><value>Tự động khởi chạy LuaTools khi Windows khởi động.</value></data>
+  <data name="Settings_StartWithWindows_Hint" xml:space="preserve"><value>Tự động khởi chạy Project B Unlocker khi Windows khởi động.</value></data>
   <data name="Settings_MinimizeToTray" xml:space="preserve"><value>Thu nhỏ vào khay hệ thống</value></data>
-  <data name="Settings_MinimizeToTray_Hint" xml:space="preserve"><value>Khi bạn đóng cửa sổ, giữ LuaTools chạy trong khay hệ thống thay vì thoát. Nhấp đúp vào biểu tượng khay để khôi phục.</value></data>
-  <data name="Tray_Open" xml:space="preserve"><value>Mở LuaTools</value></data>
+  <data name="Settings_MinimizeToTray_Hint" xml:space="preserve"><value>Khi bạn đóng cửa sổ, giữ Project B Unlocker chạy trong khay hệ thống thay vì thoát. Nhấp đúp vào biểu tượng khay để khôi phục.</value></data>
+  <data name="Tray_Open" xml:space="preserve"><value>Mở Project B Unlocker</value></data>
   <data name="Tray_Exit" xml:space="preserve"><value>Thoát</value></data>
 
   <data name="Add_FastFetch" xml:space="preserve"><value>FastFetch™️</value></data>
   <data name="Add_FastFetch_Hint" xml:space="preserve"><value>Tự động tải xuống từ nguồn có sẵn đầu tiên</value></data>
   <data name="Add_FastFetch_NoSource" xml:space="preserve"><value>Không tìm thấy nguồn khả dụng cho trò chơi này</value></data>
   <data name="Add_FastFetch_Via" xml:space="preserve"><value>· qua {0}</value></data>
-  <data name="Plugin_Title" xml:space="preserve"><value>Plugin LuaTools</value></data>
-  <data name="Plugin_Subtitle" xml:space="preserve"><value>Plugin LuaTools cho Steam! — Giờ đây dùng LuaLoader thay cho Shittenium</value></data>
+  <data name="Plugin_Title" xml:space="preserve"><value>Plugin Project B Unlocker</value></data>
+  <data name="Plugin_Subtitle" xml:space="preserve"><value>Plugin Project B Unlocker cho Steam! — Giờ đây dùng LuaLoader thay cho Shittenium</value></data>
   <data name="Plugin_CardTitle" xml:space="preserve"><value>Trạng thái</value></data>
   <data name="Plugin_Badge_UpdateAvailable" xml:space="preserve"><value>Có bản cập nhật</value></data>
   <data name="Plugin_Row_InstalledVersion" xml:space="preserve"><value>Phiên bản đã cài</value></data>
   <data name="Plugin_Row_Frontend" xml:space="preserve"><value>Frontend</value></data>
   <data name="Plugin_Row_Loader" xml:space="preserve"><value>Trình tải (winmm.dll)</value></data>
-  <data name="Plugin_Millennium_Coexisting" xml:space="preserve"><value>Đã phát hiện Millennium — LuaTools chạy song song với nó. Việc cài đặt sẽ tắt bản sao plugin này của Millennium để chỉ LuaLoader chèn.</value></data>
+  <data name="Plugin_Millennium_Coexisting" xml:space="preserve"><value>Đã phát hiện Millennium — Project B Unlocker chạy song song với nó. Việc cài đặt sẽ tắt bản sao plugin này của Millennium để chỉ LuaLoader chèn.</value></data>
   <data name="Plugin_Footer" xml:space="preserve"><value>LuaLoader được cài vào thư mục Steam của bạn. Ứng dụng này hoạt động như backend — nếu bạn đóng nó từ khay hệ thống, plugin sẽ ngừng hoạt động!</value></data>
   <data name="Plugin_Btn_Install" xml:space="preserve"><value>Cài đặt</value></data>
   <data name="Plugin_Btn_Update" xml:space="preserve"><value>Cập nhật</value></data>
@@ -442,7 +442,7 @@ Thao tác này xóa các tệp .lua khỏi Steam\config\stplug-in.</value></data
   <data name="Plugin_Err_VerifyFailed" xml:space="preserve"><value>Xác minh hash của {0} thất bại.</value></data>
   <data name="Plugin_Err_NoLuatoolsJs" xml:space="preserve"><value>plugin.zip không chứa public/luatools.js.</value></data>
   <data name="Plugin_About_Header" xml:space="preserve"><value>Tính năng nổi bật</value></data>
-  <data name="Plugin_Feature_StoreButton" xml:space="preserve"><value>Thêm nút “Add via LuaTools” vào các trang cửa hàng Steam</value></data>
+  <data name="Plugin_Feature_StoreButton" xml:space="preserve"><value>Thêm nút “Add via Project B Unlocker” vào các trang cửa hàng Steam</value></data>
   <data name="Plugin_Feature_AutoUpdate" xml:space="preserve"><value>Tự động cập nhật</value></data>
   <data name="Plugin_Feature_Millennium" xml:space="preserve"><value>Hoạt động dù có hay không có Millennium</value></data>
   <data name="Drop_LinkHint" xml:space="preserve"><value>…hoặc kéo vào một liên kết SteamDB / cửa hàng Steam để thêm trò chơi đó.</value></data>
@@ -495,7 +495,7 @@ Thao tác này xóa các tệp .lua khỏi Steam\config\stplug-in.</value></data
   <data name="Launch_Title" xml:space="preserve"><value>Tùy chọn khởi chạy</value></data>
   <data name="Launch_Loading" xml:space="preserve"><value>Đang đọc bộ nhớ đệm ứng dụng của Steam…</value></data>
   <data name="Launch_NotFound" xml:space="preserve"><value>Steam chưa có thông tin trong bộ nhớ đệm cho trò chơi này. Hãy mở Steam một lần rồi thử lại.</value></data>
-  <data name="Launch_UnsupportedFormat" xml:space="preserve"><value>Bộ nhớ đệm ứng dụng của Steam ở định dạng mà phiên bản này không hiểu ({0}). Hãy cập nhật LuaTools.</value></data>
+  <data name="Launch_UnsupportedFormat" xml:space="preserve"><value>Bộ nhớ đệm ứng dụng của Steam ở định dạng mà phiên bản này không hiểu ({0}). Hãy cập nhật Project B Unlocker.</value></data>
   <data name="Launch_ReadFailed" xml:space="preserve"><value>Không thể đọc bộ nhớ đệm ứng dụng của Steam. {0}</value></data>
   <data name="Launch_ExecutableRequired" xml:space="preserve"><value>Mọi tùy chọn khởi chạy đều cần một tệp thực thi.</value></data>
   <data name="Launch_Add" xml:space="preserve"><value>Thêm</value></data>
@@ -511,7 +511,7 @@ Thao tác này xóa các tệp .lua khỏi Steam\config\stplug-in.</value></data
   <data name="Launch_Field_OwnsDlc" xml:space="preserve"><value>Chỉ khi sở hữu DLC (App ID)</value></data>
   <data name="Launch_InstallPath" xml:space="preserve"><value>Đường dẫn cài đặt: {0}</value></data>
   <data name="Launch_Restore" xml:space="preserve"><value>Khôi phục bản gốc</value></data>
-  <data name="Launch_Restore_Tip" xml:space="preserve"><value>Đưa lại các tùy chọn khởi chạy mà Steam có sẵn, trước khi LuaTools thay đổi chúng.</value></data>
+  <data name="Launch_Restore_Tip" xml:space="preserve"><value>Đưa lại các tùy chọn khởi chạy mà Steam có sẵn, trước khi Project B Unlocker thay đổi chúng.</value></data>
   <data name="Launch_Restore_Title" xml:space="preserve"><value>Khôi phục các tùy chọn khởi chạy gốc?</value></data>
   <data name="Launch_Restore_Body" xml:space="preserve"><value>Thao tác này đưa các tùy chọn khởi chạy về đúng như Steam có và bỏ các thay đổi của bạn. Steam sẽ được đóng và mở lại. Tiếp tục?</value></data>
   <data name="Launch_NothingToRestore" xml:space="preserve"><value>Trò chơi này chưa bị thay đổi, nên không có gì để khôi phục.</value></data>
@@ -654,15 +654,15 @@ Hủy - tiếp tục tải</value></data>
   <data name="Fixes_Revert_Partial" xml:space="preserve"><value>Bản sửa lỗi được hoàn tác một phần</value></data>
   <data name="Fixes_Revert_Partial_Body" xml:space="preserve"><value>Không thể khôi phục {0} tệp. Hãy đóng trò chơi và thử lại.</value></data>
   <data name="LuaCloud_Button" xml:space="preserve"><value>LuaCloud™</value></data>
-  <data name="LuaCloud_Desc" xml:space="preserve"><value>Lưu game trên đám mây dành cho Supporter của LuaTools. Lưu khóa sẽ chuyển CloudRedirect sang LuaCloud; khởi động lại Steam để áp dụng.</value></data>
+  <data name="LuaCloud_Desc" xml:space="preserve"><value>Lưu game trên đám mây dành cho Supporter của Project B Unlocker. Lưu khóa sẽ chuyển CloudRedirect sang LuaCloud; khởi động lại Steam để áp dụng.</value></data>
   <data name="LuaCloud_KeyPlaceholder" xml:space="preserve"><value>Dán khóa LuaCloud của bạn (lc_…)</value></data>
   <data name="LuaCloud_SaveKey" xml:space="preserve"><value>Lưu khóa</value></data>
   <data name="LuaCloud_GetMyKey" xml:space="preserve"><value>Lấy khóa của tôi</value></data>
-  <data name="LuaCloud_Manage" xml:space="preserve"><value>Quản lý trên lua.tools</value></data>
+  <data name="LuaCloud_Manage" xml:space="preserve"><value>Quản lý trên Project B Unlocker</value></data>
   <data name="LuaCloud_Close" xml:space="preserve"><value>Đóng</value></data>
   <data name="LuaCloud_Status_NotSet" xml:space="preserve"><value>CloudRedirect chưa dùng LuaCloud.</value></data>
   <data name="LuaCloud_Status_Connected" xml:space="preserve"><value>CloudRedirect đang dùng LuaCloud.</value></data>
-  <data name="LuaCloud_InvalidKey" xml:space="preserve"><value>Đây không phải khóa LuaCloud. Hãy sao chép từ lua.tools/cloud; khóa bắt đầu bằng lc_.</value></data>
-  <data name="LuaCloud_SignInFirst" xml:space="preserve"><value>Hãy đăng nhập LuaTools trước, hoặc dán khóa từ lua.tools/cloud.</value></data>
+  <data name="LuaCloud_InvalidKey" xml:space="preserve"><value>Đây không phải khóa LuaCloud. Hãy sao chép từ Project B Unlocker Cloud; khóa bắt đầu bằng lc_.</value></data>
+  <data name="LuaCloud_SignInFirst" xml:space="preserve"><value>Hãy đăng nhập Project B Unlocker trước, hoặc dán khóa từ Project B Unlocker Cloud.</value></data>
   <data name="LuaCloud_Saved" xml:space="preserve"><value>Đã thiết lập LuaCloud. Khởi động lại Steam để bắt đầu đồng bộ.</value></data>
 </root>

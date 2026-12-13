@@ -89,7 +89,7 @@
   <data name="Settings_BotCode_Invalid" xml:space="preserve"><value>Virheellinen tai tuntematon koodi.</value></data>
   <data name="Settings_BotCode_ServerError" xml:space="preserve"><value>Palvelinvirhe — yritä uudelleen.</value></data>
   <data name="Settings_BotLink_Title" xml:space="preserve"><value>Viimeistele tilisi linkitys</value></data>
-  <data name="Settings_BotLink_Body" xml:space="preserve"><value>Olet kirjautunut väliaikaisella Discord-tilillä. Kirjaudu sisään osoitteessa lua.tools, suorita sitten /login uudelleen ja syötä koodi linkittääksesi täyden tilisi.</value></data>
+  <data name="Settings_BotLink_Body" xml:space="preserve"><value>Olet kirjautunut väliaikaisella Discord-tilillä. Kirjaudu sisään osoitteessa Project B Unlocker, suorita sitten /login uudelleen ja syötä koodi linkittääksesi täyden tilisi.</value></data>
   <data name="Settings_BotLink_Dismiss" xml:space="preserve"><value>Hylkää</value></data>
   <data name="Settings_LoginRequired" xml:space="preserve"><value>Tämä toiminto vaatii kirjautumisen.</value></data>
   <data name="Settings_Section_Hubcap" xml:space="preserve"><value>HUBCAP</value></data>
@@ -108,16 +108,16 @@
   <data name="Settings_Language_Hint" xml:space="preserve"><value>Valitse sovelluksen näyttökieli. Otetaan käyttöön uudelleenkäynnistyksen jälkeen.</value></data>
   <data name="Settings_Language_SystemDefault" xml:space="preserve"><value>Järjestelmän oletus</value></data>
   <data name="Settings_Dns" xml:space="preserve"><value>DNS-selvitys</value></data>
-  <data name="Settings_Dns_Hint" xml:space="preserve"><value>Jos operaattorisi estää lua.tools-sivuston, sovellus voi selvittää osoitteet Cloudflaren (1.1.1.1) kautta järjestelmän selvittäjän sijaan. ”Automaattinen” vaihtaa vasta, kun tavallinen DNS epäonnistuu.</value></data>
+  <data name="Settings_Dns_Hint" xml:space="preserve"><value>Jos operaattorisi estää Project B Unlocker-sivuston, sovellus voi selvittää osoitteet Cloudflaren (1.1.1.1) kautta järjestelmän selvittäjän sijaan. ”Automaattinen” vaihtaa vasta, kun tavallinen DNS epäonnistuu.</value></data>
   <data name="Settings_Dns_Auto" xml:space="preserve"><value>Automaattinen</value></data>
   <data name="Settings_Dns_Always" xml:space="preserve"><value>Käytä aina Cloudflarea</value></data>
   <data name="Settings_Dns_Never" xml:space="preserve"><value>Käytä vain järjestelmän DNS:ää</value></data>
   <data name="Settings_Section_About" xml:space="preserve"><value>TIETOJA</value></data>
-  <data name="Settings_Version" xml:space="preserve"><value>LuaTools {0}</value></data>
+  <data name="Settings_Version" xml:space="preserve"><value>Project B Unlocker {0}</value></data>
   <data name="Settings_Update_Checking" xml:space="preserve"><value>Tarkistetaan päivityksiä…</value></data>
   <data name="Settings_Update_ReadyTitle" xml:space="preserve"><value>Päivitys valmis</value></data>
-  <data name="Settings_Update_Ready" xml:space="preserve"><value>Versio {0} on ladattu. Käynnistä uudelleen viimeistelläksesi päivityksen, tai se asennetaan, kun suljet LuaToolsin.</value></data>
-  <data name="Settings_Update_DevBuild" xml:space="preserve"><value>Tämä versio ei voi päivittää itseään. Asenna LuaTools osoitteesta lua.tools saadaksesi päivityksiä.</value></data>
+  <data name="Settings_Update_Ready" xml:space="preserve"><value>Versio {0} on ladattu. Käynnistä uudelleen viimeistelläksesi päivityksen, tai se asennetaan, kun suljet Project B Unlockerin.</value></data>
+  <data name="Settings_Update_DevBuild" xml:space="preserve"><value>Tämä versio ei voi päivittää itseään. Asenna Project B Unlocker osoitteesta Project B Unlocker saadaksesi päivityksiä.</value></data>
   <data name="Nav_GameTools" xml:space="preserve"><value>Työkalut</value></data>
   <data name="GameTools_PickGame" xml:space="preserve"><value>Valitse peli vasemmalta hallitaksesi sen varastoja, saavutuksia, tilastoja, käynnistysvalintoja ja peliaikaa.</value></data>
   <data name="GameTools_Tab_Achievements" xml:space="preserve"><value>Saavutukset</value></data>
@@ -126,7 +126,7 @@
   <data name="GameTools_Set_Base" xml:space="preserve"><value>Peruspeli</value></data>
   <data name="GameTools_SearchAchievements" xml:space="preserve"><value>Hae saavutuksia</value></data>
   <data name="GameTools_NoAchievementMatch" xml:space="preserve"><value>Hakuasi vastaavia saavutuksia ei ole.</value></data>
-  <data name="GameTools_NoSchema" xml:space="preserve"><value>Steam ei ole vielä ladannut pelin saavutusluetteloa. Avaa Steam ja palaa, niin LuaTools hakee sen.</value></data>
+  <data name="GameTools_NoSchema" xml:space="preserve"><value>Steam ei ole vielä ladannut pelin saavutusluetteloa. Avaa Steam ja palaa, niin Project B Unlocker hakee sen.</value></data>
   <data name="GameTools_FetchingSchema" xml:space="preserve"><value>Haetaan saavutusluetteloa Steamista…</value></data>
   <data name="GameTools_FetchFailed" xml:space="preserve"><value>Saavutuslistaa ei saatu Steamista ({0}). Yritä uudelleen painamalla Päivitä.</value></data>
   <data name="GameTools_NoAccount" xml:space="preserve"><value>Tältä tietokoneelta ei löytynyt Steam-kirjautumista.</value></data>
@@ -164,7 +164,7 @@
   <data name="Lang_Changed_Title" xml:space="preserve"><value>Kieli vaihdettu</value></data>
   <data name="Lang_Changed_Body" xml:space="preserve"><value>Käynnistä sovellus uudelleen ottaaksesi uuden kielen käyttöön.</value></data>
   <data name="Lang_Changed_Restart" xml:space="preserve"><value>Käynnistä nyt uudelleen</value></data>
-  <data name="Home_Welcome" xml:space="preserve"><value>Tervetuloa LuaToolsiin</value></data>
+  <data name="Home_Welcome" xml:space="preserve"><value>Tervetuloa Project B Unlockeriin</value></data>
   <data name="Home_LuasOnBoard" xml:space="preserve"><value>Lua-tiedostoja</value></data>
   <data name="Home_PluginStatus" xml:space="preserve"><value>Laajennuksen tila</value></data>
   <data name="Home_RecentlyAdded" xml:space="preserve"><value>Äskettäin lisätyt</value></data>
@@ -178,14 +178,14 @@
   <data name="Home_NoModeSelected" xml:space="preserve"><value>Tilaa ei ole valittu</value></data>
   <data name="Home_ModeIs" xml:space="preserve"><value>Tila · {0}</value></data>
   <data name="Mode_Title" xml:space="preserve"><value>Tila</value></data>
-  <data name="Mode_Subtitle" xml:space="preserve"><value>Vaihda taustajärjestelmää, jota käytetään LuaToolsilla lisättyjen pelien avaamiseen — vain yksi aktiivinen kerrallaan.</value></data>
+  <data name="Mode_Subtitle" xml:space="preserve"><value>Vaihda taustajärjestelmää, jota käytetään Project B Unlockerilla lisättyjen pelien avaamiseen — vain yksi aktiivinen kerrallaan.</value></data>
   <data name="Mode_CheckForUpdates" xml:space="preserve"><value>Tarkista päivitykset</value></data>
   <data name="Mode_Active" xml:space="preserve"><value>AKTIIVINEN</value></data>
   <data name="Mode_Recommended" xml:space="preserve"><value>SUOSITELTU</value></data>
   <data name="Mode_Confirm_Body" xml:space="preserve"><value>Steam suljetaan, jotta sen tiedostoja voidaan muuttaa, ja käynnistetään sitten automaattisesti uudelleen. Kaikki käynnissä olevat pelit tai lataukset pysähtyvät.</value></data>
   <data name="Mode_Cancel" xml:space="preserve"><value>Peruuta</value></data>
   <data name="Mode_CloseSteamContinue" xml:space="preserve"><value>Sulje Steam ja jatka</value></data>
-  <data name="Mode_Desc_Bst" xml:space="preserve"><value>Avoimen lähdekoodin fork OpenSteamToolsista, jota LuaTools-tiimi ylläpitää aktiivisesti. Korjauksia ja uusia ominaisuuksia!</value></data>
+  <data name="Mode_Desc_Bst" xml:space="preserve"><value>Avoimen lähdekoodin fork OpenSteamToolsista, jota Project B Unlocker-tiimi ylläpitää aktiivisesti. Korjauksia ja uusia ominaisuuksia!</value></data>
   <data name="Mode_CloudRedirect_Manage" xml:space="preserve"><value>Hallinta</value></data>
   <data name="Mode_CloudRedirect_LaunchFailed" xml:space="preserve"><value>CloudRedirectin lataaminen tai käynnistäminen epäonnistui.</value></data>
   <data name="Mode_UserManaged" xml:space="preserve"><value>Nyt olet omillasi</value></data>
@@ -203,13 +203,13 @@
   <data name="Mode_CloudRedirect_Toast_Enabled" xml:space="preserve"><value>Otettu käyttöön — käynnistä Steam uudelleen ottaaksesi käyttöön.</value></data>
   <data name="Mode_CloudRedirect_Toast_Disabled" xml:space="preserve"><value>Poistettu käytöstä — käynnistä Steam uudelleen ottaaksesi käyttöön.</value></data>
   <data name="Mode_CloudRedirect_Toast_Updated" xml:space="preserve"><value>Päivitetty — käynnistä Steam uudelleen ottaaksesi käyttöön.</value></data>
-  <data name="Onboarding_Title" xml:space="preserve"><value>Tervetuloa LuaTools-sovellukseen!</value></data>
+  <data name="Onboarding_Title" xml:space="preserve"><value>Tervetuloa Project B Unlocker-sovellukseen!</value></data>
   <data name="Onboarding_SignIn_Blurb" xml:space="preserve"><value>Kirjaudu sisään avataksesi pelien ja korjausten lisäämisen.</value></data>
   <data name="Onboarding_SignedIn" xml:space="preserve"><value>Kirjauduttu sisään ✓</value></data>
   <data name="Onboarding_Recommended_Title" xml:space="preserve"><value>Ota suositellut asetukset käyttöön</value></data>
   <data name="Onboarding_Recommended_Detail" xml:space="preserve"><value>Tila: BetterSteamTools · FastFetch päällä</value></data>
   <data name="Onboarding_Plugin_Title" xml:space="preserve"><value>Asenna kuuluisa lisäosamme</value></data>
-  <data name="Onboarding_Plugin_Detail" xml:space="preserve"><value>Lisää "Add via LuaTools" -painikkeen Steamin kauppasivuille.</value></data>
+  <data name="Onboarding_Plugin_Detail" xml:space="preserve"><value>Lisää "Add via Project B Unlocker" -painikkeen Steamin kauppasivuille.</value></data>
   <data name="Onboarding_Yes" xml:space="preserve"><value>Kyllä kiitos</value></data>
   <data name="Onboarding_No" xml:space="preserve"><value>Ei kiitos</value></data>
   <data name="Onboarding_Go" xml:space="preserve"><value>Aloitetaan!</value></data>
@@ -394,24 +394,24 @@ Tämä poistaa .lua-tiedostot kansiosta Steam\config\stplug-in.</value></data>
   <data name="Confirm_Replace" xml:space="preserve"><value>Korvaa</value></data>
   <data name="Settings_Section_Startup" xml:space="preserve"><value>KÄYNNISTYS</value></data>
   <data name="Settings_StartWithWindows" xml:space="preserve"><value>Käynnistä Windowsin mukana</value></data>
-  <data name="Settings_StartWithWindows_Hint" xml:space="preserve"><value>Käynnistä LuaTools automaattisesti, kun Windows käynnistyy.</value></data>
+  <data name="Settings_StartWithWindows_Hint" xml:space="preserve"><value>Käynnistä Project B Unlocker automaattisesti, kun Windows käynnistyy.</value></data>
   <data name="Settings_MinimizeToTray" xml:space="preserve"><value>Pienennä ilmaisinalueelle</value></data>
-  <data name="Settings_MinimizeToTray_Hint" xml:space="preserve"><value>Kun suljet ikkunan, pidä LuaTools käynnissä ilmaisinalueella sen sijaan, että ohjelma suljetaan. Palauta kaksoisnapsauttamalla kuvaketta.</value></data>
-  <data name="Tray_Open" xml:space="preserve"><value>Avaa LuaTools</value></data>
+  <data name="Settings_MinimizeToTray_Hint" xml:space="preserve"><value>Kun suljet ikkunan, pidä Project B Unlocker käynnissä ilmaisinalueella sen sijaan, että ohjelma suljetaan. Palauta kaksoisnapsauttamalla kuvaketta.</value></data>
+  <data name="Tray_Open" xml:space="preserve"><value>Avaa Project B Unlocker</value></data>
   <data name="Tray_Exit" xml:space="preserve"><value>Lopeta</value></data>
 
   <data name="Add_FastFetch" xml:space="preserve"><value>FastFetch™️</value></data>
   <data name="Add_FastFetch_Hint" xml:space="preserve"><value>Automaattinen lataus ensimmäisestä saatavilla olevasta lähteestä</value></data>
   <data name="Add_FastFetch_NoSource" xml:space="preserve"><value>Tälle pelille ei löytynyt saatavilla olevia lähteitä</value></data>
   <data name="Add_FastFetch_Via" xml:space="preserve"><value>· kautta {0}</value></data>
-  <data name="Plugin_Title" xml:space="preserve"><value>LuaTools-laajennus</value></data>
-  <data name="Plugin_Subtitle" xml:space="preserve"><value>LuaTools-Steam-laajennus! — Käyttää nyt LuaLoaderia Shitteniumin sijaan</value></data>
+  <data name="Plugin_Title" xml:space="preserve"><value>Project B Unlocker-laajennus</value></data>
+  <data name="Plugin_Subtitle" xml:space="preserve"><value>Project B Unlocker-Steam-laajennus! — Käyttää nyt LuaLoaderia Shitteniumin sijaan</value></data>
   <data name="Plugin_CardTitle" xml:space="preserve"><value>Tila</value></data>
   <data name="Plugin_Badge_UpdateAvailable" xml:space="preserve"><value>Päivitys saatavilla</value></data>
   <data name="Plugin_Row_InstalledVersion" xml:space="preserve"><value>Asennettu versio</value></data>
   <data name="Plugin_Row_Frontend" xml:space="preserve"><value>Käyttöliittymä</value></data>
   <data name="Plugin_Row_Loader" xml:space="preserve"><value>Lataaja (winmm.dll)</value></data>
-  <data name="Plugin_Millennium_Coexisting" xml:space="preserve"><value>Millennium havaittu — LuaTools toimii sen rinnalla. Asennus poistaa käytöstä Millenniumin oman kopion tästä laajennuksesta, jotta vain LuaLoader injektoi.</value></data>
+  <data name="Plugin_Millennium_Coexisting" xml:space="preserve"><value>Millennium havaittu — Project B Unlocker toimii sen rinnalla. Asennus poistaa käytöstä Millenniumin oman kopion tästä laajennuksesta, jotta vain LuaLoader injektoi.</value></data>
   <data name="Plugin_Footer" xml:space="preserve"><value>LuaLoader asennetaan Steam-kansioosi. Tämä sovellus toimii taustajärjestelmänä — jos suljet sen ilmaisinalueelta, laajennus lakkaa toimimasta!</value></data>
   <data name="Plugin_Btn_Install" xml:space="preserve"><value>Asenna</value></data>
   <data name="Plugin_Btn_Update" xml:space="preserve"><value>Päivitä</value></data>
@@ -442,7 +442,7 @@ Tämä poistaa .lua-tiedostot kansiosta Steam\config\stplug-in.</value></data>
   <data name="Plugin_Err_VerifyFailed" xml:space="preserve"><value>Kohteen {0} tiivisteen tarkistus epäonnistui.</value></data>
   <data name="Plugin_Err_NoLuatoolsJs" xml:space="preserve"><value>plugin.zip ei sisältänyt tiedostoa public/luatools.js.</value></data>
   <data name="Plugin_About_Header" xml:space="preserve"><value>Keskeiset ominaisuudet</value></data>
-  <data name="Plugin_Feature_StoreButton" xml:space="preserve"><value>Lisää “Add via LuaTools” -painikkeen Steam-kaupan sivuille</value></data>
+  <data name="Plugin_Feature_StoreButton" xml:space="preserve"><value>Lisää “Add via Project B Unlocker” -painikkeen Steam-kaupan sivuille</value></data>
   <data name="Plugin_Feature_AutoUpdate" xml:space="preserve"><value>Päivittää itsensä automaattisesti</value></data>
   <data name="Plugin_Feature_Millennium" xml:space="preserve"><value>Toimii Millenniumin kanssa tai ilman</value></data>
   <data name="Drop_LinkHint" xml:space="preserve"><value>…tai vedä tähän SteamDB- tai Steam-kauppalinkki lisätäksesi kyseisen pelin.</value></data>
@@ -495,7 +495,7 @@ Tämä poistaa .lua-tiedostot kansiosta Steam\config\stplug-in.</value></data>
   <data name="Launch_Title" xml:space="preserve"><value>Käynnistysvalinnat</value></data>
   <data name="Launch_Loading" xml:space="preserve"><value>Luetaan Steamin sovellusvälimuistia…</value></data>
   <data name="Launch_NotFound" xml:space="preserve"><value>Steamilla ei ole vielä välimuistissa tietoja tästä pelistä. Käynnistä Steam kerran ja yritä uudelleen.</value></data>
-  <data name="Launch_UnsupportedFormat" xml:space="preserve"><value>Steamin sovellusvälimuisti on muodossa, jota tämä versio ei ymmärrä ({0}). Päivitä LuaTools.</value></data>
+  <data name="Launch_UnsupportedFormat" xml:space="preserve"><value>Steamin sovellusvälimuisti on muodossa, jota tämä versio ei ymmärrä ({0}). Päivitä Project B Unlocker.</value></data>
   <data name="Launch_ReadFailed" xml:space="preserve"><value>Steamin sovellusvälimuistia ei voitu lukea. {0}</value></data>
   <data name="Launch_ExecutableRequired" xml:space="preserve"><value>Jokainen käynnistysvalinta tarvitsee suoritettavan tiedoston.</value></data>
   <data name="Launch_Add" xml:space="preserve"><value>Lisää</value></data>
@@ -511,7 +511,7 @@ Tämä poistaa .lua-tiedostot kansiosta Steam\config\stplug-in.</value></data>
   <data name="Launch_Field_OwnsDlc" xml:space="preserve"><value>Vain jos DLC omistetaan (App ID)</value></data>
   <data name="Launch_InstallPath" xml:space="preserve"><value>Asennuspolku: {0}</value></data>
   <data name="Launch_Restore" xml:space="preserve"><value>Palauta alkuperäiset</value></data>
-  <data name="Launch_Restore_Tip" xml:space="preserve"><value>Palauttaa käynnistysvalinnat, jotka Steamissa olivat ennen kuin LuaTools muutti niitä.</value></data>
+  <data name="Launch_Restore_Tip" xml:space="preserve"><value>Palauttaa käynnistysvalinnat, jotka Steamissa olivat ennen kuin Project B Unlocker muutti niitä.</value></data>
   <data name="Launch_Restore_Title" xml:space="preserve"><value>Palautetaanko alkuperäiset käynnistysvalinnat?</value></data>
   <data name="Launch_Restore_Body" xml:space="preserve"><value>Tämä palauttaa käynnistysvalinnat sellaisiksi kuin ne Steamissa olivat ja hylkää muutoksesi. Steam suljetaan ja avataan uudelleen. Jatketaanko?</value></data>
   <data name="Launch_NothingToRestore" xml:space="preserve"><value>Tätä peliä ei ole muutettu, joten palautettavaa ei ole.</value></data>
@@ -654,15 +654,15 @@ Peruuta - jatka lataamista</value></data>
   <data name="Fixes_Revert_Partial" xml:space="preserve"><value>Korjaus peruttu osittain</value></data>
   <data name="Fixes_Revert_Partial_Body" xml:space="preserve"><value>{0} tiedostoa ei voitu palauttaa. Sulje peli ja yritä uudelleen.</value></data>
   <data name="LuaCloud_Button" xml:space="preserve"><value>LuaCloud™</value></data>
-  <data name="LuaCloud_Desc" xml:space="preserve"><value>Isännöidyt pilvitallennukset LuaTools-Supportereille. Avaimen tallentaminen vaihtaa CloudRedirectin LuaCloudiin; käynnistä Steam uudelleen ottaaksesi sen käyttöön.</value></data>
+  <data name="LuaCloud_Desc" xml:space="preserve"><value>Isännöidyt pilvitallennukset Project B Unlocker-Supportereille. Avaimen tallentaminen vaihtaa CloudRedirectin LuaCloudiin; käynnistä Steam uudelleen ottaaksesi sen käyttöön.</value></data>
   <data name="LuaCloud_KeyPlaceholder" xml:space="preserve"><value>Liitä LuaCloud-avaimesi (lc_…)</value></data>
   <data name="LuaCloud_SaveKey" xml:space="preserve"><value>Tallenna avain</value></data>
   <data name="LuaCloud_GetMyKey" xml:space="preserve"><value>Hae avaimeni</value></data>
-  <data name="LuaCloud_Manage" xml:space="preserve"><value>Hallinnoi lua.toolsissa</value></data>
+  <data name="LuaCloud_Manage" xml:space="preserve"><value>Hallinnoi Project B Unlockerissa</value></data>
   <data name="LuaCloud_Close" xml:space="preserve"><value>Sulje</value></data>
   <data name="LuaCloud_Status_NotSet" xml:space="preserve"><value>CloudRedirect ei vielä käytä LuaCloudia.</value></data>
   <data name="LuaCloud_Status_Connected" xml:space="preserve"><value>CloudRedirect käyttää LuaCloudia.</value></data>
-  <data name="LuaCloud_InvalidKey" xml:space="preserve"><value>Tämä ei ole LuaCloud-avain. Kopioi se osoitteesta lua.tools/cloud; se alkaa lc_.</value></data>
-  <data name="LuaCloud_SignInFirst" xml:space="preserve"><value>Kirjaudu ensin LuaToolsiin tai liitä avaimesi osoitteesta lua.tools/cloud.</value></data>
+  <data name="LuaCloud_InvalidKey" xml:space="preserve"><value>Tämä ei ole LuaCloud-avain. Kopioi se osoitteesta Project B Unlocker Cloud; se alkaa lc_.</value></data>
+  <data name="LuaCloud_SignInFirst" xml:space="preserve"><value>Kirjaudu ensin Project B Unlockeriin tai liitä avaimesi osoitteesta Project B Unlocker Cloud.</value></data>
   <data name="LuaCloud_Saved" xml:space="preserve"><value>LuaCloud on määritetty. Käynnistä Steam uudelleen aloittaaksesi synkronoinnin.</value></data>
 </root>

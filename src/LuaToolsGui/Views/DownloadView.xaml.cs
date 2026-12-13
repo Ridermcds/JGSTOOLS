@@ -6,14 +6,27 @@ namespace LuaToolsGui.Views;
 
 public partial class DownloadView : UserControl
 {
+    private readonly DownloadViewModel _vm;
+
     public DownloadView(DownloadViewModel viewModel)
     {
         InitializeComponent();
+        _vm = viewModel;
         DataContext = viewModel;
         // Warm the featured strips in the background (best-effort; no-op if already loaded).
         _ = viewModel.LoadFeaturedAsync();
         // Pull the latest FastFetch value each time the view appears (it's also toggleable in Settings).
         Loaded += (_, _) => viewModel.SyncFastFetch();
+    }
+
+    /// <summary>Allow submitting the redeem code by pressing Enter inside the input box.</summary>
+    private void RedeemCodeBox_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            _vm.RedeemAccessCodeCommand.Execute(null);
+            e.Handled = true;
+        }
     }
 
     /// <summary>The featured strips scroll horizontally, but they're nested inside the page's vertical

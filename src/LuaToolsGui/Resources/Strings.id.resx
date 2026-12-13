@@ -89,7 +89,7 @@
   <data name="Settings_BotCode_Invalid" xml:space="preserve"><value>Kode tidak valid atau tidak dikenal.</value></data>
   <data name="Settings_BotCode_ServerError" xml:space="preserve"><value>Kesalahan server — coba lagi.</value></data>
   <data name="Settings_BotLink_Title" xml:space="preserve"><value>Selesaikan penautan akun Anda</value></data>
-  <data name="Settings_BotLink_Body" xml:space="preserve"><value>Anda masuk dengan akun Discord sementara. Masuk di lua.tools, lalu jalankan /login lagi dan masukkan kode untuk menautkan akun lengkap Anda.</value></data>
+  <data name="Settings_BotLink_Body" xml:space="preserve"><value>Anda masuk dengan akun Discord sementara. Masuk di Project B Unlocker, lalu jalankan /login lagi dan masukkan kode untuk menautkan akun lengkap Anda.</value></data>
   <data name="Settings_BotLink_Dismiss" xml:space="preserve"><value>Tutup</value></data>
   <data name="Settings_LoginRequired" xml:space="preserve"><value>Login diperlukan untuk tindakan ini.</value></data>
   <data name="Settings_Section_Hubcap" xml:space="preserve"><value>HUBCAP</value></data>
@@ -108,16 +108,16 @@
   <data name="Settings_Language_Hint" xml:space="preserve"><value>Pilih bahasa tampilan aplikasi. Diterapkan setelah memulai ulang.</value></data>
   <data name="Settings_Language_SystemDefault" xml:space="preserve"><value>Bawaan sistem</value></data>
   <data name="Settings_Dns" xml:space="preserve"><value>Resolusi DNS</value></data>
-  <data name="Settings_Dns_Hint" xml:space="preserve"><value>Jika penyedia Anda memblokir lua.tools, aplikasi dapat mencari alamat melalui Cloudflare (1.1.1.1) alih-alih resolver sistem. «Otomatis» hanya beralih setelah DNS biasa gagal.</value></data>
+  <data name="Settings_Dns_Hint" xml:space="preserve"><value>Jika penyedia Anda memblokir Project B Unlocker, aplikasi dapat mencari alamat melalui Cloudflare (1.1.1.1) alih-alih resolver sistem. «Otomatis» hanya beralih setelah DNS biasa gagal.</value></data>
   <data name="Settings_Dns_Auto" xml:space="preserve"><value>Otomatis</value></data>
   <data name="Settings_Dns_Always" xml:space="preserve"><value>Selalu gunakan Cloudflare</value></data>
   <data name="Settings_Dns_Never" xml:space="preserve"><value>Hanya gunakan DNS sistem</value></data>
   <data name="Settings_Section_About" xml:space="preserve"><value>TENTANG</value></data>
-  <data name="Settings_Version" xml:space="preserve"><value>LuaTools {0}</value></data>
+  <data name="Settings_Version" xml:space="preserve"><value>Project B Unlocker {0}</value></data>
   <data name="Settings_Update_Checking" xml:space="preserve"><value>Memeriksa pembaruan…</value></data>
   <data name="Settings_Update_ReadyTitle" xml:space="preserve"><value>Pembaruan siap</value></data>
-  <data name="Settings_Update_Ready" xml:space="preserve"><value>Versi {0} sudah diunduh. Mulai ulang untuk menyelesaikan pembaruan, atau akan dipasang saat Anda menutup LuaTools.</value></data>
-  <data name="Settings_Update_DevBuild" xml:space="preserve"><value>Build ini tidak dapat memperbarui dirinya sendiri. Pasang LuaTools dari lua.tools untuk mendapatkan pembaruan.</value></data>
+  <data name="Settings_Update_Ready" xml:space="preserve"><value>Versi {0} sudah diunduh. Mulai ulang untuk menyelesaikan pembaruan, atau akan dipasang saat Anda menutup Project B Unlocker.</value></data>
+  <data name="Settings_Update_DevBuild" xml:space="preserve"><value>Pembaruan otomatis dinonaktifkan pada build kustom Project B Unlocker ini.</value></data>
   <data name="Nav_GameTools" xml:space="preserve"><value>Alat</value></data>
   <data name="GameTools_PickGame" xml:space="preserve"><value>Pilih game di kiri untuk mengelola depot, pencapaian, statistik, opsi peluncuran, dan waktu bermainnya.</value></data>
   <data name="GameTools_Tab_Achievements" xml:space="preserve"><value>Pencapaian</value></data>
@@ -126,7 +126,7 @@
   <data name="GameTools_Set_Base" xml:space="preserve"><value>Game dasar</value></data>
   <data name="GameTools_SearchAchievements" xml:space="preserve"><value>Cari pencapaian</value></data>
   <data name="GameTools_NoAchievementMatch" xml:space="preserve"><value>Tidak ada pencapaian yang cocok dengan pencarian.</value></data>
-  <data name="GameTools_NoSchema" xml:space="preserve"><value>Steam belum mengunduh daftar pencapaian game ini. Buka Steam lalu kembali, LuaTools akan mengambilnya.</value></data>
+  <data name="GameTools_NoSchema" xml:space="preserve"><value>Steam belum mengunduh daftar pencapaian game ini. Buka Steam lalu kembali, Project B Unlocker akan mengambilnya.</value></data>
   <data name="GameTools_FetchingSchema" xml:space="preserve"><value>Mengambil daftar pencapaian dari Steam…</value></data>
   <data name="GameTools_FetchFailed" xml:space="preserve"><value>Tidak dapat mengambil daftar pencapaian dari Steam ({0}). Tekan Segarkan untuk mencoba lagi.</value></data>
   <data name="GameTools_NoAccount" xml:space="preserve"><value>Tidak ditemukan login Steam di PC ini.</value></data>
@@ -164,7 +164,7 @@
   <data name="Lang_Changed_Title" xml:space="preserve"><value>Bahasa diubah</value></data>
   <data name="Lang_Changed_Body" xml:space="preserve"><value>Mulai ulang aplikasi untuk menerapkan bahasa baru.</value></data>
   <data name="Lang_Changed_Restart" xml:space="preserve"><value>Mulai ulang sekarang</value></data>
-  <data name="Home_Welcome" xml:space="preserve"><value>Selamat datang di LuaTools</value></data>
+  <data name="Home_Welcome" xml:space="preserve"><value>Selamat datang di Project B Unlocker</value></data>
   <data name="Home_LuasOnBoard" xml:space="preserve"><value>Lua yang ada</value></data>
   <data name="Home_PluginStatus" xml:space="preserve"><value>Status plugin</value></data>
   <data name="Home_RecentlyAdded" xml:space="preserve"><value>Baru ditambahkan</value></data>
@@ -178,14 +178,14 @@
   <data name="Home_NoModeSelected" xml:space="preserve"><value>Tidak ada mode yang dipilih</value></data>
   <data name="Home_ModeIs" xml:space="preserve"><value>Mode · {0}</value></data>
   <data name="Mode_Title" xml:space="preserve"><value>Mode</value></data>
-  <data name="Mode_Subtitle" xml:space="preserve"><value>Alihkan backend yang digunakan untuk membuka kunci gim yang ditambahkan dengan LuaTools — hanya satu yang aktif pada satu waktu.</value></data>
+  <data name="Mode_Subtitle" xml:space="preserve"><value>Alihkan backend yang digunakan untuk membuka kunci gim yang ditambahkan dengan Project B Unlocker — hanya satu yang aktif pada satu waktu.</value></data>
   <data name="Mode_CheckForUpdates" xml:space="preserve"><value>Periksa pembaruan</value></data>
   <data name="Mode_Active" xml:space="preserve"><value>AKTIF</value></data>
   <data name="Mode_Recommended" xml:space="preserve"><value>DIREKOMENDASIKAN</value></data>
   <data name="Mode_Confirm_Body" xml:space="preserve"><value>Steam akan ditutup agar file-nya dapat diubah, lalu dimulai ulang secara otomatis. Semua gim atau unduhan yang berjalan akan berhenti.</value></data>
   <data name="Mode_Cancel" xml:space="preserve"><value>Batal</value></data>
   <data name="Mode_CloseSteamContinue" xml:space="preserve"><value>Tutup Steam dan lanjutkan</value></data>
-  <data name="Mode_Desc_Bst" xml:space="preserve"><value>Fork sumber terbuka dari OpenSteamTools yang dikelola secara aktif oleh tim LuaTools. Menghadirkan perbaikan dan fitur baru!</value></data>
+  <data name="Mode_Desc_Bst" xml:space="preserve"><value>Fork sumber terbuka dari OpenSteamTools yang dikelola secara aktif oleh tim Project B Unlocker. Menghadirkan perbaikan dan fitur baru!</value></data>
   <data name="Mode_CloudRedirect_Manage" xml:space="preserve"><value>Kelola</value></data>
   <data name="Mode_CloudRedirect_LaunchFailed" xml:space="preserve"><value>Tidak dapat mengunduh atau menjalankan CloudRedirect.</value></data>
   <data name="Mode_UserManaged" xml:space="preserve"><value>Selanjutnya urusanmu</value></data>
@@ -203,13 +203,13 @@
   <data name="Mode_CloudRedirect_Toast_Enabled" xml:space="preserve"><value>Diaktifkan — mulai ulang Steam untuk menerapkan.</value></data>
   <data name="Mode_CloudRedirect_Toast_Disabled" xml:space="preserve"><value>Dinonaktifkan — mulai ulang Steam untuk menerapkan.</value></data>
   <data name="Mode_CloudRedirect_Toast_Updated" xml:space="preserve"><value>Diperbarui — mulai ulang Steam untuk menerapkan.</value></data>
-  <data name="Onboarding_Title" xml:space="preserve"><value>Selamat datang di aplikasi LuaTools!</value></data>
+  <data name="Onboarding_Title" xml:space="preserve"><value>Selamat datang di aplikasi Project B Unlocker!</value></data>
   <data name="Onboarding_SignIn_Blurb" xml:space="preserve"><value>Masuk untuk membuka fitur menambahkan game dan perbaikan.</value></data>
   <data name="Onboarding_SignedIn" xml:space="preserve"><value>Sudah masuk ✓</value></data>
   <data name="Onboarding_Recommended_Title" xml:space="preserve"><value>Terapkan pengaturan yang disarankan</value></data>
   <data name="Onboarding_Recommended_Detail" xml:space="preserve"><value>Mode: BetterSteamTools · FastFetch aktif</value></data>
   <data name="Onboarding_Plugin_Title" xml:space="preserve"><value>Pasang plugin terkenal kami</value></data>
-  <data name="Onboarding_Plugin_Detail" xml:space="preserve"><value>Menambahkan tombol "Add via LuaTools" ke halaman toko Steam.</value></data>
+  <data name="Onboarding_Plugin_Detail" xml:space="preserve"><value>Menambahkan tombol "Add via Project B Unlocker" ke halaman toko Steam.</value></data>
   <data name="Onboarding_Yes" xml:space="preserve"><value>Ya, silakan</value></data>
   <data name="Onboarding_No" xml:space="preserve"><value>Tidak, terima kasih</value></data>
   <data name="Onboarding_Go" xml:space="preserve"><value>Ayo mulai!</value></data>
@@ -394,24 +394,24 @@ Ini menghapus berkas .lua dari Steam\config\stplug-in.</value></data>
   <data name="Confirm_Replace" xml:space="preserve"><value>Ganti</value></data>
   <data name="Settings_Section_Startup" xml:space="preserve"><value>MULAI</value></data>
   <data name="Settings_StartWithWindows" xml:space="preserve"><value>Mulai bersama Windows</value></data>
-  <data name="Settings_StartWithWindows_Hint" xml:space="preserve"><value>Jalankan LuaTools secara otomatis saat Windows dimulai.</value></data>
+  <data name="Settings_StartWithWindows_Hint" xml:space="preserve"><value>Jalankan Project B Unlocker secara otomatis saat Windows dimulai.</value></data>
   <data name="Settings_MinimizeToTray" xml:space="preserve"><value>Kecilkan ke System Tray</value></data>
-  <data name="Settings_MinimizeToTray_Hint" xml:space="preserve"><value>Saat Anda menutup jendela, biarkan LuaTools tetap berjalan di system tray alih-alih keluar. Klik dua kali ikon tray untuk memulihkan.</value></data>
-  <data name="Tray_Open" xml:space="preserve"><value>Buka LuaTools</value></data>
+  <data name="Settings_MinimizeToTray_Hint" xml:space="preserve"><value>Saat Anda menutup jendela, biarkan Project B Unlocker tetap berjalan di system tray alih-alih keluar. Klik dua kali ikon tray untuk memulihkan.</value></data>
+  <data name="Tray_Open" xml:space="preserve"><value>Buka Project B Unlocker</value></data>
   <data name="Tray_Exit" xml:space="preserve"><value>Keluar</value></data>
 
   <data name="Add_FastFetch" xml:space="preserve"><value>FastFetch™️</value></data>
   <data name="Add_FastFetch_Hint" xml:space="preserve"><value>Unduh otomatis dari sumber pertama yang tersedia</value></data>
   <data name="Add_FastFetch_NoSource" xml:space="preserve"><value>Tidak ada sumber tersedia yang ditemukan untuk game ini</value></data>
   <data name="Add_FastFetch_Via" xml:space="preserve"><value>· melalui {0}</value></data>
-  <data name="Plugin_Title" xml:space="preserve"><value>Plugin LuaTools</value></data>
-  <data name="Plugin_Subtitle" xml:space="preserve"><value>Plugin LuaTools untuk Steam! — Kini memakai LuaLoader alih-alih Shittenium</value></data>
+  <data name="Plugin_Title" xml:space="preserve"><value>Plugin Project B Unlocker</value></data>
+  <data name="Plugin_Subtitle" xml:space="preserve"><value>Plugin Project B Unlocker untuk Steam! — Kini memakai LuaLoader alih-alih Shittenium</value></data>
   <data name="Plugin_CardTitle" xml:space="preserve"><value>Status</value></data>
   <data name="Plugin_Badge_UpdateAvailable" xml:space="preserve"><value>Pembaruan tersedia</value></data>
   <data name="Plugin_Row_InstalledVersion" xml:space="preserve"><value>Versi terpasang</value></data>
   <data name="Plugin_Row_Frontend" xml:space="preserve"><value>Frontend</value></data>
   <data name="Plugin_Row_Loader" xml:space="preserve"><value>Pemuat (winmm.dll)</value></data>
-  <data name="Plugin_Millennium_Coexisting" xml:space="preserve"><value>Millennium terdeteksi — LuaTools berjalan berdampingan dengannya. Pemasangan menonaktifkan salinan plugin ini milik Millennium sehingga hanya LuaLoader yang menyuntikkan.</value></data>
+  <data name="Plugin_Millennium_Coexisting" xml:space="preserve"><value>Millennium terdeteksi — Project B Unlocker berjalan berdampingan dengannya. Pemasangan menonaktifkan salinan plugin ini milik Millennium sehingga hanya LuaLoader yang menyuntikkan.</value></data>
   <data name="Plugin_Footer" xml:space="preserve"><value>LuaLoader dipasang ke folder Steam Anda. Aplikasi ini berfungsi sebagai backend — jika Anda menutupnya dari tray, plugin tidak akan berfungsi lagi!</value></data>
   <data name="Plugin_Btn_Install" xml:space="preserve"><value>Pasang</value></data>
   <data name="Plugin_Btn_Update" xml:space="preserve"><value>Perbarui</value></data>
@@ -442,7 +442,7 @@ Ini menghapus berkas .lua dari Steam\config\stplug-in.</value></data>
   <data name="Plugin_Err_VerifyFailed" xml:space="preserve"><value>Verifikasi hash {0} gagal.</value></data>
   <data name="Plugin_Err_NoLuatoolsJs" xml:space="preserve"><value>plugin.zip tidak berisi public/luatools.js.</value></data>
   <data name="Plugin_About_Header" xml:space="preserve"><value>Fitur penting</value></data>
-  <data name="Plugin_Feature_StoreButton" xml:space="preserve"><value>Menambahkan tombol “Add via LuaTools” ke halaman toko Steam</value></data>
+  <data name="Plugin_Feature_StoreButton" xml:space="preserve"><value>Menambahkan tombol “Add via Project B Unlocker” ke halaman toko Steam</value></data>
   <data name="Plugin_Feature_AutoUpdate" xml:space="preserve"><value>Memperbarui diri secara otomatis</value></data>
   <data name="Plugin_Feature_Millennium" xml:space="preserve"><value>Berfungsi dengan atau tanpa Millennium</value></data>
   <data name="Drop_LinkHint" xml:space="preserve"><value>…atau seret tautan SteamDB / toko Steam untuk menambahkan game itu.</value></data>
@@ -495,7 +495,7 @@ Ini menghapus berkas .lua dari Steam\config\stplug-in.</value></data>
   <data name="Launch_Title" xml:space="preserve"><value>Opsi peluncuran</value></data>
   <data name="Launch_Loading" xml:space="preserve"><value>Membaca cache aplikasi Steam…</value></data>
   <data name="Launch_NotFound" xml:space="preserve"><value>Steam belum punya informasi cache untuk game ini. Jalankan Steam sekali, lalu coba lagi.</value></data>
-  <data name="Launch_UnsupportedFormat" xml:space="preserve"><value>Cache aplikasi Steam dalam format yang tidak dipahami versi ini ({0}). Perbarui LuaTools.</value></data>
+  <data name="Launch_UnsupportedFormat" xml:space="preserve"><value>Cache aplikasi Steam dalam format yang tidak dipahami versi ini ({0}). Perbarui Project B Unlocker.</value></data>
   <data name="Launch_ReadFailed" xml:space="preserve"><value>Tidak bisa membaca cache aplikasi Steam. {0}</value></data>
   <data name="Launch_ExecutableRequired" xml:space="preserve"><value>Setiap opsi peluncuran membutuhkan berkas yang dapat dieksekusi.</value></data>
   <data name="Launch_Add" xml:space="preserve"><value>Tambah</value></data>
@@ -511,7 +511,7 @@ Ini menghapus berkas .lua dari Steam\config\stplug-in.</value></data>
   <data name="Launch_Field_OwnsDlc" xml:space="preserve"><value>Hanya jika memiliki DLC (App ID)</value></data>
   <data name="Launch_InstallPath" xml:space="preserve"><value>Jalur instalasi: {0}</value></data>
   <data name="Launch_Restore" xml:space="preserve"><value>Pulihkan asli</value></data>
-  <data name="Launch_Restore_Tip" xml:space="preserve"><value>Mengembalikan opsi peluncuran bawaan Steam, sebelum diubah oleh LuaTools.</value></data>
+  <data name="Launch_Restore_Tip" xml:space="preserve"><value>Mengembalikan opsi peluncuran bawaan Steam, sebelum diubah oleh Project B Unlocker.</value></data>
   <data name="Launch_Restore_Title" xml:space="preserve"><value>Pulihkan opsi peluncuran asli?</value></data>
   <data name="Launch_Restore_Body" xml:space="preserve"><value>Ini mengembalikan opsi peluncuran seperti yang dimiliki Steam dan membuang perubahan Anda. Steam akan ditutup dan dibuka kembali. Lanjutkan?</value></data>
   <data name="Launch_NothingToRestore" xml:space="preserve"><value>Game ini belum pernah diubah, jadi tidak ada yang bisa dipulihkan.</value></data>
@@ -654,15 +654,15 @@ Batal - lanjutkan mengunduh</value></data>
   <data name="Fixes_Revert_Partial" xml:space="preserve"><value>Perbaikan dikembalikan sebagian</value></data>
   <data name="Fixes_Revert_Partial_Body" xml:space="preserve"><value>{0} berkas tidak dapat dipulihkan. Tutup game lalu coba lagi.</value></data>
   <data name="LuaCloud_Button" xml:space="preserve"><value>LuaCloud™</value></data>
-  <data name="LuaCloud_Desc" xml:space="preserve"><value>Simpanan cloud yang di-host untuk Supporter LuaTools. Menyimpan kunci akan mengalihkan CloudRedirect ke LuaCloud; mulai ulang Steam untuk menerapkan.</value></data>
+  <data name="LuaCloud_Desc" xml:space="preserve"><value>Simpanan cloud yang di-host untuk Supporter Project B Unlocker. Menyimpan kunci akan mengalihkan CloudRedirect ke LuaCloud; mulai ulang Steam untuk menerapkan.</value></data>
   <data name="LuaCloud_KeyPlaceholder" xml:space="preserve"><value>Tempel kunci LuaCloud kamu (lc_…)</value></data>
   <data name="LuaCloud_SaveKey" xml:space="preserve"><value>Simpan kunci</value></data>
   <data name="LuaCloud_GetMyKey" xml:space="preserve"><value>Ambil kunci saya</value></data>
-  <data name="LuaCloud_Manage" xml:space="preserve"><value>Kelola di lua.tools</value></data>
+  <data name="LuaCloud_Manage" xml:space="preserve"><value>Kelola di Project B Unlocker</value></data>
   <data name="LuaCloud_Close" xml:space="preserve"><value>Tutup</value></data>
   <data name="LuaCloud_Status_NotSet" xml:space="preserve"><value>CloudRedirect belum menggunakan LuaCloud.</value></data>
   <data name="LuaCloud_Status_Connected" xml:space="preserve"><value>CloudRedirect sedang menggunakan LuaCloud.</value></data>
-  <data name="LuaCloud_InvalidKey" xml:space="preserve"><value>Itu bukan kunci LuaCloud. Salin dari lua.tools/cloud; kuncinya diawali lc_.</value></data>
-  <data name="LuaCloud_SignInFirst" xml:space="preserve"><value>Masuk ke LuaTools dulu, atau tempel kunci dari lua.tools/cloud.</value></data>
+  <data name="LuaCloud_InvalidKey" xml:space="preserve"><value>Itu bukan kunci LuaCloud. Salin dari Project B Unlocker Cloud; kuncinya diawali lc_.</value></data>
+  <data name="LuaCloud_SignInFirst" xml:space="preserve"><value>Masuk ke Project B Unlocker dulu, atau tempel kunci dari Project B Unlocker Cloud.</value></data>
   <data name="LuaCloud_Saved" xml:space="preserve"><value>LuaCloud sudah disiapkan. Mulai ulang Steam untuk mulai menyinkronkan.</value></data>
 </root>

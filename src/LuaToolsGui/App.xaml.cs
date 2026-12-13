@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using System.Windows.Threading;
 using LuaToolsGui.Models;
 using LuaToolsGui.Services;
@@ -57,6 +57,7 @@ public partial class App : Application
                 services.AddSingleton<LuaToolsApiClient>();
                 services.AddSingleton<HubcapService>();
                 services.AddSingleton<UpdateService>();
+                services.AddSingleton<AccessControlService>();
                 // Central download queue. Singleton + hosted service (same pattern as HttpServerService
                 // below): the hosted lifetime runs the scheduler pump, and view models resolve the same
                 // instance to enqueue and observe.
@@ -76,6 +77,8 @@ public partial class App : Application
                 services.AddSingleton<ManageViewModel>();
                 services.AddSingleton<BuildsViewModel>();
                 services.AddTransient<LaunchOptionsViewModel>(); // one per dialog
+                services.AddTransient<AdminLoginViewModel>();    // one per dialog
+                services.AddTransient<AdminPanelViewModel>();    // one per dialog
                 services.AddSingleton<HomeViewModel>();
                 services.AddSingleton<ModeViewModel>();
                 services.AddSingleton<FixesViewModel>();
@@ -98,12 +101,6 @@ public partial class App : Application
             })
             .Build();
     }
-
-    private UpdateService Updates => _host.Services.GetRequiredService<UpdateService>();
-
-    // Guards RunUpdateFlowAsync so overlapping triggers (startup + the re-poke a DLL/Steam restart causes)
-    // never run it concurrently. A second caller drops out immediately.
-    private readonly System.Threading.SemaphoreSlim _updateFlowGate = new(1, 1);
 
     /// <summary>Move an upstream CloudRedirect install onto the fork and an OST install onto BST (see
     /// <see cref="UnlockerService.MigrateLegacyCloudRedirectAsync"/> and
@@ -190,64 +187,24 @@ public partial class App : Application
                 string.Format(LuaToolsGui.Resources.Strings.Launch_ApplyFailed, result.Error), error: true);
     }
 
-    /// <summary>Set by OnStartup to <see cref="RunUpdateFlowAsync"/> so non-UI callers (e.g. the
-    /// /check-updates HTTP handler) can run the exact same update flow instead of a divergent one.</summary>
+    /// <summary>Auto-updates are intentionally disabled in Project B Unlocker so upstream
+    /// Velopack releases never overwrite this custom build.</summary>
     internal static Func<Task>? RunUpdateFlow;
-
-    /// <summary>The Steam-open update flow (fully silent): update the APP first, unconditionally, before
-    /// ever touching the plugin. Then, once the running app is guaranteed current, check/apply a plugin
-    /// update against it. Called on a loader (--tray-locked) launch and on the Steam-open re-check poke;
-    /// safe to call repeatedly.
-    /// <para>
-    /// App-before-plugin is load-bearing, not just tidy ordering: the app and plugin are NOT independently
-    /// safe to update out of order whenever a plugin release changes something the app's own compiled code
-    /// depends on (e.g. <see cref="Services.CefInjectorService"/>'s CDP port is a compile-time constant.
-    /// An old app build talking to a freshly-updated plugin that moved the port simply can't connect, and
-    /// won't self-heal until the app itself happens to update, which is not guaranteed to land in the same
-    /// pass: the app and plugin ship from separate repos on separate cadences, so one can succeed while the
-    /// other fails/lags). Restarting into the latest app FIRST, before it goes anywhere near a plugin
-    /// update, means whatever the plugin changes is always applied by a process that already understands
-    /// it.
-    /// </para></summary>
-    private async Task RunUpdateFlowAsync()
-    {
-        if (!_updateFlowGate.Wait(0)) return; // another run already in progress
-        try
-        {
-            // 1) Stage + immediately apply any app update, before touching the plugin at all.
-            //    ApplyAndRestart() terminates this process; the relaunched instance (launched with
-            //    --tray-locked) re-enters this same flow via OnStartup once it's already current, so this
-            //    run's job ends here. There is nothing safe left for THIS process to do.
-            try { await Updates.CheckAndStageAsync(); } catch { /* offline / not installed */ }
-            if (Updates.HasStagedUpdate)
-            {
-                Dispatcher.Invoke(() => Updates.ApplyAndRestart(new[] { "--minimized", "--tray-locked" }));
-                return;
-            }
-
-            // 2) No app update pending: safe to check/apply a plugin update against this (already-current) app.
-            try
-            {
-                var installer = _host.Services.GetRequiredService<PluginInstallerService>();
-                var st = await installer.GetStatusAsync(force: true);
-                if (st.UpdateAvailable)
-                {
-                    if (!st.DllMatches)
-                    {
-                        var t = _host.Services.GetRequiredService<ToastService>();
-                        Dispatcher.Invoke(() => t.Show("LuaTools", "Updating plugin. Steam will restart."));
-                    }
-                    await installer.InstallAsync(progress: null);
-                }
-            }
-            catch { /* offline / install error. Retry next Steam-open */ }
-        }
-        finally { _updateFlowGate.Release(); }
-    }
 
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        // Apply Project B Unlocker's Deep Electric Blue (#2563EB) accent across WPF-UI controls.
+        try
+        {
+            Wpf.Ui.Appearance.ApplicationAccentColorManager.Apply(
+                System.Windows.Media.Color.FromRgb(0x25, 0x63, 0xEB),
+                System.Windows.Media.Color.FromRgb(0x3B, 0x82, 0xF6),
+                System.Windows.Media.Color.FromRgb(0x25, 0x63, 0xEB),
+                System.Windows.Media.Color.FromRgb(0x1D, 0x4E, 0xD8));
+        }
+        catch { /* best effort; Theme.xaml brushes remain active */ }
 
         // Point the shared HTTP handler at the DNS setting before anything makes a request. It calls
         // this per connection rather than reading it now, so the order is not load-bearing — but doing
@@ -331,16 +288,8 @@ public partial class App : Application
                 (_, _) => Program.SessionTrayLock = true,
                 null, System.Threading.Timeout.Infinite, executeOnlyOnce: false);
 
-        // A --tray-locked relaunch (the loader on Steam-open) signals this → re-run the update flow so an
-        // already-running app still updates when the user opens Steam. Guarded internally against overlap.
-        if (Program.RecheckUpdatesSignal is not null)
-            System.Threading.ThreadPool.RegisterWaitForSingleObject(
-                Program.RecheckUpdatesSignal,
-                (_, _) => _ = RunUpdateFlowAsync(),
-                null, System.Threading.Timeout.Infinite, executeOnlyOnce: false);
-
-        // Expose the same flow to non-UI callers (the /check-updates HTTP handler).
-        RunUpdateFlow = RunUpdateFlowAsync;
+        // App auto-updates via Velopack are disabled in Project B Unlocker.
+        RunUpdateFlow = null;
 
         // Settings' own "Sign in with Discord" button → browser OAuth (unchanged).
         settingsVm.RequestSignIn = () => main.SignInCommand.ExecuteAsync(null);
@@ -368,19 +317,12 @@ public partial class App : Application
                 LuaToolsGui.Resources.Strings.Lang_Changed_Restart,
                 () => settingsVm.RequestRestart?.Invoke()));
 
-        // Settings' "Check for updates" found one → offer to restart into it now. Ignoring it is fine:
-        // OnExit applies a staged update anyway. Keep --tray-locked if this session was launched that way,
-        // but drop --minimized: the user just pressed a button in the window and wants it back.
-        settingsVm.RequestUpdateRestartPrompt = () => Dispatcher.Invoke(() =>
-            toast.ShowAction(
-                LuaToolsGui.Resources.Strings.Settings_Update_ReadyTitle,
-                string.Format(LuaToolsGui.Resources.Strings.Settings_Update_Ready, Updates.StagedVersion),
-                LuaToolsGui.Resources.Strings.Lang_Changed_Restart,
-                () => Updates.ApplyAndRestart(Program.SessionTrayLock ? ["--tray-locked"] : null)));
-
-        // App updates now apply silently via RunUpdateFlowAsync (restart-on-Steam-open, unconditionally
-        // and before any plugin update), so no "Restart" prompt toast.
         var download = _host.Services.GetRequiredService<DownloadViewModel>();
+
+        // Admin Login → Admin Panel flow (reachable from the Add Game lock screen and Settings).
+        Action openAdmin = () => Dispatcher.Invoke(() => OpenAdminFlow(window));
+        download.RequestOpenAdmin = openAdmin;
+        settingsVm.RequestOpenAdmin = openAdmin;
 
         var manage = _host.Services.GetRequiredService<ManageViewModel>();
 
@@ -528,12 +470,7 @@ public partial class App : Application
         if (url is not null)
             HandleProtocolUrl(url);
 
-        // Background, non-blocking Steam-open update flow (app + plugin), but ONLY in the loader context
-        // (--tray-locked). A manual / protocol / silent-install launch skips it, so the app never
-        // auto-updates or restarts mid-manual-use. It only happens when Steam launches us. (Velopack only
-        // updates to a STRICTLY HIGHER version, so every release must bump --packVersion.)
-        if (Program.SessionTrayLock)
-            _ = RunUpdateFlowAsync();
+        // Velopack startup auto-updates are intentionally disabled in Project B Unlocker.
 
         // Background, non-blocking key donation (runs only when the setting is on; silent + deduped).
         _ = _host.Services.GetRequiredService<DonateKeysService>().SendPendingKeysIfEnabledAsync();
@@ -549,12 +486,31 @@ public partial class App : Application
         _ = _host.Services.GetRequiredService<DepotCacheMigrationService>().RunAsync();
     }
 
+    /// <summary>Open Admin Login first when not authenticated, then open the Admin Panel.</summary>
+    private void OpenAdminFlow(MainWindow mainWindow)
+    {
+        var access = _host.Services.GetRequiredService<AccessControlService>();
+        Window owner = Windows.OfType<Window>().FirstOrDefault(w => w.IsActive) ?? mainWindow;
+
+        if (!access.IsAdminLoggedIn)
+        {
+            var loginDialog = new AdminLoginView(_host.Services.GetRequiredService<AdminLoginViewModel>())
+            {
+                Owner = owner,
+            };
+            if (loginDialog.ShowDialog() != true || !access.IsAdminLoggedIn)
+                return;
+        }
+
+        var panel = new AdminPanelView(_host.Services.GetRequiredService<AdminPanelViewModel>())
+        {
+            Owner = mainWindow,
+        };
+        panel.ShowDialog();
+    }
+
     protected override async void OnExit(ExitEventArgs e)
     {
-        // If an update was downloaded but not yet applied, stage it for after exit.
-        if (Updates.HasStagedUpdate)
-            Updates.ApplyOnExit();
-
         await _host.StopAsync();
         _host.Dispose();
         base.OnExit(e);
@@ -597,14 +553,38 @@ public partial class App : Application
         var download = _host.Services.GetRequiredService<DownloadViewModel>();
         var manage = _host.Services.GetRequiredService<ManageViewModel>();
         var fixes = _host.Services.GetRequiredService<FixesViewModel>();
+        var access = _host.Services.GetRequiredService<AccessControlService>();
+        var toast = _host.Services.GetRequiredService<ToastService>();
 
         switch (action)
         {
             case "game":
                 window.NavigateToAdd();
+                if (!access.HasAddGameAccess)
+                {
+                    toast.Show("Add Game Locked", "Enter a valid redeem code to unlock Add Game.", error: true);
+                    break;
+                }
                 download.SeedSearch(appId.Value);
                 break;
             case "install":
+                if (!access.HasAddGameAccess)
+                {
+                    const string lockedMsg = "Add Game is locked. Enter a redeem code in Project B Unlocker to unlock.";
+                    if (silent)
+                    {
+                        window.ShowInstallNotification(lockedMsg, error: true);
+                        if (_exitAfterSilentInstall)
+                            _ = Task.Delay(5000).ContinueWith(_ => Dispatcher.Invoke(Shutdown));
+                    }
+                    else
+                    {
+                        window.NavigateToAdd();
+                        toast.Show("Add Game Locked", lockedMsg, error: true);
+                    }
+                    break;
+                }
+
                 if (silent)
                 {
                     // Headless: don't navigate or surface; install in the background, then a tray balloon.

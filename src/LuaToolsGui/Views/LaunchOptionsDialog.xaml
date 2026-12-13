@@ -11,15 +11,16 @@
     Title="{x:Static res:Strings.Launch_Title}"
     Width="820"
     Height="600"
+    Background="{DynamicResource AppBackgroundBrush}"
     d:DataContext="{d:DesignInstance Type=vm:LaunchOptionsViewModel}"
     ExtendsContentIntoTitleBar="True"
     ResizeMode="CanResize"
-    WindowBackdropType="Mica"
+    WindowBackdropType="None"
     WindowCornerPreference="Round"
     WindowStartupLocation="CenterOwner"
     mc:Ignorable="d">
 
-    <Grid>
+    <Grid Background="{DynamicResource AppBackgroundBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />

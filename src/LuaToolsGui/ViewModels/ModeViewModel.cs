@@ -128,12 +128,7 @@ public partial class ModeViewModel : ObservableObject
         finally { LuaCloudBusy = false; }
     }
 
-    [RelayCommand]
-    private void ManageLuaCloud()
-    {
-        try { Process.Start(new ProcessStartInfo(AppConfig.LuaCloudUrl) { UseShellExecute = true }); }
-        catch { /* no default browser: nothing useful to do */ }
-    }
+    // External lua.tools website link removed for Project B Unlocker branding.
 
     private void ApplyLuaCloud(string token)
     {

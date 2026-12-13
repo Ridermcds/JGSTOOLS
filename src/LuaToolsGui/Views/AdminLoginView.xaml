@@ -1,0 +1,160 @@
+<ui:FluentWindow
+    x:Class="LuaToolsGui.Views.AdminLoginView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:vm="clr-namespace:LuaToolsGui.ViewModels"
+    Title="Admin Login — Project B Unlocker"
+    Icon="pack://application:,,,/icon.ico"
+    Width="430"
+    Height="430"
+    Background="{DynamicResource AppBackgroundBrush}"
+    d:DataContext="{d:DesignInstance Type=vm:AdminLoginViewModel}"
+    ExtendsContentIntoTitleBar="True"
+    ResizeMode="NoResize"
+    WindowBackdropType="None"
+    WindowCornerPreference="Round"
+    WindowStartupLocation="CenterOwner"
+    mc:Ignorable="d">
+
+    <Grid Background="{DynamicResource AppBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border
+            Grid.Row="0"
+            Background="{DynamicResource SidebarBackgroundBrush}"
+            BorderBrush="{DynamicResource SubtleBorderBrush}"
+            BorderThickness="0,0,0,1">
+            <ui:TitleBar
+                Title="Admin Login"
+                Height="36"
+                ShowMaximize="False"
+                ShowMinimize="False">
+                <ui:TitleBar.Icon>
+                    <ui:ImageIcon Source="pack://application:,,,/icon.ico" />
+                </ui:TitleBar.Icon>
+            </ui:TitleBar>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="24,20,24,24">
+            <ui:Card
+                Padding="24"
+                VerticalAlignment="Center"
+                Background="{DynamicResource CardSurfaceBrush}"
+                BorderBrush="{DynamicResource SubtleBorderBrush}"
+                BorderThickness="1">
+                <StackPanel>
+                    <!-- Header emblem -->
+                    <StackPanel Orientation="Horizontal">
+                        <Border
+                            Width="40"
+                            Height="40"
+                            Background="{DynamicResource AccentSoftFillBrush}"
+                            BorderBrush="{DynamicResource AccentSoftBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="10">
+                            <ui:SymbolIcon
+                                FontSize="20"
+                                Foreground="{DynamicResource AccentTextBrush}"
+                                Symbol="ShieldKeyhole24" />
+                        </Border>
+                        <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock
+                                FontSize="17"
+                                FontWeight="Bold"
+                                Foreground="{DynamicResource TextPrimaryBrush}"
+                                Text="Administrator Sign In" />
+                            <TextBlock
+                                Margin="0,2,0,0"
+                                FontSize="11.5"
+                                Foreground="{DynamicResource TextSecondaryBrush}"
+                                Text="Project B Unlocker · Supported by JGS" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Border Margin="0,16,0,16" Style="{StaticResource AppDividerStyle}" />
+
+                    <!-- Username -->
+                    <TextBlock
+                        Margin="0,0,0,6"
+                        FontSize="12"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource TextSecondaryBrush}"
+                        Text="Username" />
+                    <ui:TextBox
+                        x:Name="UsernameBox"
+                        Icon="{ui:SymbolIcon Person24}"
+                        KeyDown="Input_KeyDown"
+                        PlaceholderText="Enter admin username"
+                        Text="{Binding Username, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                    <!-- Password -->
+                    <TextBlock
+                        Margin="0,14,0,6"
+                        FontSize="12"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource TextSecondaryBrush}"
+                        Text="Password" />
+                    <ui:PasswordBox
+                        x:Name="PasswordInput"
+                        Icon="{ui:SymbolIcon LockClosed24}"
+                        KeyDown="Input_KeyDown"
+                        Password="{Binding Password, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        PlaceholderText="Enter admin password" />
+
+                    <!-- Error feedback -->
+                    <Border
+                        Margin="0,12,0,0"
+                        Padding="10,8"
+                        Background="{DynamicResource StatusDangerFillBrush}"
+                        BorderBrush="{DynamicResource StatusDangerBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon
+                                VerticalAlignment="Center"
+                                FontSize="15"
+                                Foreground="{DynamicResource StatusDangerTextBrush}"
+                                Symbol="Warning24" />
+                            <TextBlock
+                                Margin="8,0,0,0"
+                                VerticalAlignment="Center"
+                                FontSize="12"
+                                Foreground="{DynamicResource StatusDangerTextBrush}"
+                                Text="{Binding ErrorMessage}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Actions -->
+                    <Grid Margin="0,20,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <ui:Button
+                            Grid.Column="0"
+                            HorizontalAlignment="Stretch"
+                            Appearance="Secondary"
+                            Command="{Binding CancelCommand}"
+                            Content="Cancel" />
+                        <ui:Button
+                            Grid.Column="2"
+                            HorizontalAlignment="Stretch"
+                            Appearance="Primary"
+                            Command="{Binding SignInCommand}"
+                            Content="Sign In"
+                            Icon="{ui:SymbolIcon LockOpen24}" />
+                    </Grid>
+                </StackPanel>
+            </ui:Card>
+        </Grid>
+    </Grid>
+</ui:FluentWindow>

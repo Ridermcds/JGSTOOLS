@@ -26,7 +26,7 @@ public class StatsHelperClient
     public async Task<StatsSaveResult> SaveAsync(long appId, GameStatsEdit edit, CancellationToken ct = default)
     {
         string? exe = Environment.ProcessPath;
-        if (exe is null) return new(StatsSaveOutcome.Failed, "Can't locate LuaTools.exe.");
+        if (exe is null) return new(StatsSaveOutcome.Failed, "Can't locate ProjectBUnlocker.exe.");
 
         var psi = new ProcessStartInfo(exe, $"--stats-helper {appId}")
         {

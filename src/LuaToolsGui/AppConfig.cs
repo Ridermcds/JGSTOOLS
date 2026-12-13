@@ -92,23 +92,13 @@ public static class AppConfig
     public const string UmamiHostname = "desktop.lua.tools";
 
     /// <summary>
-    /// Public GitHub repos hosting Velopack release assets, in priority order. The auto-updater reads its
-    /// feed from the FIRST repo; if that whole repo is unreachable or gone (e.g. banned / DMCA'd / account
-    /// removed. A failure the GitHub proxy mirrors can't fix, since they'd still point at a dead repo), it
-    /// falls through to the next. Mirror repos are populated MANUALLY (re-upload the same Velopack assets to
-    /// the backup only if the primary goes down). Each is still individually proxied for blocked regions.
-    /// TODO: set the real primary repo before the first `vpk upload`; add a backup repo URL when one exists.
+    /// Upstream Velopack auto-update repositories are intentionally cleared in this custom build
+    /// so upstream releases never overwrite Project B Unlocker.
     /// </summary>
-    public static readonly string[] GithubReleasesRepos =
-    [
-        "https://github.com/madoiscool/LuaTools",   // primary
-        "https://github.com/mendy-tools/LuaTools",  // backup. Create this repo + re-upload the Velopack
-                                                    // assets ONLY if the primary goes down (404s harmlessly
-                                                    // until then; UpdateService just falls through past it).
-    ];
+    public static readonly string[] GithubReleasesRepos = [];
 
-    /// <summary>The primary releases repo (first in <see cref="GithubReleasesRepos"/>).</summary>
-    public static string GithubReleasesRepo => GithubReleasesRepos[0];
+    /// <summary>The primary releases repo (empty because auto-updates are disabled).</summary>
+    public static string GithubReleasesRepo => GithubReleasesRepos.Length > 0 ? GithubReleasesRepos[0] : "";
 
     // ── Plugin releases (the store-page plugin manager fetches these) ──────────────
     // Separate from the app's own Velopack self-update repo above. Each release of this repo carries

@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
@@ -89,6 +89,7 @@ public partial class DownloadViewModel : ObservableObject
     private readonly HardwareAppIdService _hardware;
     private readonly DownloadQueue _queue;
     private readonly ManifestJobFactory _jobs;
+    private readonly AccessControlService _access;
     private CancellationTokenSource? _searchCts;
     private CancellationTokenSource? _detailsCts;
 
@@ -100,6 +101,87 @@ public partial class DownloadViewModel : ObservableObject
 
     /// <summary>Set by App: navigate to Manage and open this appid's detail (the install banner's "Reveal").</summary>
     public Action<long>? NavigateToGame { get; set; }
+
+    /// <summary>Set by App: open Admin Login (or Admin Panel directly if already signed in as Admin).</summary>
+    public Action? RequestOpenAdmin { get; set; }
+
+    // ── Add Game Access Control (Lock Gate) ─────────────────────────
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsAccessLocked))]
+    [NotifyCanExecuteChangedFor(nameof(FetchCommand))]
+    private bool _isAccessUnlocked;
+
+    public bool IsAccessLocked => !IsAccessUnlocked;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AdminButtonLabel))]
+    private bool _isAdminLoggedIn;
+
+    public string AdminButtonLabel => IsAdminLoggedIn ? "Admin Panel" : "Admin Login";
+
+    [ObservableProperty] private string _redeemCodeInput = "";
+    [ObservableProperty] private string? _redeemFeedback;
+    [ObservableProperty] private bool _isRedeemError;
+
+    [RelayCommand]
+    private void RedeemAccessCode()
+    {
+        var result = _access.RedeemCode(RedeemCodeInput);
+        switch (result)
+        {
+            case RedeemResult.Success:
+                IsRedeemError = false;
+                RedeemFeedback = "Access unlocked! Welcome to Project B Unlocker.";
+                RedeemCodeInput = "";
+                Error = null;
+                _toast.Show("Project B Unlocker", "Add Game unlocked successfully.");
+                break;
+            case RedeemResult.Empty:
+                IsRedeemError = true;
+                RedeemFeedback = "Please enter a redeem code (e.g. PB-XXXX-XXXX).";
+                break;
+            case RedeemResult.AlreadyRedeemed:
+                IsRedeemError = true;
+                RedeemFeedback = "This redeem code has already been used.";
+                break;
+            default:
+                IsRedeemError = true;
+                RedeemFeedback = "Invalid redeem code. Please check the code and try again.";
+                break;
+        }
+    }
+
+    [RelayCommand]
+    private void OpenAdminLogin() => RequestOpenAdmin?.Invoke();
+
+    private void SyncAccessState()
+    {
+        IsAccessUnlocked = _access.HasAddGameAccess;
+        IsAdminLoggedIn = _access.IsAdminLoggedIn;
+        if (IsAccessUnlocked && IsRedeemError)
+        {
+            RedeemFeedback = null;
+            IsRedeemError = false;
+        }
+    }
+
+    private void OnAccessStateChanged()
+    {
+        var dispatcher = System.Windows.Application.Current?.Dispatcher;
+        if (dispatcher is not null && !dispatcher.CheckAccess())
+            dispatcher.Invoke(SyncAccessState);
+        else
+            SyncAccessState();
+    }
+
+    private bool EnsureUnlocked(Action<string, bool>? onComplete = null)
+    {
+        if (_access.HasAddGameAccess) return true;
+        const string lockedMsg = "Add Game is locked. Enter a valid redeem code to unlock access.";
+        Error = lockedMsg;
+        onComplete?.Invoke(lockedMsg, true);
+        return false;
+    }
 
     public ObservableCollection<SteamSearchResult> SearchResults { get; } = [];
     public ObservableCollection<SourceRowViewModel> Sources { get; } = [];
@@ -182,6 +264,8 @@ public partial class DownloadViewModel : ObservableObject
     /// </summary>
     public async Task ProtocolInstall(long appId, Action<string, bool>? onComplete = null)
     {
+        if (!EnsureUnlocked(onComplete)) return;
+
         _silentInstall = onComplete is not null;
         // Cleared so the completion await below can't latch onto a PREVIOUS protocol install's item and
         // report its stale outcome when this one enqueues nothing (no sources, or the fetch failed).
@@ -236,6 +320,8 @@ public partial class DownloadViewModel : ObservableObject
     /// does NOT force FastFetch. It respects the user's setting so the plugin popup matches the app.</summary>
     public async Task StartPluginAddAsync(long appId)
     {
+        if (!EnsureUnlocked()) return;
+
         _silentInstall = true; // headless: no surfaced window to confirm an overwrite on
         _suppressSearch = true;
         SearchText = appId.ToString();
@@ -260,6 +346,8 @@ public partial class DownloadViewModel : ObservableObject
     /// <summary>Plugin picked a source by name (FastFetch-off path). Download+install it headlessly.</summary>
     public Task DownloadSourceByNameAsync(string name)
     {
+        if (!EnsureUnlocked()) return Task.CompletedTask;
+
         _silentInstall = true;
         var row = Sources.FirstOrDefault(s =>
             string.Equals(s.Name, name, StringComparison.OrdinalIgnoreCase)
@@ -324,7 +412,7 @@ public partial class DownloadViewModel : ObservableObject
         AuthService auth, ToastService toast, LuaInstaller installer,
         SteamAppListCache appList, SteamAppInfoCache appInfo, SteamDepotInfo depotInfo,
         HardwareAppIdService hardware, DropInstallViewModel drop,
-        DownloadQueue queue, ManifestJobFactory jobs)
+        DownloadQueue queue, ManifestJobFactory jobs, AccessControlService access)
     {
         _api = api;
         _hubcap = hubcap;
@@ -338,8 +426,12 @@ public partial class DownloadViewModel : ObservableObject
         _hardware = hardware;
         _queue = queue;
         _jobs = jobs;
+        _access = access;
         Drop = drop;
         _fastFetch = settings.FastFetch;
+
+        _access.StateChanged += OnAccessStateChanged;
+        SyncAccessState();
     }
 
     /// <summary>
@@ -349,6 +441,8 @@ public partial class DownloadViewModel : ObservableObject
     /// </summary>
     public void SeedSearch(long appId)
     {
+        if (!EnsureUnlocked()) return;
+
         _suppressSearch = true;
         SearchText = appId.ToString();
         _suppressSearch = false;
@@ -373,7 +467,7 @@ public partial class DownloadViewModel : ObservableObject
 
     partial void OnSearchTextChanged(string value)
     {
-        if (_suppressSearch) return;
+        if (_suppressSearch || !_access.HasAddGameAccess) return;
 
         ResetResults();
         Details = null;
@@ -443,6 +537,8 @@ public partial class DownloadViewModel : ObservableObject
     [RelayCommand]
     private async Task SelectResultAsync(SteamSearchResult result)
     {
+        if (!EnsureUnlocked()) return;
+
         _suppressSearch = true;
         SearchText = result.Name;
         _suppressSearch = false;
@@ -465,7 +561,7 @@ public partial class DownloadViewModel : ObservableObject
     [RelayCommand]
     private async Task SelectFeaturedAsync(FeaturedItem item)
     {
-        if (item is null) return;
+        if (item is null || !EnsureUnlocked()) return;
         _suppressSearch = true;
         SearchText = item.Name;
         _suppressSearch = false;
@@ -506,11 +602,12 @@ public partial class DownloadViewModel : ObservableObject
 
     // ── Fetch (sources or DLC info, depending on app type) ─────────
 
-    private bool CanFetch() => HasDetails && !IsChecking;
+    private bool CanFetch() => IsAccessUnlocked && HasDetails && !IsChecking;
 
     [RelayCommand(CanExecute = nameof(CanFetch))]
     private async Task FetchAsync()
     {
+        if (!EnsureUnlocked()) return;
         if (Details is null) return;
         // DLC info is login-only; manifest source checking is public (guests allowed).
         if (Details.IsDlc && await PromptSignInIfGuestAsync(Resources.Strings.Add_SignIn_Dlc)) return;
@@ -663,6 +760,7 @@ public partial class DownloadViewModel : ObservableObject
     /// </remarks>
     public async Task<DownloadItem?> DownloadFromSourceAsync(SourceRowViewModel source)
     {
+        if (!EnsureUnlocked()) return null;
         if (Details is null) return null;
 
         // Hubcap downloads use the user's OWN key and never touch lua.tools, so a guest with a key
@@ -697,6 +795,7 @@ public partial class DownloadViewModel : ObservableObject
     [RelayCommand]
     private async Task GenerateDlcAsync()
     {
+        if (!EnsureUnlocked()) return;
         if (Details?.BaseAppId is null) return;
         if (await PromptSignInIfGuestAsync(Resources.Strings.Add_SignIn_Download)) return;
 

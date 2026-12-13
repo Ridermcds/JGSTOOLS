@@ -36,7 +36,7 @@
                         TextTrimming="CharacterEllipsis" />
                     <TextBlock
                         FontSize="10"
-                        Foreground="#8b96f0"
+                        Foreground="{DynamicResource AccentTextBrush}"
                         Text="{Binding VariantBadge}"
                         TextTrimming="CharacterEllipsis"
                         Visibility="{Binding VariantBadge, Converter={StaticResource NullToCollapsed}}" />
@@ -47,10 +47,10 @@
 
     <Border
         Padding="10"
-        Background="#0DFFFFFF"
-        BorderBrush="#1FFFFFFF"
+        Background="{DynamicResource CardSurfaceBrush}"
+        BorderBrush="{DynamicResource SubtleBorderBrush}"
         BorderThickness="1"
-        CornerRadius="8">
+        CornerRadius="12">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />

@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -23,6 +23,43 @@ public partial class SettingsViewModel : ObservableObject
     private readonly SteamService _steam;
     private readonly HubcapService _hubcap;
     private readonly UpdateService _updates;
+    private readonly AccessControlService _access;
+
+    // ── Access Control & Admin ──────────────────────────────────────
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AccessStatusLabel))]
+    private bool _isAccessUnlocked;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AdminButtonText))]
+    private bool _isAdminLoggedIn;
+
+    public string AccessStatusLabel => IsAccessUnlocked
+        ? "Add Game Unlocked"
+        : "Add Game Locked (Redeem code required)";
+
+    public string AdminButtonText => IsAdminLoggedIn ? "Open Admin Panel" : "Admin Login";
+
+    /// <summary>Set by App: open Admin Login dialog (or Admin Panel directly when already authenticated).</summary>
+    public Action? RequestOpenAdmin { get; set; }
+
+    [RelayCommand]
+    private void OpenAdmin() => RequestOpenAdmin?.Invoke();
+
+    private void SyncAccessState()
+    {
+        IsAccessUnlocked = _access.HasAddGameAccess;
+        IsAdminLoggedIn = _access.IsAdminLoggedIn;
+    }
+
+    private void OnAccessStateChanged()
+    {
+        var dispatcher = System.Windows.Application.Current?.Dispatcher;
+        if (dispatcher is not null && !dispatcher.CheckAccess())
+            dispatcher.Invoke(SyncAccessState);
+        else
+            SyncAccessState();
+    }
 
     [ObservableProperty] private string? _displayName;
     [ObservableProperty] private string? _email;
@@ -79,7 +116,7 @@ public partial class SettingsViewModel : ObservableObject
 
     // ── Startup behavior ────────────────────────────────────────────
     private const string RunKeyPath = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run";
-    private const string RunValueName = "LuaTools";
+    private const string RunValueName = "ProjectBUnlocker";
 
     /// <summary>Launch the app on Windows sign-in (writes HKCU …\Run). Persisted via SettingsService.</summary>
     [ObservableProperty] private bool _startWithWindows;
@@ -263,39 +300,34 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty][NotifyCanExecuteChangedFor(nameof(CheckForUpdatesCommand))]
     private bool _isCheckingForUpdates;
 
-    [ObservableProperty] private string? _updateStatus;
+    [ObservableProperty] private string? _updateStatus = "Auto-updates are disabled in this custom build.";
 
     [RelayCommand(CanExecute = nameof(CanCheckForUpdates))]
     private async Task CheckForUpdatesAsync()
     {
         IsCheckingForUpdates = true;
-        UpdateStatus = Resources.Strings.Settings_Update_Checking;
         try
         {
-            var result = await _updates.CheckAndStageAsync();
-            UpdateStatus = result switch
-            {
-                UpdateCheckResult.Ready => string.Format(Resources.Strings.Settings_Update_Ready, _updates.StagedVersion),
-                UpdateCheckResult.UpToDate => Resources.Strings.Plugin_Toast_UpToDate,
-                UpdateCheckResult.NotInstalled => Resources.Strings.Settings_Update_DevBuild,
-                _ => Resources.Strings.Err_UpdateServerUnreachable,
-            };
-            if (result == UpdateCheckResult.Ready) RequestUpdateRestartPrompt?.Invoke();
+            await _updates.CheckAndStageAsync();
+            UpdateStatus = Resources.Strings.Settings_Update_DevBuild;
         }
         finally { IsCheckingForUpdates = false; }
     }
 
-    private bool CanCheckForUpdates() => !IsCheckingForUpdates;
+    private bool CanCheckForUpdates() => !IsCheckingForUpdates && !_updates.IsAutoUpdateDisabled;
 
     public SettingsViewModel(SettingsService settings, AuthService auth, SteamService steam,
-        HubcapService hubcap, UpdateService updates)
+        HubcapService hubcap, UpdateService updates, AccessControlService access)
     {
         _settings = settings;
         _auth = auth;
         _steam = steam;
         _hubcap = hubcap;
         _updates = updates;
+        _access = access;
         _auth.AuthStateChanged += RefreshAccount;
+        _access.StateChanged += OnAccessStateChanged;
+        SyncAccessState();
         RefreshAccount();
         RefreshSteam();
         _autoUpdateApps = settings.AutoUpdateApps; // init from saved value (default ON) without triggering Save
@@ -414,10 +446,6 @@ public partial class SettingsViewModel : ObservableObject
         if (path is not null && System.IO.Directory.Exists(path))
             Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
     }
-
-    [RelayCommand]
-    private void OpenWebsite() =>
-        Process.Start(new ProcessStartInfo(AppConfig.ApiBaseUrl) { UseShellExecute = true });
 
     [RelayCommand]
     private void OpenHubcap() =>

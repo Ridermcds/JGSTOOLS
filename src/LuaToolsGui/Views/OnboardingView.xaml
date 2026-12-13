@@ -22,24 +22,29 @@
 
     <!-- Dim scrim + centered welcome card (in-window overlay, not a Popup). Visibility is controlled by
          the host in MainWindow via Onboarding.IsOpen. -->
-    <Grid Background="#66000000">
+    <Grid Background="#AA090B0E">
         <Border
             MaxWidth="640"
             Margin="16"
-            Padding="30,32"
+            Padding="32,32"
             HorizontalAlignment="Center"
             VerticalAlignment="Center"
-            Background="#1c1c22"
-            BorderBrush="#33FFFFFF"
+            Background="{DynamicResource ElevatedSurfaceBrush}"
+            BorderBrush="{DynamicResource SubtleBorderBrush}"
             BorderThickness="1"
-            CornerRadius="14">
+            CornerRadius="12">
             <StackPanel>
                 <!-- Title -->
                 <TextBlock
-                    FontSize="21"
+                    FontSize="22"
                     FontWeight="Bold"
                     Text="{x:Static res:Strings.Onboarding_Title}"
                     TextWrapping="Wrap" />
+                <TextBlock
+                    Margin="0,3,0,0"
+                    FontSize="12"
+                    Foreground="{DynamicResource AccentTextBrush}"
+                    Text="Supported by JGS" />
 
                 <!-- Sign in (guest only) -->
                 <StackPanel Visibility="{Binding IsGuest, Converter={StaticResource BoolToVis}}">

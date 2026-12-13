@@ -89,7 +89,7 @@
   <data name="Settings_BotCode_Invalid" xml:space="preserve"><value>Érvénytelen vagy ismeretlen kód.</value></data>
   <data name="Settings_BotCode_ServerError" xml:space="preserve"><value>Szerverhiba — próbáld újra.</value></data>
   <data name="Settings_BotLink_Title" xml:space="preserve"><value>Fejezd be a fiókod összekapcsolását</value></data>
-  <data name="Settings_BotLink_Body" xml:space="preserve"><value>Ideiglenes Discord-fiókkal vagy bejelentkezve. Jelentkezz be a lua.tools oldalon, majd futtasd újra a /login parancsot, és add meg a kódot a teljes fiókod összekapcsolásához.</value></data>
+  <data name="Settings_BotLink_Body" xml:space="preserve"><value>Ideiglenes Discord-fiókkal vagy bejelentkezve. Jelentkezz be a Project B Unlocker oldalon, majd futtasd újra a /login parancsot, és add meg a kódot a teljes fiókod összekapcsolásához.</value></data>
   <data name="Settings_BotLink_Dismiss" xml:space="preserve"><value>Elvetés</value></data>
   <data name="Settings_LoginRequired" xml:space="preserve"><value>Ehhez a művelethez bejelentkezés szükséges.</value></data>
   <data name="Settings_Section_Hubcap" xml:space="preserve"><value>HUBCAP</value></data>
@@ -108,16 +108,16 @@
   <data name="Settings_Language_Hint" xml:space="preserve"><value>Válaszd ki az alkalmazás megjelenítési nyelvét. Újraindítás után lép érvénybe.</value></data>
   <data name="Settings_Language_SystemDefault" xml:space="preserve"><value>Rendszer alapértelmezett</value></data>
   <data name="Settings_Dns" xml:space="preserve"><value>DNS-feloldás</value></data>
-  <data name="Settings_Dns_Hint" xml:space="preserve"><value>Ha a szolgáltatód blokkolja a lua.tools-t, az alkalmazás a rendszer feloldója helyett a Cloudflare-en (1.1.1.1) keresztül oldhatja fel a címeket. Az „Automatikus” csak a szokásos DNS hibája után vált át.</value></data>
+  <data name="Settings_Dns_Hint" xml:space="preserve"><value>Ha a szolgáltatód blokkolja a Project B Unlocker-t, az alkalmazás a rendszer feloldója helyett a Cloudflare-en (1.1.1.1) keresztül oldhatja fel a címeket. Az „Automatikus” csak a szokásos DNS hibája után vált át.</value></data>
   <data name="Settings_Dns_Auto" xml:space="preserve"><value>Automatikus</value></data>
   <data name="Settings_Dns_Always" xml:space="preserve"><value>Mindig a Cloudflare használata</value></data>
   <data name="Settings_Dns_Never" xml:space="preserve"><value>Csak a rendszer DNS-e</value></data>
   <data name="Settings_Section_About" xml:space="preserve"><value>NÉVJEGY</value></data>
-  <data name="Settings_Version" xml:space="preserve"><value>LuaTools {0}</value></data>
+  <data name="Settings_Version" xml:space="preserve"><value>Project B Unlocker {0}</value></data>
   <data name="Settings_Update_Checking" xml:space="preserve"><value>Frissítések keresése…</value></data>
   <data name="Settings_Update_ReadyTitle" xml:space="preserve"><value>A frissítés kész</value></data>
-  <data name="Settings_Update_Ready" xml:space="preserve"><value>A(z) {0} verzió letöltődött. Indítsd újra a frissítés befejezéséhez, vagy a LuaTools bezárásakor települ.</value></data>
-  <data name="Settings_Update_DevBuild" xml:space="preserve"><value>Ez a build nem tudja frissíteni önmagát. A frissítésekhez telepítsd a LuaTools-t a lua.tools oldalról.</value></data>
+  <data name="Settings_Update_Ready" xml:space="preserve"><value>A(z) {0} verzió letöltődött. Indítsd újra a frissítés befejezéséhez, vagy a Project B Unlocker bezárásakor települ.</value></data>
+  <data name="Settings_Update_DevBuild" xml:space="preserve"><value>Ez a build nem tudja frissíteni önmagát. A frissítésekhez telepítsd a Project B Unlocker-t a Project B Unlocker oldalról.</value></data>
   <data name="Nav_GameTools" xml:space="preserve"><value>Eszközök</value></data>
   <data name="GameTools_PickGame" xml:space="preserve"><value>Válassz bal oldalt egy játékot a tárolói, eredményei, statisztikái, indítási beállításai és játékideje kezeléséhez.</value></data>
   <data name="GameTools_Tab_Achievements" xml:space="preserve"><value>Eredmények</value></data>
@@ -126,7 +126,7 @@
   <data name="GameTools_Set_Base" xml:space="preserve"><value>Alapjáték</value></data>
   <data name="GameTools_SearchAchievements" xml:space="preserve"><value>Eredmények keresése</value></data>
   <data name="GameTools_NoAchievementMatch" xml:space="preserve"><value>Nincs a keresésnek megfelelő eredmény.</value></data>
-  <data name="GameTools_NoSchema" xml:space="preserve"><value>A Steam még nem töltötte le a játék eredménylistáját. Nyisd meg a Steamet, és gyere vissza, a LuaTools lekéri.</value></data>
+  <data name="GameTools_NoSchema" xml:space="preserve"><value>A Steam még nem töltötte le a játék eredménylistáját. Nyisd meg a Steamet, és gyere vissza, a Project B Unlocker lekéri.</value></data>
   <data name="GameTools_FetchingSchema" xml:space="preserve"><value>Eredménylista lekérése a Steamből…</value></data>
   <data name="GameTools_FetchFailed" xml:space="preserve"><value>Nem sikerült lekérni az eredménylistát a Steamről ({0}). Kattints a Frissítésre az újrapróbáláshoz.</value></data>
   <data name="GameTools_NoAccount" xml:space="preserve"><value>Ezen a gépen nem található Steam-bejelentkezés.</value></data>
@@ -164,7 +164,7 @@
   <data name="Lang_Changed_Title" xml:space="preserve"><value>Nyelv megváltozott</value></data>
   <data name="Lang_Changed_Body" xml:space="preserve"><value>Indítsd újra az alkalmazást az új nyelv alkalmazásához.</value></data>
   <data name="Lang_Changed_Restart" xml:space="preserve"><value>Újraindítás most</value></data>
-  <data name="Home_Welcome" xml:space="preserve"><value>Üdvözöl a LuaTools</value></data>
+  <data name="Home_Welcome" xml:space="preserve"><value>Üdvözöl a Project B Unlocker</value></data>
   <data name="Home_LuasOnBoard" xml:space="preserve"><value>Hozzáadott Luák</value></data>
   <data name="Home_PluginStatus" xml:space="preserve"><value>Bővítmény állapota</value></data>
   <data name="Home_RecentlyAdded" xml:space="preserve"><value>Nemrég hozzáadott</value></data>
@@ -178,14 +178,14 @@
   <data name="Home_NoModeSelected" xml:space="preserve"><value>Nincs kiválasztott mód</value></data>
   <data name="Home_ModeIs" xml:space="preserve"><value>Mód · {0}</value></data>
   <data name="Mode_Title" xml:space="preserve"><value>Mód</value></data>
-  <data name="Mode_Subtitle" xml:space="preserve"><value>Váltsd át a LuaTools-szal hozzáadott játékok feloldásához használt háttérrendszert — egyszerre csak egy aktív.</value></data>
+  <data name="Mode_Subtitle" xml:space="preserve"><value>Váltsd át a Project B Unlocker-szal hozzáadott játékok feloldásához használt háttérrendszert — egyszerre csak egy aktív.</value></data>
   <data name="Mode_CheckForUpdates" xml:space="preserve"><value>Frissítések keresése</value></data>
   <data name="Mode_Active" xml:space="preserve"><value>AKTÍV</value></data>
   <data name="Mode_Recommended" xml:space="preserve"><value>AJÁNLOTT</value></data>
   <data name="Mode_Confirm_Body" xml:space="preserve"><value>A Steam bezárul, hogy a fájljai módosíthatók legyenek, majd automatikusan újraindul. Minden futó játék vagy letöltés leáll.</value></data>
   <data name="Mode_Cancel" xml:space="preserve"><value>Mégse</value></data>
   <data name="Mode_CloseSteamContinue" xml:space="preserve"><value>Steam bezárása és folytatás</value></data>
-  <data name="Mode_Desc_Bst" xml:space="preserve"><value>Az OpenSteamTools nyílt forráskódú forkja, amelyet a LuaTools csapata aktívan karbantart. Javításokkal és új funkciókkal!</value></data>
+  <data name="Mode_Desc_Bst" xml:space="preserve"><value>Az OpenSteamTools nyílt forráskódú forkja, amelyet a Project B Unlocker csapata aktívan karbantart. Javításokkal és új funkciókkal!</value></data>
   <data name="Mode_CloudRedirect_Manage" xml:space="preserve"><value>Kezelés</value></data>
   <data name="Mode_CloudRedirect_LaunchFailed" xml:space="preserve"><value>A CloudRedirect letöltése vagy indítása nem sikerült.</value></data>
   <data name="Mode_UserManaged" xml:space="preserve"><value>Innentől a tiéd a pálya</value></data>
@@ -203,13 +203,13 @@
   <data name="Mode_CloudRedirect_Toast_Enabled" xml:space="preserve"><value>Bekapcsolva — indítsd újra a Steamet az alkalmazáshoz.</value></data>
   <data name="Mode_CloudRedirect_Toast_Disabled" xml:space="preserve"><value>Kikapcsolva — indítsd újra a Steamet az alkalmazáshoz.</value></data>
   <data name="Mode_CloudRedirect_Toast_Updated" xml:space="preserve"><value>Frissítve — indítsd újra a Steamet az alkalmazáshoz.</value></data>
-  <data name="Onboarding_Title" xml:space="preserve"><value>Üdvözlünk a LuaTools alkalmazásban!</value></data>
+  <data name="Onboarding_Title" xml:space="preserve"><value>Üdvözlünk a Project B Unlocker alkalmazásban!</value></data>
   <data name="Onboarding_SignIn_Blurb" xml:space="preserve"><value>Jelentkezz be a játékok és javítások hozzáadásának feloldásához.</value></data>
   <data name="Onboarding_SignedIn" xml:space="preserve"><value>Bejelentkezve ✓</value></data>
   <data name="Onboarding_Recommended_Title" xml:space="preserve"><value>Ajánlott beállítások alkalmazása</value></data>
   <data name="Onboarding_Recommended_Detail" xml:space="preserve"><value>Mód: BetterSteamTools · FastFetch bekapcsolva</value></data>
   <data name="Onboarding_Plugin_Title" xml:space="preserve"><value>Híres bővítményünk telepítése</value></data>
-  <data name="Onboarding_Plugin_Detail" xml:space="preserve"><value>Hozzáadja az „Add via LuaTools” gombot a Steam áruház oldalaihoz.</value></data>
+  <data name="Onboarding_Plugin_Detail" xml:space="preserve"><value>Hozzáadja az „Add via Project B Unlocker” gombot a Steam áruház oldalaihoz.</value></data>
   <data name="Onboarding_Yes" xml:space="preserve"><value>Igen, kérem</value></data>
   <data name="Onboarding_No" xml:space="preserve"><value>Nem, köszönöm</value></data>
   <data name="Onboarding_Go" xml:space="preserve"><value>Vágjunk bele!</value></data>
@@ -394,24 +394,24 @@ Ez törli a .lua fájlokat a Steam\config\stplug-in mappából.</value></data>
   <data name="Confirm_Replace" xml:space="preserve"><value>Csere</value></data>
   <data name="Settings_Section_Startup" xml:space="preserve"><value>INDÍTÁS</value></data>
   <data name="Settings_StartWithWindows" xml:space="preserve"><value>Indítás a Windowsszal</value></data>
-  <data name="Settings_StartWithWindows_Hint" xml:space="preserve"><value>A LuaTools automatikus indítása a Windows indulásakor.</value></data>
+  <data name="Settings_StartWithWindows_Hint" xml:space="preserve"><value>A Project B Unlocker automatikus indítása a Windows indulásakor.</value></data>
   <data name="Settings_MinimizeToTray" xml:space="preserve"><value>Kicsinyítés a tálcára</value></data>
-  <data name="Settings_MinimizeToTray_Hint" xml:space="preserve"><value>Az ablak bezárásakor a LuaTools maradjon futva a tálca értesítési területén, kilépés helyett. A visszaállításhoz kattintson duplán az ikonra.</value></data>
-  <data name="Tray_Open" xml:space="preserve"><value>LuaTools megnyitása</value></data>
+  <data name="Settings_MinimizeToTray_Hint" xml:space="preserve"><value>Az ablak bezárásakor a Project B Unlocker maradjon futva a tálca értesítési területén, kilépés helyett. A visszaállításhoz kattintson duplán az ikonra.</value></data>
+  <data name="Tray_Open" xml:space="preserve"><value>Project B Unlocker megnyitása</value></data>
   <data name="Tray_Exit" xml:space="preserve"><value>Kilépés</value></data>
 
   <data name="Add_FastFetch" xml:space="preserve"><value>FastFetch™️</value></data>
   <data name="Add_FastFetch_Hint" xml:space="preserve"><value>Automatikus letöltés az első elérhető forrásból</value></data>
   <data name="Add_FastFetch_NoSource" xml:space="preserve"><value>Nem található elérhető forrás ehhez a játékhoz</value></data>
   <data name="Add_FastFetch_Via" xml:space="preserve"><value>· innen: {0}</value></data>
-  <data name="Plugin_Title" xml:space="preserve"><value>LuaTools bővítmény</value></data>
-  <data name="Plugin_Subtitle" xml:space="preserve"><value>A LuaTools Steam bővítmény! — Mostantól LuaLoader a Shittenium helyett</value></data>
+  <data name="Plugin_Title" xml:space="preserve"><value>Project B Unlocker bővítmény</value></data>
+  <data name="Plugin_Subtitle" xml:space="preserve"><value>A Project B Unlocker Steam bővítmény! — Mostantól LuaLoader a Shittenium helyett</value></data>
   <data name="Plugin_CardTitle" xml:space="preserve"><value>Állapot</value></data>
   <data name="Plugin_Badge_UpdateAvailable" xml:space="preserve"><value>Frissítés érhető el</value></data>
   <data name="Plugin_Row_InstalledVersion" xml:space="preserve"><value>Telepített verzió</value></data>
   <data name="Plugin_Row_Frontend" xml:space="preserve"><value>Frontend</value></data>
   <data name="Plugin_Row_Loader" xml:space="preserve"><value>Betöltő (winmm.dll)</value></data>
-  <data name="Plugin_Millennium_Coexisting" xml:space="preserve"><value>Millennium észlelve — a LuaTools mellette fut. A telepítés letiltja e bővítmény Millennium-féle másolatát, hogy csak a LuaLoader injektáljon.</value></data>
+  <data name="Plugin_Millennium_Coexisting" xml:space="preserve"><value>Millennium észlelve — a Project B Unlocker mellette fut. A telepítés letiltja e bővítmény Millennium-féle másolatát, hogy csak a LuaLoader injektáljon.</value></data>
   <data name="Plugin_Footer" xml:space="preserve"><value>A LuaLoader a Steam mappájába települ. Ez az alkalmazás háttérként működik — ha a tálcáról bezárod, a bővítmény többé nem működik!</value></data>
   <data name="Plugin_Btn_Install" xml:space="preserve"><value>Telepítés</value></data>
   <data name="Plugin_Btn_Update" xml:space="preserve"><value>Frissítés</value></data>
@@ -442,7 +442,7 @@ Ez törli a .lua fájlokat a Steam\config\stplug-in mappából.</value></data>
   <data name="Plugin_Err_VerifyFailed" xml:space="preserve"><value>A(z) {0} hash-ellenőrzése sikertelen.</value></data>
   <data name="Plugin_Err_NoLuatoolsJs" xml:space="preserve"><value>A plugin.zip nem tartalmazta a public/luatools.js fájlt.</value></data>
   <data name="Plugin_About_Header" xml:space="preserve"><value>Fő funkciók</value></data>
-  <data name="Plugin_Feature_StoreButton" xml:space="preserve"><value>„Add via LuaTools” gombot ad a Steam áruház oldalaihoz</value></data>
+  <data name="Plugin_Feature_StoreButton" xml:space="preserve"><value>„Add via Project B Unlocker” gombot ad a Steam áruház oldalaihoz</value></data>
   <data name="Plugin_Feature_AutoUpdate" xml:space="preserve"><value>Automatikusan frissül</value></data>
   <data name="Plugin_Feature_Millennium" xml:space="preserve"><value>Millenniummal és anélkül is működik</value></data>
   <data name="Drop_LinkHint" xml:space="preserve"><value>…vagy húzz ide egy SteamDB / Steam áruház hivatkozást a játék hozzáadásához.</value></data>
@@ -495,7 +495,7 @@ Ez törli a .lua fájlokat a Steam\config\stplug-in mappából.</value></data>
   <data name="Launch_Title" xml:space="preserve"><value>Indítási beállítások</value></data>
   <data name="Launch_Loading" xml:space="preserve"><value>A Steam alkalmazás-gyorsítótárának olvasása…</value></data>
   <data name="Launch_NotFound" xml:space="preserve"><value>A Steamnek még nincsenek gyorsítótárazott adatai erről a játékról. Indítsd el egyszer a Steamet, majd próbáld újra.</value></data>
-  <data name="Launch_UnsupportedFormat" xml:space="preserve"><value>A Steam alkalmazás-gyorsítótára olyan formátumú, amelyet ez a verzió nem ismer ({0}). Frissítsd a LuaToolsot.</value></data>
+  <data name="Launch_UnsupportedFormat" xml:space="preserve"><value>A Steam alkalmazás-gyorsítótára olyan formátumú, amelyet ez a verzió nem ismer ({0}). Frissítsd a Project B Unlockerot.</value></data>
   <data name="Launch_ReadFailed" xml:space="preserve"><value>Nem sikerült olvasni a Steam alkalmazás-gyorsítótárát. {0}</value></data>
   <data name="Launch_ExecutableRequired" xml:space="preserve"><value>Minden indítási beállításhoz kell egy futtatható fájl.</value></data>
   <data name="Launch_Add" xml:space="preserve"><value>Hozzáadás</value></data>
@@ -511,7 +511,7 @@ Ez törli a .lua fájlokat a Steam\config\stplug-in mappából.</value></data>
   <data name="Launch_Field_OwnsDlc" xml:space="preserve"><value>Csak a DLC birtokában (App ID)</value></data>
   <data name="Launch_InstallPath" xml:space="preserve"><value>Telepítési útvonal: {0}</value></data>
   <data name="Launch_Restore" xml:space="preserve"><value>Eredeti visszaállítása</value></data>
-  <data name="Launch_Restore_Tip" xml:space="preserve"><value>Visszaállítja azokat az indítási beállításokat, amelyekkel a Steam érkezett, mielőtt a LuaTools módosította volna őket.</value></data>
+  <data name="Launch_Restore_Tip" xml:space="preserve"><value>Visszaállítja azokat az indítási beállításokat, amelyekkel a Steam érkezett, mielőtt a Project B Unlocker módosította volna őket.</value></data>
   <data name="Launch_Restore_Title" xml:space="preserve"><value>Visszaállítod az eredeti indítási beállításokat?</value></data>
   <data name="Launch_Restore_Body" xml:space="preserve"><value>Ez visszaállítja az indítási beállításokat úgy, ahogy a Steamben voltak, és elveti a módosításaidat. A Steam bezárul, majd újra megnyílik. Folytatod?</value></data>
   <data name="Launch_NothingToRestore" xml:space="preserve"><value>Ez a játék nem lett módosítva, így nincs mit visszaállítani.</value></data>
@@ -654,15 +654,15 @@ Mégse - letöltés folytatása</value></data>
   <data name="Fixes_Revert_Partial" xml:space="preserve"><value>A javítás részben lett visszavonva</value></data>
   <data name="Fixes_Revert_Partial_Body" xml:space="preserve"><value>{0} fájlt nem sikerült visszaállítani. Zárd be a játékot, és próbáld újra.</value></data>
   <data name="LuaCloud_Button" xml:space="preserve"><value>LuaCloud™</value></data>
-  <data name="LuaCloud_Desc" xml:space="preserve"><value>Tárolt felhőmentések LuaTools Supportereknek. Kulcs mentésekor a CloudRedirect átvált a LuaCloudra; az alkalmazáshoz indítsd újra a Steamet.</value></data>
+  <data name="LuaCloud_Desc" xml:space="preserve"><value>Tárolt felhőmentések Project B Unlocker Supportereknek. Kulcs mentésekor a CloudRedirect átvált a LuaCloudra; az alkalmazáshoz indítsd újra a Steamet.</value></data>
   <data name="LuaCloud_KeyPlaceholder" xml:space="preserve"><value>Illeszd be a LuaCloud-kulcsod (lc_…)</value></data>
   <data name="LuaCloud_SaveKey" xml:space="preserve"><value>Kulcs mentése</value></data>
   <data name="LuaCloud_GetMyKey" xml:space="preserve"><value>Kulcsom lekérése</value></data>
-  <data name="LuaCloud_Manage" xml:space="preserve"><value>Kezelés a lua.tools oldalon</value></data>
+  <data name="LuaCloud_Manage" xml:space="preserve"><value>Kezelés a Project B Unlocker oldalon</value></data>
   <data name="LuaCloud_Close" xml:space="preserve"><value>Bezárás</value></data>
   <data name="LuaCloud_Status_NotSet" xml:space="preserve"><value>A CloudRedirect még nem használja a LuaCloudot.</value></data>
   <data name="LuaCloud_Status_Connected" xml:space="preserve"><value>A CloudRedirect a LuaCloudot használja.</value></data>
-  <data name="LuaCloud_InvalidKey" xml:space="preserve"><value>Ez nem LuaCloud-kulcs. Másold ki a lua.tools/cloud oldalról; lc_ előtaggal kezdődik.</value></data>
-  <data name="LuaCloud_SignInFirst" xml:space="preserve"><value>Előbb jelentkezz be a LuaToolsba, vagy illeszd be a kulcsod a lua.tools/cloud oldalról.</value></data>
+  <data name="LuaCloud_InvalidKey" xml:space="preserve"><value>Ez nem LuaCloud-kulcs. Másold ki a Project B Unlocker Cloud oldalról; lc_ előtaggal kezdődik.</value></data>
+  <data name="LuaCloud_SignInFirst" xml:space="preserve"><value>Előbb jelentkezz be a Project B Unlockerba, vagy illeszd be a kulcsod a Project B Unlocker Cloud oldalról.</value></data>
   <data name="LuaCloud_Saved" xml:space="preserve"><value>A LuaCloud beállítva. Indítsd újra a Steamet a szinkronizálás elindításához.</value></data>
 </root>

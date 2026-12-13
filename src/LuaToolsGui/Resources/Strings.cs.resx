@@ -89,7 +89,7 @@
   <data name="Settings_BotCode_Invalid" xml:space="preserve"><value>Neplatný nebo neznámý kód.</value></data>
   <data name="Settings_BotCode_ServerError" xml:space="preserve"><value>Chyba serveru — zkuste to znovu.</value></data>
   <data name="Settings_BotLink_Title" xml:space="preserve"><value>Dokončete propojení účtu</value></data>
-  <data name="Settings_BotLink_Body" xml:space="preserve"><value>Jste přihlášeni dočasným účtem Discord. Přihlaste se na lua.tools, poté znovu spusťte /login a zadejte kód pro propojení svého plného účtu.</value></data>
+  <data name="Settings_BotLink_Body" xml:space="preserve"><value>Jste přihlášeni dočasným účtem Discord. Přihlaste se na Project B Unlocker, poté znovu spusťte /login a zadejte kód pro propojení svého plného účtu.</value></data>
   <data name="Settings_BotLink_Dismiss" xml:space="preserve"><value>Zavřít</value></data>
   <data name="Settings_LoginRequired" xml:space="preserve"><value>Pro tuto akci je vyžadováno přihlášení.</value></data>
   <data name="Settings_Section_Hubcap" xml:space="preserve"><value>HUBCAP</value></data>
@@ -108,16 +108,16 @@
   <data name="Settings_Language_Hint" xml:space="preserve"><value>Vyberte jazyk zobrazení aplikace. Použije se po restartu.</value></data>
   <data name="Settings_Language_SystemDefault" xml:space="preserve"><value>Výchozí systému</value></data>
   <data name="Settings_Dns" xml:space="preserve"><value>Překlad DNS</value></data>
-  <data name="Settings_Dns_Hint" xml:space="preserve"><value>Pokud váš poskytovatel blokuje lua.tools, aplikace může adresy překládat přes Cloudflare (1.1.1.1) místo systémového překladače. „Automaticky“ se přepne až po selhání běžného DNS.</value></data>
+  <data name="Settings_Dns_Hint" xml:space="preserve"><value>Pokud váš poskytovatel blokuje Project B Unlocker, aplikace může adresy překládat přes Cloudflare (1.1.1.1) místo systémového překladače. „Automaticky“ se přepne až po selhání běžného DNS.</value></data>
   <data name="Settings_Dns_Auto" xml:space="preserve"><value>Automaticky</value></data>
   <data name="Settings_Dns_Always" xml:space="preserve"><value>Vždy použít Cloudflare</value></data>
   <data name="Settings_Dns_Never" xml:space="preserve"><value>Používat jen systémové DNS</value></data>
   <data name="Settings_Section_About" xml:space="preserve"><value>O APLIKACI</value></data>
-  <data name="Settings_Version" xml:space="preserve"><value>LuaTools {0}</value></data>
+  <data name="Settings_Version" xml:space="preserve"><value>Project B Unlocker {0}</value></data>
   <data name="Settings_Update_Checking" xml:space="preserve"><value>Hledání aktualizací…</value></data>
   <data name="Settings_Update_ReadyTitle" xml:space="preserve"><value>Aktualizace je připravena</value></data>
-  <data name="Settings_Update_Ready" xml:space="preserve"><value>Verze {0} je stažena. Restartujte pro dokončení aktualizace, nebo se nainstaluje po zavření LuaTools.</value></data>
-  <data name="Settings_Update_DevBuild" xml:space="preserve"><value>Toto sestavení se nemůže samo aktualizovat. Pro aktualizace nainstalujte LuaTools z lua.tools.</value></data>
+  <data name="Settings_Update_Ready" xml:space="preserve"><value>Verze {0} je stažena. Restartujte pro dokončení aktualizace, nebo se nainstaluje po zavření Project B Unlocker.</value></data>
+  <data name="Settings_Update_DevBuild" xml:space="preserve"><value>Toto sestavení se nemůže samo aktualizovat. Pro aktualizace nainstalujte Project B Unlocker z Project B Unlocker.</value></data>
   <data name="Nav_GameTools" xml:space="preserve"><value>Nástroje</value></data>
   <data name="GameTools_PickGame" xml:space="preserve"><value>Vyberte vlevo hru a spravujte její depoty, úspěchy, statistiky, možnosti spuštění a herní čas.</value></data>
   <data name="GameTools_Tab_Achievements" xml:space="preserve"><value>Úspěchy</value></data>
@@ -126,7 +126,7 @@
   <data name="GameTools_Set_Base" xml:space="preserve"><value>Základní hra</value></data>
   <data name="GameTools_SearchAchievements" xml:space="preserve"><value>Hledat úspěchy</value></data>
   <data name="GameTools_NoAchievementMatch" xml:space="preserve"><value>Hledání neodpovídají žádné úspěchy.</value></data>
-  <data name="GameTools_NoSchema" xml:space="preserve"><value>Steam zatím nestáhl seznam úspěchů této hry. Otevřete Steam a vraťte se, LuaTools ho získá.</value></data>
+  <data name="GameTools_NoSchema" xml:space="preserve"><value>Steam zatím nestáhl seznam úspěchů této hry. Otevřete Steam a vraťte se, Project B Unlocker ho získá.</value></data>
   <data name="GameTools_FetchingSchema" xml:space="preserve"><value>Získávání seznamu úspěchů ze Steamu…</value></data>
   <data name="GameTools_FetchFailed" xml:space="preserve"><value>Seznam úspěchů se ze Steamu nepodařilo získat ({0}). Klikněte na Obnovit a zkuste to znovu.</value></data>
   <data name="GameTools_NoAccount" xml:space="preserve"><value>Na tomto počítači nebylo nalezeno přihlášení do Steamu.</value></data>
@@ -164,7 +164,7 @@
   <data name="Lang_Changed_Title" xml:space="preserve"><value>Jazyk změněn</value></data>
   <data name="Lang_Changed_Body" xml:space="preserve"><value>Restartujte aplikaci, aby se nový jazyk použil.</value></data>
   <data name="Lang_Changed_Restart" xml:space="preserve"><value>Restartovat nyní</value></data>
-  <data name="Home_Welcome" xml:space="preserve"><value>Vítejte v LuaTools</value></data>
+  <data name="Home_Welcome" xml:space="preserve"><value>Vítejte v Project B Unlocker</value></data>
   <data name="Home_LuasOnBoard" xml:space="preserve"><value>Lua na palubě</value></data>
   <data name="Home_PluginStatus" xml:space="preserve"><value>Stav pluginu</value></data>
   <data name="Home_RecentlyAdded" xml:space="preserve"><value>Nedávno přidané</value></data>
@@ -178,14 +178,14 @@
   <data name="Home_NoModeSelected" xml:space="preserve"><value>Není vybrán žádný režim</value></data>
   <data name="Home_ModeIs" xml:space="preserve"><value>Režim · {0}</value></data>
   <data name="Mode_Title" xml:space="preserve"><value>Režim</value></data>
-  <data name="Mode_Subtitle" xml:space="preserve"><value>Přepněte backend používaný k odemykání her přidaných pomocí LuaTools — aktivní vždy jen jeden.</value></data>
+  <data name="Mode_Subtitle" xml:space="preserve"><value>Přepněte backend používaný k odemykání her přidaných pomocí Project B Unlocker — aktivní vždy jen jeden.</value></data>
   <data name="Mode_CheckForUpdates" xml:space="preserve"><value>Zkontrolovat aktualizace</value></data>
   <data name="Mode_Active" xml:space="preserve"><value>AKTIVNÍ</value></data>
   <data name="Mode_Recommended" xml:space="preserve"><value>DOPORUČENO</value></data>
   <data name="Mode_Confirm_Body" xml:space="preserve"><value>Steam bude zavřen, aby bylo možné změnit jeho soubory, a poté se automaticky restartuje. Všechny spuštěné hry nebo stahování se zastaví.</value></data>
   <data name="Mode_Cancel" xml:space="preserve"><value>Zrušit</value></data>
   <data name="Mode_CloseSteamContinue" xml:space="preserve"><value>Zavřít Steam a pokračovat</value></data>
-  <data name="Mode_Desc_Bst" xml:space="preserve"><value>Open source fork OpenSteamTools, který aktivně udržuje tým LuaTools. Přináší opravy a nové funkce!</value></data>
+  <data name="Mode_Desc_Bst" xml:space="preserve"><value>Open source fork OpenSteamTools, který aktivně udržuje tým Project B Unlocker. Přináší opravy a nové funkce!</value></data>
   <data name="Mode_CloudRedirect_Manage" xml:space="preserve"><value>Spravovat</value></data>
   <data name="Mode_CloudRedirect_LaunchFailed" xml:space="preserve"><value>Nepodařilo se stáhnout ani spustit CloudRedirect.</value></data>
   <data name="Mode_UserManaged" xml:space="preserve"><value>Teď je to na tobě</value></data>
@@ -203,13 +203,13 @@
   <data name="Mode_CloudRedirect_Toast_Enabled" xml:space="preserve"><value>Zapnuto — restartujte Steam pro použití.</value></data>
   <data name="Mode_CloudRedirect_Toast_Disabled" xml:space="preserve"><value>Vypnuto — restartujte Steam pro použití.</value></data>
   <data name="Mode_CloudRedirect_Toast_Updated" xml:space="preserve"><value>Aktualizováno — restartujte Steam pro použití.</value></data>
-  <data name="Onboarding_Title" xml:space="preserve"><value>Vítejte v aplikaci LuaTools!</value></data>
+  <data name="Onboarding_Title" xml:space="preserve"><value>Vítejte v aplikaci Project B Unlocker!</value></data>
   <data name="Onboarding_SignIn_Blurb" xml:space="preserve"><value>Přihlaste se a odemkněte přidávání her a oprav.</value></data>
   <data name="Onboarding_SignedIn" xml:space="preserve"><value>Přihlášeno ✓</value></data>
   <data name="Onboarding_Recommended_Title" xml:space="preserve"><value>Použít doporučená nastavení</value></data>
   <data name="Onboarding_Recommended_Detail" xml:space="preserve"><value>Režim: BetterSteamTools · FastFetch zapnutý</value></data>
   <data name="Onboarding_Plugin_Title" xml:space="preserve"><value>Nainstalovat náš slavný plugin</value></data>
-  <data name="Onboarding_Plugin_Detail" xml:space="preserve"><value>Přidá tlačítko „Add via LuaTools“ na stránky obchodu Steam.</value></data>
+  <data name="Onboarding_Plugin_Detail" xml:space="preserve"><value>Přidá tlačítko „Add via Project B Unlocker“ na stránky obchodu Steam.</value></data>
   <data name="Onboarding_Yes" xml:space="preserve"><value>Ano, prosím</value></data>
   <data name="Onboarding_No" xml:space="preserve"><value>Ne, děkuji</value></data>
   <data name="Onboarding_Go" xml:space="preserve"><value>Jdeme na to!</value></data>
@@ -394,24 +394,24 @@ Tím se smažou soubory .lua ze Steam\config\stplug-in.</value></data>
   <data name="Confirm_Replace" xml:space="preserve"><value>Nahradit</value></data>
   <data name="Settings_Section_Startup" xml:space="preserve"><value>SPUŠTĚNÍ</value></data>
   <data name="Settings_StartWithWindows" xml:space="preserve"><value>Spustit se systémem Windows</value></data>
-  <data name="Settings_StartWithWindows_Hint" xml:space="preserve"><value>Automaticky spustit LuaTools při startu systému Windows.</value></data>
+  <data name="Settings_StartWithWindows_Hint" xml:space="preserve"><value>Automaticky spustit Project B Unlocker při startu systému Windows.</value></data>
   <data name="Settings_MinimizeToTray" xml:space="preserve"><value>Minimalizovat do oznamovací oblasti</value></data>
-  <data name="Settings_MinimizeToTray_Hint" xml:space="preserve"><value>Při zavření okna nechat LuaTools běžet v oznamovací oblasti místo ukončení. Dvojklikem na ikonu obnovíte okno.</value></data>
-  <data name="Tray_Open" xml:space="preserve"><value>Otevřít LuaTools</value></data>
+  <data name="Settings_MinimizeToTray_Hint" xml:space="preserve"><value>Při zavření okna nechat Project B Unlocker běžet v oznamovací oblasti místo ukončení. Dvojklikem na ikonu obnovíte okno.</value></data>
+  <data name="Tray_Open" xml:space="preserve"><value>Otevřít Project B Unlocker</value></data>
   <data name="Tray_Exit" xml:space="preserve"><value>Ukončit</value></data>
 
   <data name="Add_FastFetch" xml:space="preserve"><value>FastFetch™️</value></data>
   <data name="Add_FastFetch_Hint" xml:space="preserve"><value>Automatické stažení z prvního dostupného zdroje</value></data>
   <data name="Add_FastFetch_NoSource" xml:space="preserve"><value>Pro tuto hru nebyly nalezeny žádné dostupné zdroje</value></data>
   <data name="Add_FastFetch_Via" xml:space="preserve"><value>· přes {0}</value></data>
-  <data name="Plugin_Title" xml:space="preserve"><value>Plugin LuaTools</value></data>
-  <data name="Plugin_Subtitle" xml:space="preserve"><value>Plugin LuaTools pro Steam! — Nyní používá LuaLoader místo Shittenium</value></data>
+  <data name="Plugin_Title" xml:space="preserve"><value>Plugin Project B Unlocker</value></data>
+  <data name="Plugin_Subtitle" xml:space="preserve"><value>Plugin Project B Unlocker pro Steam! — Nyní používá LuaLoader místo Shittenium</value></data>
   <data name="Plugin_CardTitle" xml:space="preserve"><value>Stav</value></data>
   <data name="Plugin_Badge_UpdateAvailable" xml:space="preserve"><value>Dostupná aktualizace</value></data>
   <data name="Plugin_Row_InstalledVersion" xml:space="preserve"><value>Nainstalovaná verze</value></data>
   <data name="Plugin_Row_Frontend" xml:space="preserve"><value>Frontend</value></data>
   <data name="Plugin_Row_Loader" xml:space="preserve"><value>Zavaděč (winmm.dll)</value></data>
-  <data name="Plugin_Millennium_Coexisting" xml:space="preserve"><value>Zjištěn Millennium — LuaTools běží vedle něj. Instalace zakáže vlastní kopii tohoto pluginu v Millenniu, takže vkládá pouze LuaLoader.</value></data>
+  <data name="Plugin_Millennium_Coexisting" xml:space="preserve"><value>Zjištěn Millennium — Project B Unlocker běží vedle něj. Instalace zakáže vlastní kopii tohoto pluginu v Millenniu, takže vkládá pouze LuaLoader.</value></data>
   <data name="Plugin_Footer" xml:space="preserve"><value>LuaLoader se nainstaluje do složky Steam. Tato aplikace funguje jako backend — pokud ji zavřete z oznamovací oblasti, plugin přestane fungovat!</value></data>
   <data name="Plugin_Btn_Install" xml:space="preserve"><value>Instalovat</value></data>
   <data name="Plugin_Btn_Update" xml:space="preserve"><value>Aktualizovat</value></data>
@@ -442,7 +442,7 @@ Tím se smažou soubory .lua ze Steam\config\stplug-in.</value></data>
   <data name="Plugin_Err_VerifyFailed" xml:space="preserve"><value>Ověření hashe {0} selhalo.</value></data>
   <data name="Plugin_Err_NoLuatoolsJs" xml:space="preserve"><value>plugin.zip neobsahoval public/luatools.js.</value></data>
   <data name="Plugin_About_Header" xml:space="preserve"><value>Hlavní funkce</value></data>
-  <data name="Plugin_Feature_StoreButton" xml:space="preserve"><value>Přidá tlačítko „Add via LuaTools“ na stránky obchodu Steam</value></data>
+  <data name="Plugin_Feature_StoreButton" xml:space="preserve"><value>Přidá tlačítko „Add via Project B Unlocker“ na stránky obchodu Steam</value></data>
   <data name="Plugin_Feature_AutoUpdate" xml:space="preserve"><value>Automaticky se aktualizuje</value></data>
   <data name="Plugin_Feature_Millennium" xml:space="preserve"><value>Funguje s Millennium i bez něj</value></data>
   <data name="Drop_LinkHint" xml:space="preserve"><value>…nebo sem přetáhněte odkaz ze SteamDB / obchodu Steam a hru tím přidejte.</value></data>
@@ -495,7 +495,7 @@ Tím se smažou soubory .lua ze Steam\config\stplug-in.</value></data>
   <data name="Launch_Title" xml:space="preserve"><value>Možnosti spuštění</value></data>
   <data name="Launch_Loading" xml:space="preserve"><value>Načítání mezipaměti aplikací Steamu…</value></data>
   <data name="Launch_NotFound" xml:space="preserve"><value>Steam zatím nemá o této hře uložené informace. Spusťte jednou Steam a zkuste to znovu.</value></data>
-  <data name="Launch_UnsupportedFormat" xml:space="preserve"><value>Mezipaměť aplikací Steamu je ve formátu, kterému tato verze nerozumí ({0}). Aktualizujte LuaTools.</value></data>
+  <data name="Launch_UnsupportedFormat" xml:space="preserve"><value>Mezipaměť aplikací Steamu je ve formátu, kterému tato verze nerozumí ({0}). Aktualizujte Project B Unlocker.</value></data>
   <data name="Launch_ReadFailed" xml:space="preserve"><value>Nepodařilo se načíst mezipaměť aplikací Steamu. {0}</value></data>
   <data name="Launch_ExecutableRequired" xml:space="preserve"><value>Každá možnost spuštění potřebuje spustitelný soubor.</value></data>
   <data name="Launch_Add" xml:space="preserve"><value>Přidat</value></data>
@@ -511,7 +511,7 @@ Tím se smažou soubory .lua ze Steam\config\stplug-in.</value></data>
   <data name="Launch_Field_OwnsDlc" xml:space="preserve"><value>Jen při vlastnictví DLC (App ID)</value></data>
   <data name="Launch_InstallPath" xml:space="preserve"><value>Cesta instalace: {0}</value></data>
   <data name="Launch_Restore" xml:space="preserve"><value>Obnovit původní</value></data>
-  <data name="Launch_Restore_Tip" xml:space="preserve"><value>Vrátí možnosti spuštění, se kterými Steam přišel, před jejich změnou v LuaTools.</value></data>
+  <data name="Launch_Restore_Tip" xml:space="preserve"><value>Vrátí možnosti spuštění, se kterými Steam přišel, před jejich změnou v Project B Unlocker.</value></data>
   <data name="Launch_Restore_Title" xml:space="preserve"><value>Obnovit původní možnosti spuštění?</value></data>
   <data name="Launch_Restore_Body" xml:space="preserve"><value>Tím se možnosti spuštění vrátí do stavu, v jakém je měl Steam, a vaše změny se zahodí. Steam bude zavřen a znovu otevřen. Pokračovat?</value></data>
   <data name="Launch_NothingToRestore" xml:space="preserve"><value>Tato hra nebyla změněna, takže není co obnovovat.</value></data>
@@ -654,15 +654,15 @@ Zrušit - pokračovat ve stahování</value></data>
   <data name="Fixes_Revert_Partial" xml:space="preserve"><value>Oprava vrácena zpět částečně</value></data>
   <data name="Fixes_Revert_Partial_Body" xml:space="preserve"><value>{0} soubor(ů) se nepodařilo obnovit. Zavřete hru a zkuste to znovu.</value></data>
   <data name="LuaCloud_Button" xml:space="preserve"><value>LuaCloud™</value></data>
-  <data name="LuaCloud_Desc" xml:space="preserve"><value>Hostované cloudové uložené pozice pro Supportery LuaTools. Uložením klíče se CloudRedirect přepne na LuaCloud; pro použití restartuj Steam.</value></data>
+  <data name="LuaCloud_Desc" xml:space="preserve"><value>Hostované cloudové uložené pozice pro Supportery Project B Unlocker. Uložením klíče se CloudRedirect přepne na LuaCloud; pro použití restartuj Steam.</value></data>
   <data name="LuaCloud_KeyPlaceholder" xml:space="preserve"><value>Vlož svůj klíč LuaCloud (lc_…)</value></data>
   <data name="LuaCloud_SaveKey" xml:space="preserve"><value>Uložit klíč</value></data>
   <data name="LuaCloud_GetMyKey" xml:space="preserve"><value>Získat můj klíč</value></data>
-  <data name="LuaCloud_Manage" xml:space="preserve"><value>Spravovat na lua.tools</value></data>
+  <data name="LuaCloud_Manage" xml:space="preserve"><value>Spravovat na Project B Unlocker</value></data>
   <data name="LuaCloud_Close" xml:space="preserve"><value>Zavřít</value></data>
   <data name="LuaCloud_Status_NotSet" xml:space="preserve"><value>CloudRedirect zatím LuaCloud nepoužívá.</value></data>
   <data name="LuaCloud_Status_Connected" xml:space="preserve"><value>CloudRedirect používá LuaCloud.</value></data>
-  <data name="LuaCloud_InvalidKey" xml:space="preserve"><value>To není klíč LuaCloud. Zkopíruj ho z lua.tools/cloud; začíná na lc_.</value></data>
-  <data name="LuaCloud_SignInFirst" xml:space="preserve"><value>Nejdřív se přihlas do LuaTools, nebo vlož klíč z lua.tools/cloud.</value></data>
+  <data name="LuaCloud_InvalidKey" xml:space="preserve"><value>To není klíč LuaCloud. Zkopíruj ho z Project B Unlocker Cloud; začíná na lc_.</value></data>
+  <data name="LuaCloud_SignInFirst" xml:space="preserve"><value>Nejdřív se přihlas do Project B Unlocker, nebo vlož klíč z Project B Unlocker Cloud.</value></data>
   <data name="LuaCloud_Saved" xml:space="preserve"><value>LuaCloud je nastaven. Restartuj Steam a synchronizace začne.</value></data>
 </root>

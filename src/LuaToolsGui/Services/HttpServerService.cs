@@ -1,4 +1,4 @@
-﻿using System.Collections.Concurrent;
+using System.Collections.Concurrent;
 using System.IO;
 using System.IO.Compression;
 using System.Net;
@@ -333,6 +333,10 @@ public class HttpServerService : IHostedService
 
     private async Task<(int, string)> HandleDownload(long appId, HttpListenerRequest req)
     {
+        var access = _services.GetRequiredService<AccessControlService>();
+        if (!access.HasAddGameAccess)
+            return (403, JsonErr("Add Game is locked. Open Project B Unlocker and enter a redeem code to unlock."));
+
         string body;
         using (var reader = new StreamReader(req.InputStream, req.ContentEncoding))
             body = await reader.ReadToEndAsync();
@@ -515,25 +519,9 @@ public class HttpServerService : IHostedService
 
     private Task<(int, string)> HandleCheckUpdates()
     {
-        try
-        {
-            // Frontend "Check for updates" → run the exact same update flow as Steam-open (app + plugin,
-            // with the sync app-restart), so the button can't leave the backend out of sync with a freshly
-            // updated plugin. Fire-and-forget: the flow may restart Steam and/or the app, so don't block the
-            // HTTP response on it. Fall back to the plain checks if the app flow isn't wired yet.
-            if (App.RunUpdateFlow is { } flow)
-                _ = flow();
-            else
-            {
-                _ = _services.GetRequiredService<UpdateService>().CheckAndStageAsync();
-                _ = _services.GetRequiredService<PluginInstallerService>().AutoUpdateAsync();
-            }
-            return Task.FromResult((200, Json(new { success = true })));
-        }
-        catch (Exception ex)
-        {
-            return Task.FromResult((200, Json(new { success = false, error = ex.Message })));
-        }
+        // App auto-updates via Velopack are disabled in Project B Unlocker so upstream releases
+        // never overwrite this custom build.
+        return Task.FromResult((200, Json(new { success = true, disabled = true })));
     }
 
     private async Task<(int, string)> HandleReadLoadedApps()

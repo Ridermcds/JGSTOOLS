@@ -1,4 +1,4 @@
-﻿<UserControl
+<UserControl
     x:Class="LuaToolsGui.Views.DownloadView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -106,8 +106,8 @@
                     <ControlTemplate TargetType="Button">
                         <Border
                             x:Name="Bd"
-                            Background="#0DFFFFFF"
-                            BorderBrush="#14FFFFFF"
+                            Background="{DynamicResource CardSurfaceBrush}"
+                            BorderBrush="{DynamicResource SubtleBorderBrush}"
                             BorderThickness="1"
                             CornerRadius="8">
                             <StackPanel>
@@ -129,8 +129,8 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#1AFFFFFF" />
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#33a78bfa" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource CardSurfaceHoverBrush}" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentSoftBorderBrush}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -140,18 +140,50 @@
     </UserControl.Resources>
 
     <Grid x:Name="Root">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel MaxWidth="640" Margin="8,16,8,24">
+    <ScrollViewer
+        IsEnabled="{Binding IsAccessUnlocked}"
+        VerticalScrollBarVisibility="Auto">
+        <ScrollViewer.Style>
+            <Style TargetType="ScrollViewer">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsAccessLocked}" Value="True">
+                        <Setter Property="Effect">
+                            <Setter.Value>
+                                <BlurEffect KernelType="Gaussian" Radius="14" RenderingBias="Performance" />
+                            </Setter.Value>
+                        </Setter>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </ScrollViewer.Style>
+        <StackPanel MaxWidth="660" Margin="16,20,16,28">
 
-            <TextBlock
-                FontSize="22"
-                FontWeight="Bold"
-                Text="{x:Static res:Strings.Add_Title}" />
-            <TextBlock
-                Margin="0,4,0,16"
-                FontSize="13"
-                Foreground="#9ca3af"
-                Text="{x:Static res:Strings.Add_Subtitle}" />
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock
+                        FontSize="22"
+                        FontWeight="Bold"
+                        Text="{x:Static res:Strings.Add_Title}" />
+                    <TextBlock
+                        Margin="0,4,0,16"
+                        FontSize="13"
+                        Foreground="{DynamicResource TextSecondaryBrush}"
+                        Text="{x:Static res:Strings.Add_Subtitle}" />
+                </StackPanel>
+                <ui:Button
+                    Grid.Column="1"
+                    VerticalAlignment="Top"
+                    Appearance="Secondary"
+                    Command="{Binding OpenAdminLoginCommand}"
+                    Content="Admin Panel"
+                    FontSize="12"
+                    Icon="{ui:SymbolIcon ShieldKeyhole24}"
+                    Visibility="{Binding IsAdminLoggedIn, Converter={StaticResource BoolToVis}}" />
+            </Grid>
 
             <!-- Search -->
             <ui:TextBox
@@ -162,10 +194,10 @@
             <!-- Autocomplete results -->
             <Border
                 Margin="0,6,0,0"
-                Background="#14141c"
-                BorderBrush="#14FFFFFF"
+                Background="{DynamicResource ElevatedSurfaceBrush}"
+                BorderBrush="{DynamicResource SubtleBorderBrush}"
                 BorderThickness="1"
-                CornerRadius="10"
+                CornerRadius="12"
                 Visibility="{Binding IsResultsOpen, Converter={StaticResource BoolToVis}}">
                 <ItemsControl ItemsSource="{Binding SearchResults}">
                     <ItemsControl.ItemTemplate>
@@ -274,18 +306,18 @@
             <!-- Game info card -->
             <Border
                 Margin="0,14,0,0"
-                Background="#0DFFFFFF"
-                BorderBrush="#12FFFFFF"
+                Background="{DynamicResource CardSurfaceBrush}"
+                BorderBrush="{DynamicResource SubtleBorderBrush}"
                 BorderThickness="1"
-                CornerRadius="8"
+                CornerRadius="12"
                 Visibility="{Binding HasDetails, Converter={StaticResource BoolToVis}}">
                 <StackPanel>
                     <Border
                         MaxHeight="180"
-                        CornerRadius="8,8,0,0">
+                        CornerRadius="11,11,0,0">
                         <Image Source="{Binding Details.HeaderImage}" Stretch="UniformToFill" />
                     </Border>
-                    <StackPanel Margin="12,8,12,10">
+                    <StackPanel Margin="14,10,14,12">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock
                                 FontSize="14.5"
@@ -295,15 +327,15 @@
                                 Margin="8,0,0,0"
                                 Padding="6,1.5"
                                 VerticalAlignment="Center"
-                                Background="#26a78bfa"
-                                BorderBrush="#40a78bfa"
+                                Background="{DynamicResource AccentSoftFillBrush}"
+                                BorderBrush="{DynamicResource AccentSoftBorderBrush}"
                                 BorderThickness="1"
                                 CornerRadius="4"
                                 Visibility="{Binding Details.IsDlc, Converter={StaticResource BoolToVis}}">
                                 <TextBlock
                                     FontSize="10.5"
                                     FontWeight="SemiBold"
-                                    Foreground="#a78bfa"
+                                    Foreground="{DynamicResource AccentTextBrush}"
                                     Text="DLC" />
                             </Border>
                         </StackPanel>
@@ -439,9 +471,9 @@
                     <DataTemplate>
                         <Border
                             Margin="0,0,0,8"
-                            Padding="12,9"
-                            Background="#08FFFFFF"
-                            BorderBrush="#12FFFFFF"
+                            Padding="12,10"
+                            Background="{DynamicResource CardSurfaceBrush}"
+                            BorderBrush="{DynamicResource SubtleBorderBrush}"
                             BorderThickness="1"
                             CornerRadius="8">
                             <StackPanel>
@@ -550,7 +582,7 @@
                                         Grid.Column="4"
                                         VerticalAlignment="Center"
                                         FontSize="11.5"
-                                        Foreground="#a78bfa"
+                                        Foreground="{DynamicResource AccentTextBrush}"
                                         Text="{x:Static res:Strings.Add_NeedsHubcapKey}"
                                         ToolTip="{x:Static res:Strings.Add_NeedsHubcapKey_Tip}"
                                         Visibility="{Binding IsLocked, Converter={StaticResource BoolToVis}}" />
@@ -604,8 +636,8 @@
                     <Border
                         Margin="0,0,4,0"
                         Padding="0,10"
-                        Background="#08FFFFFF"
-                        BorderBrush="#12FFFFFF"
+                        Background="{DynamicResource CardSurfaceBrush}"
+                        BorderBrush="{DynamicResource SubtleBorderBrush}"
                         BorderThickness="1"
                         CornerRadius="8">
                         <StackPanel HorizontalAlignment="Center">
@@ -613,7 +645,7 @@
                                 HorizontalAlignment="Center"
                                 FontSize="20"
                                 FontWeight="Bold"
-                                Foreground="#a78bfa"
+                                Foreground="{DynamicResource AccentTextBrush}"
                                 Text="{Binding DlcInfo.DepotCount}" />
                             <TextBlock
                                 FontSize="11"
@@ -624,8 +656,8 @@
                     <Border
                         Margin="4,0"
                         Padding="0,10"
-                        Background="#08FFFFFF"
-                        BorderBrush="#12FFFFFF"
+                        Background="{DynamicResource CardSurfaceBrush}"
+                        BorderBrush="{DynamicResource SubtleBorderBrush}"
                         BorderThickness="1"
                         CornerRadius="8">
                         <StackPanel HorizontalAlignment="Center">
@@ -644,8 +676,8 @@
                     <Border
                         Margin="4,0,0,0"
                         Padding="0,10"
-                        Background="#08FFFFFF"
-                        BorderBrush="#12FFFFFF"
+                        Background="{DynamicResource CardSurfaceBrush}"
+                        BorderBrush="{DynamicResource SubtleBorderBrush}"
                         BorderThickness="1"
                         CornerRadius="8">
                         <StackPanel HorizontalAlignment="Center">
@@ -762,7 +794,7 @@
 
     <!-- Overwrite confirm: dim scrim + centered before/after diff -->
     <Grid
-        Background="#99000000"
+        Background="#B3090B0E"
         Visibility="{Binding IsConfirmingOverwrite, Converter={StaticResource BoolToVis}}">
         <Border
             Width="460"
@@ -770,8 +802,8 @@
             Margin="24"
             HorizontalAlignment="Center"
             VerticalAlignment="Center"
-            Background="#1c1c22"
-            BorderBrush="#33FFFFFF"
+            Background="{DynamicResource ElevatedSurfaceBrush}"
+            BorderBrush="{DynamicResource SubtleBorderBrush}"
             BorderThickness="1"
             CornerRadius="12">
             <Grid Margin="20">
@@ -858,5 +890,166 @@
 
     <!-- Drag-and-drop overwrite confirm (the DropZone's own flow), page-spanning. -->
     <views:ConfirmOverlay DataContext="{Binding Drop}" />
+
+    <!-- =========================================================================
+         Add Game Access Control Lock Overlay (top Z-order while locked)
+         ========================================================================= -->
+    <Grid
+        Background="#E80F1115"
+        Visibility="{Binding IsAccessLocked, Converter={StaticResource BoolToVis}}">
+
+        <!-- Subtle Admin Login trigger in the top-right corner -->
+        <ui:Button
+            Margin="0,16,20,0"
+            Padding="12,6"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Top"
+            Appearance="Secondary"
+            Command="{Binding OpenAdminLoginCommand}"
+            Content="{Binding AdminButtonLabel}"
+            FontSize="12"
+            Icon="{ui:SymbolIcon ShieldKeyhole24}"
+            Opacity="0.88" />
+
+        <!-- Centered Lock Card -->
+        <ui:Card
+            Width="430"
+            Margin="24"
+            Padding="28,26"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Background="{DynamicResource CardSurfaceBrush}"
+            BorderBrush="{DynamicResource SubtleBorderBrush}"
+            BorderThickness="1">
+            <StackPanel>
+                <!-- Lock Shield Icon -->
+                <Border
+                    Width="56"
+                    Height="56"
+                    HorizontalAlignment="Center"
+                    Background="{DynamicResource AccentSoftFillBrush}"
+                    BorderBrush="{DynamicResource AccentSoftBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12">
+                    <ui:SymbolIcon
+                        FontSize="26"
+                        Foreground="{DynamicResource AccentTextBrush}"
+                        Symbol="LockShield24" />
+                </Border>
+
+                <!-- Title & Description -->
+                <TextBlock
+                    Margin="0,16,0,0"
+                    HorizontalAlignment="Center"
+                    FontSize="20"
+                    FontWeight="Bold"
+                    Foreground="{DynamicResource TextPrimaryBrush}"
+                    Text="Add Game Locked" />
+                <TextBlock
+                    Margin="0,6,0,0"
+                    HorizontalAlignment="Center"
+                    FontSize="12.5"
+                    Foreground="{DynamicResource TextSecondaryBrush}"
+                    Text="Enter a valid redeem code to unlock game search, manifest downloads, and DLC unlocks."
+                    TextAlignment="Center"
+                    TextWrapping="Wrap" />
+
+                <Border Margin="0,20,0,18" Style="{StaticResource AppDividerStyle}" />
+
+                <!-- Redeem Code Input -->
+                <TextBlock
+                    Margin="0,0,0,6"
+                    FontSize="12"
+                    FontWeight="SemiBold"
+                    Foreground="{DynamicResource TextSecondaryBrush}"
+                    Text="Redeem Code" />
+                <ui:TextBox
+                    x:Name="RedeemCodeBox"
+                    CharacterCasing="Upper"
+                    FontFamily="Consolas"
+                    FontSize="14"
+                    Icon="{ui:SymbolIcon Key24}"
+                    KeyDown="RedeemCodeBox_KeyDown"
+                    PlaceholderText="PB-XXXX-XXXX"
+                    Text="{Binding RedeemCodeInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                <!-- Unlock Access Primary CTA -->
+                <ui:Button
+                    Margin="0,14,0,0"
+                    Padding="0,10"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    Appearance="Primary"
+                    Command="{Binding RedeemAccessCodeCommand}"
+                    Content="Unlock Access"
+                    FontSize="13.5"
+                    FontWeight="SemiBold"
+                    Icon="{ui:SymbolIcon LockOpen24}" />
+
+                <!-- Error / Status Feedback Banner -->
+                <Border
+                    Margin="0,14,0,0"
+                    Padding="11,9"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Visibility="{Binding RedeemFeedback, Converter={StaticResource NullToCollapsed}}">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="{DynamicResource StatusSuccessFillBrush}" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource StatusSuccessBorderBrush}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsRedeemError}" Value="True">
+                                    <Setter Property="Background" Value="{DynamicResource StatusDangerFillBrush}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource StatusDangerBorderBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon VerticalAlignment="Center" FontSize="15">
+                            <ui:SymbolIcon.Style>
+                                <Style TargetType="ui:SymbolIcon">
+                                    <Setter Property="Symbol" Value="CheckmarkCircle24" />
+                                    <Setter Property="Foreground" Value="{DynamicResource StatusSuccessTextBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsRedeemError}" Value="True">
+                                            <Setter Property="Symbol" Value="Warning24" />
+                                            <Setter Property="Foreground" Value="{DynamicResource StatusDangerTextBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ui:SymbolIcon.Style>
+                        </ui:SymbolIcon>
+                        <TextBlock
+                            Margin="8,0,0,0"
+                            VerticalAlignment="Center"
+                            FontSize="12"
+                            Text="{Binding RedeemFeedback}"
+                            TextWrapping="Wrap">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{DynamicResource StatusSuccessTextBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsRedeemError}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource StatusDangerTextBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+                <!-- Subtle Attribution -->
+                <TextBlock
+                    Margin="0,18,0,0"
+                    HorizontalAlignment="Center"
+                    FontSize="11"
+                    Foreground="{DynamicResource TextPrimaryBrush}"
+                    Opacity="0.5"
+                    Text="Project B Unlocker · Supported by JGS" />
+            </StackPanel>
+        </ui:Card>
+    </Grid>
     </Grid>
 </UserControl>
