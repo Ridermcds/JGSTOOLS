@@ -57,6 +57,7 @@ public partial class App : Application
                 services.AddSingleton<LuaToolsApiClient>();
                 services.AddSingleton<HubcapService>();
                 services.AddSingleton<UpdateService>();
+                services.AddSingleton<GameCatalogService>();
                 services.AddSingleton<AccessControlService>();
                 // Central download queue. Singleton + hosted service (same pattern as HttpServerService
                 // below): the hosted lifetime runs the scheduler pump, and view models resolve the same
@@ -560,17 +561,12 @@ public partial class App : Application
         {
             case "game":
                 window.NavigateToAdd();
-                if (!access.HasAddGameAccess)
-                {
-                    toast.Show("Add Game Locked", "Enter a valid redeem code to unlock Add Game.", error: true);
-                    break;
-                }
                 download.SeedSearch(appId.Value);
                 break;
             case "install":
-                if (!access.HasAddGameAccess)
+                if (!access.IsGameUnlocked(appId.Value))
                 {
-                    const string lockedMsg = "Add Game is locked. Enter a redeem code in Project B Unlocker to unlock.";
+                    string lockedMsg = $"This game (AppID: {appId.Value}) is locked. Enter a redeem code in Project B Unlocker to unlock it.";
                     if (silent)
                     {
                         window.ShowInstallNotification(lockedMsg, error: true);
@@ -580,7 +576,8 @@ public partial class App : Application
                     else
                     {
                         window.NavigateToAdd();
-                        toast.Show("Add Game Locked", lockedMsg, error: true);
+                        toast.Show("Game Locked", lockedMsg, error: true);
+                        _ = download.OpenRedeemModalForAppIdAsync(appId.Value);
                     }
                     break;
                 }

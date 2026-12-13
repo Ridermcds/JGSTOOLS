@@ -20,6 +20,14 @@
     <StartupObject>LuaToolsGui.Program</StartupObject>
     <!-- Vendored SAM.API (ThirdParty/SAM) marshals Steam's native strings through pointers. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Single-file executable packaging: emit a single clean ProjectBUnlocker.exe on publish
+         with zero loose DLLs, PDBs, or satellite language folders. -->
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+    <EnableCompressionInSingleFile Condition="'$(SelfContained)' == 'true'">true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
   </PropertyGroup>
 
   <!-- UseWindowsForms (for the tray NotifyIcon) injects WinForms into the implicit global usings, which
@@ -46,6 +54,17 @@
     <Resource Include="icon.ico" />
   </ItemGroup>
 
+  <!-- Encrypted + Brotli-compressed game & DLC catalogs (packed at build time by tools/CatalogPacker).
+       Raw JSON files in Data\ are NEVER copied to bin/ or publish/ or embedded as plaintext. -->
+  <ItemGroup>
+    <None Remove="Data\*.json" />
+    <Content Remove="Data\*.json" />
+    <Resource Remove="Data\*.json" />
+    <EmbeddedResource Remove="Data\*.json" />
+    <EmbeddedResource Include="Resources\games_catalog.enc" />
+    <EmbeddedResource Include="Resources\dlc_catalog.enc" />
+  </ItemGroup>
+
   <!-- Nothing in public/ is bundled anymore. The frontend (luatools.js) is fetched from GitHub releases
        by PluginInstallerService into %AppData%\LuaToolsGui\plugin; the Millennium-aware polyfill is inline
        (CefInjectorService.BuildInlinePolyfill); and the manifest-source list falls back to the hardcoded
@@ -69,5 +88,24 @@
     <PackageReference Include="VirtualizingWrapPanel" Version="2.5.1" />
     <PackageReference Include="WPF-UI" Version="4.3.0" />
   </ItemGroup>
+
+  <!-- Build-time incremental catalog encryption & Brotli compression (never leaks raw JSON to bin/publish). -->
+  <Target Name="PackGamesCatalog"
+          BeforeTargets="BeforeBuild;PrepareResourceNames"
+          Inputs="Data\games_catalog.json;Services\CatalogCrypto.cs"
+          Outputs="Resources\games_catalog.enc"
+          Condition="'$(DesignTimeBuild)' != 'true' And !$(MSBuildProjectFile.Contains('_wpftmp'))">
+    <Message Importance="High" Text="Packing encrypted games catalog..." />
+    <Exec Command="dotnet run --project &quot;$(MSBuildProjectDirectory)/../../tools/CatalogPacker/CatalogPacker.csproj&quot; -- &quot;$(MSBuildProjectDirectory)/Data/games_catalog.json&quot; &quot;$(MSBuildProjectDirectory)/Resources/games_catalog.enc&quot; --default-type games" />
+  </Target>
+
+  <Target Name="PackDlcCatalog"
+          BeforeTargets="BeforeBuild;PrepareResourceNames"
+          Inputs="Data\dlc_catalog.json;Services\CatalogCrypto.cs"
+          Outputs="Resources\dlc_catalog.enc"
+          Condition="'$(DesignTimeBuild)' != 'true' And !$(MSBuildProjectFile.Contains('_wpftmp'))">
+    <Message Importance="High" Text="Packing encrypted DLC catalog..." />
+    <Exec Command="dotnet run --project &quot;$(MSBuildProjectDirectory)/../../tools/CatalogPacker/CatalogPacker.csproj&quot; -- &quot;$(MSBuildProjectDirectory)/Data/dlc_catalog.json&quot; &quot;$(MSBuildProjectDirectory)/Resources/dlc_catalog.enc&quot; --default-type dlc" />
+  </Target>
 
 </Project>

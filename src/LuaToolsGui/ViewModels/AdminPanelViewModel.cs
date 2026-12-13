@@ -7,14 +7,43 @@ using LuaToolsGui.Services;
 
 namespace LuaToolsGui.ViewModels;
 
-/// <summary>Display row representing one generated redeem code in the Admin Panel.</summary>
+/// <summary>Selectable game or DLC row inside the Admin Panel's catalog picker.</summary>
+public sealed class CatalogPickerRowViewModel
+{
+    public int AppId { get; }
+    public string Name { get; }
+    public bool IsDlc { get; }
+    public int? ParentBaseAppId { get; }
+    public string? ParentHint { get; }
+    public string TypeBadge => IsDlc ? "DLC" : "Base Game (+ All DLCs)";
+    public string AppIdLabel => $"AppID: {AppId}";
+
+    public CatalogPickerRowViewModel(CatalogItem item, string? parentName)
+    {
+        AppId = item.AppId;
+        Name = item.Name;
+        IsDlc = item.IsDlc;
+        ParentBaseAppId = item.ParentBaseAppId;
+        ParentHint = item.IsDlc && item.ParentBaseAppId is { } pid
+            ? (parentName is not null ? $"Parent: {parentName} ({pid})" : $"Parent AppID: {pid}")
+            : null;
+    }
+}
+
+/// <summary>Display row representing one generated per-game or DLC redeem code in the Admin Panel.</summary>
 public sealed class RedeemCodeRowViewModel
 {
     public string Code { get; }
+    public int AppId { get; }
+    public string GameName { get; }
+    public bool IsDlc { get; }
     public DateTimeOffset CreatedAt { get; }
     public bool IsRedeemed { get; }
     public DateTimeOffset? RedeemedAt { get; }
 
+    public string AppIdLabel => AppId > 0 ? AppId.ToString() : "ALL";
+    public string DisplayName => string.IsNullOrWhiteSpace(GameName) ? (AppId > 0 ? $"App {AppId}" : "All Games") : GameName;
+    public string TypeLabel => AppId <= 0 ? "All" : (IsDlc ? "DLC" : "Game");
     public string CreatedAtLabel => CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm");
     public string StatusLabel => IsRedeemed ? "Redeemed" : "Active";
     public string? RedeemedAtLabel => RedeemedAt is { } r
@@ -24,6 +53,9 @@ public sealed class RedeemCodeRowViewModel
     public RedeemCodeRowViewModel(RedeemCodeEntry entry)
     {
         Code = entry.Code;
+        AppId = entry.AppId;
+        GameName = entry.GameName;
+        IsDlc = entry.IsDlc;
         CreatedAt = entry.CreatedAt;
         IsRedeemed = entry.IsRedeemed;
         RedeemedAt = entry.RedeemedAt;
@@ -31,18 +63,51 @@ public sealed class RedeemCodeRowViewModel
 }
 
 /// <summary>
-/// ViewModel for the Admin Panel: random PB-XXXX-XXXX code generation (1 or batch of 5),
-/// code listing with copy & revoke actions, and quick session/device lock controls.
+/// ViewModel for the Admin Panel: searchable Games/DLC catalog picker (powered by GameCatalogService),
+/// per-game PB-{appId}-XXXX-XXXX random code generator (1 or batch of 5), code table with Copy/Revoke,
+/// and PC-wide Unlock All / Re-Lock All / Logout Admin controls.
 /// </summary>
 public partial class AdminPanelViewModel : ObservableObject
 {
     private readonly AccessControlService _access;
+    private readonly GameCatalogService _catalog;
     private readonly ToastService _toast;
 
+    public ObservableCollection<CatalogPickerRowViewModel> CatalogResults { get; } = [];
     public ObservableCollection<RedeemCodeRowViewModel> Codes { get; } = [];
 
-    [ObservableProperty] private bool _isDeviceUnlocked;
-    [ObservableProperty] private bool _hasAddGameAccess;
+    // ── Catalog Picker State ────────────────────────────────────────
+    [ObservableProperty] private string _catalogSearchText = "";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsFilterAll))]
+    [NotifyPropertyChangedFor(nameof(IsFilterGames))]
+    [NotifyPropertyChangedFor(nameof(IsFilterDlcs))]
+    private CatalogFilter _selectedFilter = CatalogFilter.All;
+
+    public bool IsFilterAll => SelectedFilter == CatalogFilter.All;
+    public bool IsFilterGames => SelectedFilter == CatalogFilter.GamesOnly;
+    public bool IsFilterDlcs => SelectedFilter == CatalogFilter.DlcsOnly;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSelectedCatalogItem))]
+    [NotifyPropertyChangedFor(nameof(SelectedItemSummary))]
+    [NotifyCanExecuteChangedFor(nameof(GenerateSingleCodeCommand))]
+    [NotifyCanExecuteChangedFor(nameof(GenerateBatchCodesCommand))]
+    private CatalogPickerRowViewModel? _selectedCatalogItem;
+
+    public bool HasSelectedCatalogItem => SelectedCatalogItem is not null;
+
+    public string SelectedItemSummary => SelectedCatalogItem is { } item
+        ? $"{item.Name} (AppID: {item.AppId}) · {item.TypeBadge}"
+        : "Select a base game or DLC above to generate redeem codes.";
+
+    public string CatalogStatsLabel =>
+        $"Catalog loaded: {_catalog.GameCount:N0} games · {_catalog.DlcCount:N0} DLCs";
+
+    // ── Access & Code Summary State ─────────────────────────────────
+    [ObservableProperty] private bool _isAllGamesUnlocked;
+    [ObservableProperty] private int _unlockedAppCount;
     [ObservableProperty] private int _totalCodes;
     [ObservableProperty] private int _activeCodes;
     [ObservableProperty] private int _redeemedCodes;
@@ -50,25 +115,60 @@ public partial class AdminPanelViewModel : ObservableObject
 
     public bool HasCodes => Codes.Count > 0;
     public bool IsEmpty => Codes.Count == 0;
+    public bool HasCatalogResults => CatalogResults.Count > 0;
 
-    public string AccessStateLabel => IsDeviceUnlocked
-        ? "This PC is Unlocked (Persistent)"
-        : HasAddGameAccess
-            ? "Unlocked (Admin Session Only)"
-            : "Add Game is Locked";
+    public string AccessStateLabel => IsAllGamesUnlocked
+        ? "All Games Unlocked on This PC"
+        : UnlockedAppCount > 0
+            ? $"Per-Game Mode ({UnlockedAppCount} unlocked)"
+            : "Per-Game Lock Active";
 
     /// <summary>Invoked when the admin logs out so the Admin Panel window closes immediately.</summary>
     public Action? RequestClose { get; set; }
 
-    public AdminPanelViewModel(AccessControlService access, ToastService toast)
+    public AdminPanelViewModel(AccessControlService access, GameCatalogService catalog, ToastService toast)
     {
         _access = access;
+        _catalog = catalog;
         _toast = toast;
         _access.StateChanged += OnAccessStateChanged;
+        RefreshCatalogResults();
         Refresh();
     }
 
     public void Detach() => _access.StateChanged -= OnAccessStateChanged;
+
+    partial void OnCatalogSearchTextChanged(string value) => RefreshCatalogResults();
+
+    partial void OnSelectedFilterChanged(CatalogFilter value) => RefreshCatalogResults();
+
+    [RelayCommand]
+    private void SetFilterAll() => SelectedFilter = CatalogFilter.All;
+
+    [RelayCommand]
+    private void SetFilterGames() => SelectedFilter = CatalogFilter.GamesOnly;
+
+    [RelayCommand]
+    private void SetFilterDlcs() => SelectedFilter = CatalogFilter.DlcsOnly;
+
+    private void RefreshCatalogResults()
+    {
+        int? previousId = SelectedCatalogItem?.AppId;
+        var matches = _catalog.Search(CatalogSearchText, SelectedFilter, limit: 60);
+
+        CatalogResults.Clear();
+        CatalogPickerRowViewModel? restored = null;
+        foreach (var item in matches)
+        {
+            string? parentName = item.ParentBaseAppId is { } pid ? _catalog.GetName(pid) : null;
+            var row = new CatalogPickerRowViewModel(item, parentName);
+            CatalogResults.Add(row);
+            if (previousId == item.AppId) restored = row;
+        }
+
+        SelectedCatalogItem = restored ?? CatalogResults.FirstOrDefault();
+        OnPropertyChanged(nameof(HasCatalogResults));
+    }
 
     private void OnAccessStateChanged()
     {
@@ -81,8 +181,8 @@ public partial class AdminPanelViewModel : ObservableObject
 
     public void Refresh()
     {
-        IsDeviceUnlocked = _access.IsDeviceUnlocked;
-        HasAddGameAccess = _access.HasAddGameAccess;
+        IsAllGamesUnlocked = _access.IsAllGamesUnlocked;
+        UnlockedAppCount = _access.UnlockedAppCount;
         OnPropertyChanged(nameof(AccessStateLabel));
 
         var snapshot = _access.GetCodesSnapshot();
@@ -97,20 +197,22 @@ public partial class AdminPanelViewModel : ObservableObject
         OnPropertyChanged(nameof(IsEmpty));
     }
 
-    [RelayCommand]
+    private bool CanGenerateForSelection() => SelectedCatalogItem is not null;
+
+    [RelayCommand(CanExecute = nameof(CanGenerateForSelection))]
     private void GenerateSingleCode()
     {
-        if (!_access.IsAdminLoggedIn) return;
-        var entry = _access.GenerateCode();
-        StatusBanner = $"Generated new code: {entry.Code}";
+        if (!_access.IsAdminLoggedIn || SelectedCatalogItem is not { } item) return;
+        var entry = _access.GenerateCodeForGame(item.AppId, item.Name, item.IsDlc);
+        StatusBanner = $"Generated {entry.Code} for {item.Name} (AppID: {item.AppId}).";
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanGenerateForSelection))]
     private void GenerateBatchCodes()
     {
-        if (!_access.IsAdminLoggedIn) return;
-        var batch = _access.GenerateCodes(5);
-        StatusBanner = $"Generated {batch.Count} new redeem codes.";
+        if (!_access.IsAdminLoggedIn || SelectedCatalogItem is not { } item) return;
+        var batch = _access.GenerateCodesForGame(item.AppId, item.Name, item.IsDlc, 5);
+        StatusBanner = $"Generated {batch.Count} codes for {item.Name} (AppID: {item.AppId}).";
     }
 
     [RelayCommand]
@@ -138,21 +240,21 @@ public partial class AdminPanelViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void UnlockThisPc()
+    private void UnlockAllGames()
     {
         if (!_access.IsAdminLoggedIn) return;
-        _access.UnlockThisDevice();
-        StatusBanner = "This PC is now persistently unlocked for Add Game.";
-        _toast.Show("Access Control", "Add Game unlocked for this PC.");
+        _access.UnlockAllGamesOnDevice();
+        StatusBanner = "All games and DLCs are now persistently unlocked on this PC.";
+        _toast.Show("Access Control", "All games unlocked on this PC.");
     }
 
     [RelayCommand]
-    private void RelockAddGame()
+    private void RelockAllGames()
     {
         if (!_access.IsAdminLoggedIn) return;
-        _access.RelockAddGame();
-        StatusBanner = "Add Game has been re-locked. A valid redeem code or admin login is required.";
-        _toast.Show("Access Control", "Add Game is now locked.");
+        _access.RelockAllGames();
+        StatusBanner = "Cleared PC-wide and per-game unlocks. Logout Admin to enforce per-game locking.";
+        _toast.Show("Access Control", "All games have been re-locked.");
     }
 
     [RelayCommand]

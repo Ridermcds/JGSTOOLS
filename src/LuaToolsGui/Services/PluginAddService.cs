@@ -22,7 +22,8 @@ public class PluginAddService(
     AccessControlService access)
 {
     private const string HubcapSourceName = "Sadie (Morrenus)";
-    private const string LockedMessage = "Add Game is locked. Open Project B Unlocker and enter a redeem code to unlock.";
+    private static string LockedMessage(long appId) =>
+        $"This game (AppID: {appId}) is locked. Open Project B Unlocker and redeem a code to unlock it.";
 
     public class SourceRow
     {
@@ -61,16 +62,16 @@ public class PluginAddService(
     /// is on, auto-download the best source. FastFetch off leaves the sources for the plugin to pick.</summary>
     public void Start(long appId, string? gameName = null)
     {
-        if (!access.HasAddGameAccess)
+        if (!access.IsGameUnlocked(appId))
         {
             _states[appId] = new AddState
             {
                 AppId = appId,
                 Checking = false,
                 InstallFailed = true,
-                Error = LockedMessage,
+                Error = LockedMessage(appId),
             };
-            PluginLog.Log($"PluginAdd.Start appid={appId} -> BLOCKED (Add Game locked)");
+            PluginLog.Log($"PluginAdd.Start appid={appId} -> BLOCKED (game locked)");
             return;
         }
 
@@ -91,14 +92,14 @@ public class PluginAddService(
     /// <summary>Plugin picked a source (FastFetch-off path) → download+install it.</summary>
     public void Pick(long appId, string sourceName)
     {
-        if (!access.HasAddGameAccess)
+        if (!access.IsGameUnlocked(appId))
         {
             if (_states.TryGetValue(appId, out var lockedState))
             {
-                lockedState.Error = LockedMessage;
+                lockedState.Error = LockedMessage(appId);
                 lockedState.InstallFailed = true;
             }
-            PluginLog.Log($"PluginAdd.Pick appid={appId} source='{sourceName}' -> BLOCKED (Add Game locked)");
+            PluginLog.Log($"PluginAdd.Pick appid={appId} source='{sourceName}' -> BLOCKED (game locked)");
             return;
         }
 

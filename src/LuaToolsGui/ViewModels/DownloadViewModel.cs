@@ -89,6 +89,7 @@ public partial class DownloadViewModel : ObservableObject
     private readonly HardwareAppIdService _hardware;
     private readonly DownloadQueue _queue;
     private readonly ManifestJobFactory _jobs;
+    private readonly GameCatalogService _catalog;
     private readonly AccessControlService _access;
     private CancellationTokenSource? _searchCts;
     private CancellationTokenSource? _detailsCts;
@@ -105,63 +106,172 @@ public partial class DownloadViewModel : ObservableObject
     /// <summary>Set by App: open Admin Login (or Admin Panel directly if already signed in as Admin).</summary>
     public Action? RequestOpenAdmin { get; set; }
 
-    // ── Add Game Access Control (Lock Gate) ─────────────────────────
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsAccessLocked))]
-    [NotifyCanExecuteChangedFor(nameof(FetchCommand))]
-    private bool _isAccessUnlocked;
-
-    public bool IsAccessLocked => !IsAccessUnlocked;
-
+    // ── Per-Game + Auto-DLC Access Control ──────────────────────────
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(AdminButtonLabel))]
     private bool _isAdminLoggedIn;
 
     public string AdminButtonLabel => IsAdminLoggedIn ? "Admin Panel" : "Admin Login";
 
-    [ObservableProperty] private string _redeemCodeInput = "";
-    [ObservableProperty] private string? _redeemFeedback;
-    [ObservableProperty] private bool _isRedeemError;
+    /// <summary>True when the currently loaded game/DLC card is unlocked (direct, parent base game, all-games, or admin).</summary>
+    public bool IsSelectedGameUnlocked => Details is not null && _access.IsGameUnlocked(Details.AppId);
+    public string SelectedGameLockLabel => IsSelectedGameUnlocked ? "Unlocked" : "Locked";
+
+    // Top compact "Have a Redeem Code?" bar
+    [ObservableProperty] private string _topRedeemCodeInput = "";
+    [ObservableProperty] private string? _topRedeemFeedback;
+    [ObservableProperty] private bool _isTopRedeemError;
+
+    // Per-game Modal Redeem Overlay Card
+    [ObservableProperty] private bool _isRedeemModalOpen;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(RedeemModalPrompt))]
+    [NotifyPropertyChangedFor(nameof(RedeemModalParentHint))]
+    private int _redeemModalAppId;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(RedeemModalPrompt))]
+    private string _redeemModalGameName = "";
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(RedeemModalParentHint))]
+    private bool _redeemModalIsDlc;
+    [ObservableProperty] private string _modalRedeemCodeInput = "";
+    [ObservableProperty] private string? _modalRedeemFeedback;
+    [ObservableProperty] private bool _isModalRedeemError;
+
+    private Func<Task>? _pendingUnlockAction;
+
+    public string RedeemModalPrompt =>
+        $"Enter Redeem Code for {RedeemModalGameName} (AppID: {RedeemModalAppId})";
+
+    public string? RedeemModalParentHint
+    {
+        get
+        {
+            if (!RedeemModalIsDlc || RedeemModalAppId <= 0) return null;
+            int? parentId = _catalog.GetParentBaseAppId(RedeemModalAppId);
+            if (parentId is not { } pid) return null;
+            string? parentName = _catalog.GetName(pid);
+            return parentName is not null
+                ? $"Tip: A code for base game \"{parentName}\" (AppID: {pid}) also unlocks all its DLCs."
+                : $"Tip: A code for parent base game (AppID: {pid}) also unlocks this DLC.";
+        }
+    }
 
     [RelayCommand]
-    private void RedeemAccessCode()
+    private async Task RedeemTopBarCodeAsync()
     {
-        var result = _access.RedeemCode(RedeemCodeInput);
-        switch (result)
-        {
-            case RedeemResult.Success:
-                IsRedeemError = false;
-                RedeemFeedback = "Access unlocked! Welcome to Project B Unlocker.";
-                RedeemCodeInput = "";
-                Error = null;
-                _toast.Show("Project B Unlocker", "Add Game unlocked successfully.");
-                break;
-            case RedeemResult.Empty:
-                IsRedeemError = true;
-                RedeemFeedback = "Please enter a redeem code (e.g. PB-XXXX-XXXX).";
-                break;
-            case RedeemResult.AlreadyRedeemed:
-                IsRedeemError = true;
-                RedeemFeedback = "This redeem code has already been used.";
-                break;
-            default:
-                IsRedeemError = true;
-                RedeemFeedback = "Invalid redeem code. Please check the code and try again.";
-                break;
-        }
+        var outcome = _access.RedeemCodeForGame(TopRedeemCodeInput, expectedAppId: null);
+        IsTopRedeemError = !outcome.IsSuccess;
+        TopRedeemFeedback = outcome.Message;
+
+        if (!outcome.IsSuccess) return;
+
+        TopRedeemCodeInput = "";
+        Error = null;
+        _toast.Show("Project B Unlocker", outcome.Message ?? "Code redeemed successfully.");
+
+        if (outcome.AppId is { } unlockedAppId)
+            await SelectAppIdAsync(unlockedAppId);
+    }
+
+    [RelayCommand]
+    private async Task SubmitModalRedeemAsync()
+    {
+        var outcome = _access.RedeemCodeForGame(ModalRedeemCodeInput, expectedAppId: RedeemModalAppId);
+        IsModalRedeemError = !outcome.IsSuccess;
+        ModalRedeemFeedback = outcome.Message;
+
+        if (!outcome.IsSuccess) return;
+
+        ModalRedeemCodeInput = "";
+        Error = null;
+        IsRedeemModalOpen = false;
+        _toast.Show("Project B Unlocker", outcome.Message ?? "Game unlocked!");
+
+        var next = _pendingUnlockAction;
+        _pendingUnlockAction = null;
+        if (next is not null)
+            await next();
+    }
+
+    [RelayCommand]
+    private void CloseRedeemModal()
+    {
+        IsRedeemModalOpen = false;
+        ModalRedeemCodeInput = "";
+        ModalRedeemFeedback = null;
+        IsModalRedeemError = false;
+        _pendingUnlockAction = null;
     }
 
     [RelayCommand]
     private void OpenAdminLogin() => RequestOpenAdmin?.Invoke();
 
+    private void OpenRedeemModal(long appId, string? gameName, bool isDlc, Func<Task>? onUnlocked = null)
+    {
+        int id = (int)appId;
+        RedeemModalAppId = id;
+        RedeemModalGameName = string.IsNullOrWhiteSpace(gameName)
+            ? (_catalog.GetName(id) ?? $"App {id}")
+            : gameName;
+        RedeemModalIsDlc = isDlc || _catalog.IsKnownDlc(id);
+        ModalRedeemCodeInput = "";
+        ModalRedeemFeedback = null;
+        IsModalRedeemError = false;
+        _pendingUnlockAction = onUnlocked;
+        IsRedeemModalOpen = true;
+    }
+
+    /// <summary>Called when an interactive protocol trigger hits a locked AppID: loads its card and opens the redeem modal.</summary>
+    public async Task OpenRedeemModalForAppIdAsync(long appId)
+    {
+        await SelectAppIdAsync(appId);
+        if (_access.IsGameUnlocked(appId)) return;
+
+        OpenRedeemModal(
+            appId,
+            Details?.Name ?? _catalog.GetName((int)appId),
+            Details?.IsDlc ?? _catalog.IsKnownDlc((int)appId),
+            onUnlocked: () => ProtocolInstall(appId));
+    }
+
     private void SyncAccessState()
     {
-        IsAccessUnlocked = _access.HasAddGameAccess;
         IsAdminLoggedIn = _access.IsAdminLoggedIn;
-        if (IsAccessUnlocked && IsRedeemError)
+        OnPropertyChanged(nameof(IsSelectedGameUnlocked));
+        OnPropertyChanged(nameof(SelectedGameLockLabel));
+        RefreshSearchResultBadges();
+
+        // If the modal is open and the target game was just unlocked (e.g. via Admin Login), close & continue!
+        if (IsRedeemModalOpen && RedeemModalAppId > 0 && _access.IsGameUnlocked(RedeemModalAppId))
         {
-            RedeemFeedback = null;
-            IsRedeemError = false;
+            IsRedeemModalOpen = false;
+            ModalRedeemCodeInput = "";
+            ModalRedeemFeedback = null;
+            IsModalRedeemError = false;
+            var next = _pendingUnlockAction;
+            _pendingUnlockAction = null;
+            if (next is not null)
+                _ = next();
+        }
+    }
+
+    private void RefreshSearchResultBadges()
+    {
+        if (SearchResults.Count == 0) return;
+        for (int i = 0; i < SearchResults.Count; i++)
+        {
+            var cur = SearchResults[i];
+            bool unlocked = _access.IsGameUnlocked(cur.AppId);
+            if (cur.IsUnlocked == unlocked) continue;
+            SearchResults[i] = new SteamSearchResult
+            {
+                AppId = cur.AppId,
+                Name = cur.Name,
+                Icon = cur.Icon,
+                IsDlc = cur.IsDlc,
+                IsUnlocked = unlocked,
+            };
         }
     }
 
@@ -174,12 +284,24 @@ public partial class DownloadViewModel : ObservableObject
             SyncAccessState();
     }
 
-    private bool EnsureUnlocked(Action<string, bool>? onComplete = null)
+    private bool EnsureGameUnlocked(
+        long appId,
+        string? gameName = null,
+        bool isDlc = false,
+        bool interactive = true,
+        Func<Task>? onUnlocked = null,
+        Action<string, bool>? onComplete = null)
     {
-        if (_access.HasAddGameAccess) return true;
-        const string lockedMsg = "Add Game is locked. Enter a valid redeem code to unlock access.";
+        if (_access.IsGameUnlocked(appId)) return true;
+
+        string name = string.IsNullOrWhiteSpace(gameName) ? (_catalog.GetName((int)appId) ?? $"App {appId}") : gameName;
+        string lockedMsg = $"\"{name}\" (AppID: {appId}) is locked. Enter a valid redeem code to unlock it.";
         Error = lockedMsg;
         onComplete?.Invoke(lockedMsg, true);
+
+        if (interactive && !_silentInstall)
+            OpenRedeemModal(appId, name, isDlc, onUnlocked);
+
         return false;
     }
 
@@ -211,6 +333,8 @@ public partial class DownloadViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasDetails))]
     [NotifyPropertyChangedFor(nameof(ShowFeatured))]
+    [NotifyPropertyChangedFor(nameof(IsSelectedGameUnlocked))]
+    [NotifyPropertyChangedFor(nameof(SelectedGameLockLabel))]
     [NotifyCanExecuteChangedFor(nameof(FetchCommand))]
     private GameDetails? _details;
 
@@ -264,9 +388,14 @@ public partial class DownloadViewModel : ObservableObject
     /// </summary>
     public async Task ProtocolInstall(long appId, Action<string, bool>? onComplete = null)
     {
-        if (!EnsureUnlocked(onComplete)) return;
+        bool silent = onComplete is not null;
+        if (!EnsureGameUnlocked(appId, interactive: !silent, onUnlocked: () => ProtocolInstall(appId, onComplete), onComplete: onComplete))
+        {
+            if (!silent) await SelectAppIdAsync(appId);
+            return;
+        }
 
-        _silentInstall = onComplete is not null;
+        _silentInstall = silent;
         // Cleared so the completion await below can't latch onto a PREVIOUS protocol install's item and
         // report its stale outcome when this one enqueues nothing (no sources, or the fetch failed).
         _lastEnqueued = null;
@@ -279,8 +408,7 @@ public partial class DownloadViewModel : ObservableObject
 
         try
         {
-            Details = await _api.GetDetailsAsync(appId.ToString());
-            OnPropertyChanged(nameof(GenresText));
+            SetLoadedDetails(await LoadDetailsWithCatalogFallbackAsync(appId, CancellationToken.None));
         }
         catch
         {
@@ -320,7 +448,7 @@ public partial class DownloadViewModel : ObservableObject
     /// does NOT force FastFetch. It respects the user's setting so the plugin popup matches the app.</summary>
     public async Task StartPluginAddAsync(long appId)
     {
-        if (!EnsureUnlocked()) return;
+        if (!EnsureGameUnlocked(appId, interactive: false)) return;
 
         _silentInstall = true; // headless: no surfaced window to confirm an overwrite on
         _suppressSearch = true;
@@ -332,8 +460,7 @@ public partial class DownloadViewModel : ObservableObject
         Error = null;
         try
         {
-            Details = await _api.GetDetailsAsync(appId.ToString());
-            OnPropertyChanged(nameof(GenresText));
+            SetLoadedDetails(await LoadDetailsWithCatalogFallbackAsync(appId, CancellationToken.None));
         }
         catch
         {
@@ -346,7 +473,8 @@ public partial class DownloadViewModel : ObservableObject
     /// <summary>Plugin picked a source by name (FastFetch-off path). Download+install it headlessly.</summary>
     public Task DownloadSourceByNameAsync(string name)
     {
-        if (!EnsureUnlocked()) return Task.CompletedTask;
+        if (Details is null || !EnsureGameUnlocked(Details.AppId, Details.Name, Details.IsDlc, interactive: false))
+            return Task.CompletedTask;
 
         _silentInstall = true;
         var row = Sources.FirstOrDefault(s =>
@@ -412,7 +540,8 @@ public partial class DownloadViewModel : ObservableObject
         AuthService auth, ToastService toast, LuaInstaller installer,
         SteamAppListCache appList, SteamAppInfoCache appInfo, SteamDepotInfo depotInfo,
         HardwareAppIdService hardware, DropInstallViewModel drop,
-        DownloadQueue queue, ManifestJobFactory jobs, AccessControlService access)
+        DownloadQueue queue, ManifestJobFactory jobs,
+        GameCatalogService catalog, AccessControlService access)
     {
         _api = api;
         _hubcap = hubcap;
@@ -426,6 +555,7 @@ public partial class DownloadViewModel : ObservableObject
         _hardware = hardware;
         _queue = queue;
         _jobs = jobs;
+        _catalog = catalog;
         _access = access;
         Drop = drop;
         _fastFetch = settings.FastFetch;
@@ -441,16 +571,35 @@ public partial class DownloadViewModel : ObservableObject
     /// </summary>
     public void SeedSearch(long appId)
     {
-        if (!EnsureUnlocked()) return;
-
         _suppressSearch = true;
         SearchText = appId.ToString();
         _suppressSearch = false;
 
         ResetResults();
-        Details = null;
+        SetLoadedDetails(null);
         IsResultsOpen = false;
         _ = FetchDetailsDebouncedAsync(appId.ToString());
+    }
+
+    /// <summary>Select and load a specific AppID immediately (e.g. after redeeming a code in the top bar).</summary>
+    public async Task SelectAppIdAsync(long appId)
+    {
+        string display = _catalog.GetName((int)appId) ?? appId.ToString();
+        _suppressSearch = true;
+        SearchText = display;
+        _suppressSearch = false;
+
+        IsResultsOpen = false;
+        ResetResults();
+
+        _detailsCts?.Cancel();
+        var cts = _detailsCts = new CancellationTokenSource();
+        try
+        {
+            SetLoadedDetails(await LoadDetailsWithCatalogFallbackAsync(appId, cts.Token));
+        }
+        catch (OperationCanceledException) { }
+        catch { SetLoadedDetails(null); }
     }
 
     /// <summary>Guests can browse but must sign in for gated actions. Returns true if a sign-in was triggered.</summary>
@@ -463,14 +612,14 @@ public partial class DownloadViewModel : ObservableObject
         return true;
     }
 
-    // ── Search ──────────────────────────────────────────────────────
+    // ── Search (Encrypted Embedded Catalog + Live Steam Merge) ──────
 
     partial void OnSearchTextChanged(string value)
     {
-        if (_suppressSearch || !_access.HasAddGameAccess) return;
+        if (_suppressSearch) return;
 
         ResetResults();
-        Details = null;
+        SetLoadedDetails(null);
 
         // Cleared the box → back to the idle/featured state: dismiss the leftover install banner
         // (ResetResults already cleared Error). Otherwise HasInstallResult keeps the featured strips hidden.
@@ -494,22 +643,72 @@ public partial class DownloadViewModel : ObservableObject
         var cts = _searchCts = new CancellationTokenSource();
         try
         {
-            await Task.Delay(350, cts.Token);
-            if (string.IsNullOrWhiteSpace(query) || query.Length > 100)
+            string trimmed = query.Trim();
+            if (string.IsNullOrWhiteSpace(trimmed) || trimmed.Length > 100)
             {
                 SearchResults.Clear();
                 IsResultsOpen = false;
                 return;
             }
 
-            IsSearching = true;
-            var results = await _api.SearchAsync(query.Trim(), cts.Token);
-            if (cts.Token.IsCancellationRequested) return;
+            // 1. Instant local search from in-memory decrypted GameCatalogService (games + DLCs).
+            var localMatches = _catalog.Search(trimmed, CatalogFilter.All, limit: 15);
+            var merged = new List<SteamSearchResult>(localMatches.Count + 8);
+            var seenIds = new HashSet<long>();
+
+            foreach (var item in localMatches)
+            {
+                if (_hardware.IsBlacklisted(item.AppId) || !seenIds.Add(item.AppId)) continue;
+                merged.Add(new SteamSearchResult
+                {
+                    AppId = item.AppId,
+                    Name = item.Name,
+                    Icon = $"https://cdn.cloudflare.steamstatic.com/steam/apps/{item.AppId}/capsule_sm_120.jpg",
+                    IsDlc = item.IsDlc,
+                    IsUnlocked = _access.IsGameUnlocked(item.AppId),
+                });
+            }
 
             SearchResults.Clear();
-            foreach (var r in results)
-                if (!_hardware.IsBlacklisted(r.AppId)) SearchResults.Add(r); // hide Steam hardware
+            foreach (var r in merged) SearchResults.Add(r);
             IsResultsOpen = SearchResults.Count > 0;
+
+            // 2. Debounced live Steam store search merged on top (enriches icons + adds non-catalog apps).
+            await Task.Delay(320, cts.Token);
+            IsSearching = true;
+
+            List<SteamSearchResult> liveResults;
+            try { liveResults = await _api.SearchAsync(trimmed, cts.Token); }
+            catch (OperationCanceledException) { return; }
+            catch { liveResults = []; }
+
+            if (cts.Token.IsCancellationRequested) return;
+
+            if (liveResults.Count > 0)
+            {
+                var byId = merged.ToDictionary(x => x.AppId);
+                foreach (var r in liveResults)
+                {
+                    if (_hardware.IsBlacklisted(r.AppId)) continue;
+                    if (byId.TryGetValue(r.AppId, out var existing))
+                    {
+                        if (!string.IsNullOrWhiteSpace(r.Icon))
+                            existing.Icon = r.Icon;
+                        existing.IsUnlocked = _access.IsGameUnlocked(r.AppId);
+                    }
+                    else
+                    {
+                        r.IsDlc = _catalog.IsKnownDlc((int)r.AppId);
+                        r.IsUnlocked = _access.IsGameUnlocked(r.AppId);
+                        merged.Add(r);
+                        byId[r.AppId] = r;
+                    }
+                }
+
+                SearchResults.Clear();
+                foreach (var r in merged) SearchResults.Add(r);
+                IsResultsOpen = SearchResults.Count > 0;
+            }
         }
         catch (OperationCanceledException) { /* superseded by newer input */ }
         catch (ApiException ex) { Error = ex.Message; }
@@ -526,19 +725,83 @@ public partial class DownloadViewModel : ObservableObject
         var cts = _detailsCts = new CancellationTokenSource();
         try
         {
-            await Task.Delay(400, cts.Token);
-            Details = await _api.GetDetailsAsync(appid, cts.Token);
-            OnPropertyChanged(nameof(GenresText));
+            await Task.Delay(350, cts.Token);
+            if (long.TryParse(appid, out long id))
+                SetLoadedDetails(await LoadDetailsWithCatalogFallbackAsync(id, cts.Token));
         }
         catch (OperationCanceledException) { }
-        catch { Details = null; }
+        catch { SetLoadedDetails(null); }
+    }
+
+    private async Task<GameDetails?> LoadDetailsWithCatalogFallbackAsync(long appId, CancellationToken ct)
+    {
+        GameDetails? live = null;
+        try { live = await _api.GetDetailsAsync(appId.ToString(), ct); }
+        catch (OperationCanceledException) { throw; }
+        catch { /* offline fallback below */ }
+
+        if (live is not null) return live;
+
+        if (_catalog.TryGetItem((int)appId, out var cat) && cat is not null)
+        {
+            return new GameDetails
+            {
+                AppId = cat.AppId,
+                Name = cat.Name,
+                Type = cat.IsDlc ? "dlc" : "game",
+                BaseAppId = cat.ParentBaseAppId?.ToString(),
+                HeaderImage = $"https://cdn.cloudflare.steamstatic.com/steam/apps/{cat.AppId}/header.jpg",
+            };
+        }
+
+        return null;
+    }
+
+    private void SetLoadedDetails(GameDetails? details)
+    {
+        Details = details;
+        OnPropertyChanged(nameof(GenresText));
+        OnPropertyChanged(nameof(IsSelectedGameUnlocked));
+        OnPropertyChanged(nameof(SelectedGameLockLabel));
+
+        if (details is null) return;
+
+        // Register live DLC -> parent base game relationship immediately so unlocked base games auto-unlock DLCs.
+        if (details.IsDlc && int.TryParse(details.BaseAppId, out int parentBaseId) && parentBaseId > 0)
+        {
+            _catalog.RegisterParentDlcLinks(parentBaseId, [(int)details.AppId]);
+            OnPropertyChanged(nameof(IsSelectedGameUnlocked));
+            OnPropertyChanged(nameof(SelectedGameLockLabel));
+        }
+        else if (!details.IsDlc)
+        {
+            _ = RegisterLiveSteamDlcsForBaseGameAsync(details.AppId);
+        }
+    }
+
+    /// <summary>Fetch live Steam DLC IDs for a base game (cached via SteamDepotInfo) and register exact parent-DLC links.</summary>
+    private async Task RegisterLiveSteamDlcsForBaseGameAsync(long baseAppId)
+    {
+        try
+        {
+            var info = await _depotInfo.GetAsync(baseAppId);
+            if (info is null) return;
+
+            var dlcIds = new HashSet<int>();
+            foreach (long id in info.DlcIds)
+                if (id > 0 && id <= int.MaxValue) dlcIds.Add((int)id);
+            foreach (var d in info.Depots)
+                if (d.DlcAppId is { } dlc && dlc > 0 && dlc <= int.MaxValue) dlcIds.Add((int)dlc);
+
+            if (dlcIds.Count > 0 && baseAppId > 0 && baseAppId <= int.MaxValue)
+                _catalog.RegisterParentDlcLinks((int)baseAppId, dlcIds);
+        }
+        catch { /* best effort */ }
     }
 
     [RelayCommand]
     private async Task SelectResultAsync(SteamSearchResult result)
     {
-        if (!EnsureUnlocked()) return;
-
         _suppressSearch = true;
         SearchText = result.Name;
         _suppressSearch = false;
@@ -550,18 +813,17 @@ public partial class DownloadViewModel : ObservableObject
         var cts = _detailsCts = new CancellationTokenSource();
         try
         {
-            Details = await _api.GetDetailsAsync(result.AppId.ToString(), cts.Token);
-            OnPropertyChanged(nameof(GenresText));
+            SetLoadedDetails(await LoadDetailsWithCatalogFallbackAsync(result.AppId, cts.Token));
         }
         catch (OperationCanceledException) { }
-        catch { Details = null; }
+        catch { SetLoadedDetails(null); }
     }
 
     /// <summary>Click a featured-strip card → load that game's details (same path as a search result).</summary>
     [RelayCommand]
     private async Task SelectFeaturedAsync(FeaturedItem item)
     {
-        if (item is null || !EnsureUnlocked()) return;
+        if (item is null) return;
         _suppressSearch = true;
         SearchText = item.Name;
         _suppressSearch = false;
@@ -573,11 +835,10 @@ public partial class DownloadViewModel : ObservableObject
         var cts = _detailsCts = new CancellationTokenSource();
         try
         {
-            Details = await _api.GetDetailsAsync(item.AppId.ToString(), cts.Token);
-            OnPropertyChanged(nameof(GenresText));
+            SetLoadedDetails(await LoadDetailsWithCatalogFallbackAsync(item.AppId, cts.Token));
         }
         catch (OperationCanceledException) { }
-        catch { Details = null; }
+        catch { SetLoadedDetails(null); }
     }
 
     /// <summary>Fetch the Steam featured strips once (top sellers + new releases). Best-effort: on failure
@@ -602,13 +863,20 @@ public partial class DownloadViewModel : ObservableObject
 
     // ── Fetch (sources or DLC info, depending on app type) ─────────
 
-    private bool CanFetch() => IsAccessUnlocked && HasDetails && !IsChecking;
+    private bool CanFetch() => HasDetails && !IsChecking;
 
     [RelayCommand(CanExecute = nameof(CanFetch))]
     private async Task FetchAsync()
     {
-        if (!EnsureUnlocked()) return;
         if (Details is null) return;
+
+        // Register parent link before unlock check if DLC metadata already identifies its base game.
+        if (Details.IsDlc && int.TryParse(Details.BaseAppId, out int knownBaseId) && knownBaseId > 0)
+            _catalog.RegisterParentDlcLinks(knownBaseId, [(int)Details.AppId]);
+
+        if (!EnsureGameUnlocked(Details.AppId, Details.Name, Details.IsDlc, onUnlocked: FetchAsync))
+            return;
+
         // DLC info is login-only; manifest source checking is public (guests allowed).
         if (Details.IsDlc && await PromptSignInIfGuestAsync(Resources.Strings.Add_SignIn_Dlc)) return;
         ResetResults();
@@ -623,6 +891,9 @@ public partial class DownloadViewModel : ObservableObject
                     return;
                 }
                 DlcInfo = await _api.GetDlcInfoAsync(Details.AppId.ToString(), Details.BaseAppId);
+                if (int.TryParse(Details.BaseAppId, out int baseId) && baseId > 0)
+                    _catalog.RegisterParentDlcLinks(baseId, [(int)Details.AppId]);
+
                 DlcDepots.Clear();
                 // Included depots first, then missing: mirrors the website ordering
                 foreach (var d in DlcInfo?.Depots.OrderByDescending(d => d.Included) ?? Enumerable.Empty<DlcDepot>())
@@ -630,6 +901,8 @@ public partial class DownloadViewModel : ObservableObject
             }
             else
             {
+                _ = RegisterLiveSteamDlcsForBaseGameAsync(Details.AppId);
+
                 var statuses = await _api.CheckSourcesAsync(Details.AppId.ToString());
 
                 // The manifest backend no longer reports the Hubcap/Morrenus source. Synthesize it
@@ -760,8 +1033,9 @@ public partial class DownloadViewModel : ObservableObject
     /// </remarks>
     public async Task<DownloadItem?> DownloadFromSourceAsync(SourceRowViewModel source)
     {
-        if (!EnsureUnlocked()) return null;
         if (Details is null) return null;
+        if (!EnsureGameUnlocked(Details.AppId, Details.Name, Details.IsDlc, onUnlocked: () => DownloadFromSourceAsync(source)))
+            return null;
 
         // Hubcap downloads use the user's OWN key and never touch lua.tools, so a guest with a key
         // configured can download without signing in. Every other source still needs a lua.tools account.
@@ -795,8 +1069,13 @@ public partial class DownloadViewModel : ObservableObject
     [RelayCommand]
     private async Task GenerateDlcAsync()
     {
-        if (!EnsureUnlocked()) return;
         if (Details?.BaseAppId is null) return;
+        if (int.TryParse(Details.BaseAppId, out int baseId) && baseId > 0)
+            _catalog.RegisterParentDlcLinks(baseId, [(int)Details.AppId]);
+
+        if (!EnsureGameUnlocked(Details.AppId, Details.Name, isDlc: true, onUnlocked: GenerateDlcAsync))
+            return;
+
         if (await PromptSignInIfGuestAsync(Resources.Strings.Add_SignIn_Download)) return;
 
         Error = null;

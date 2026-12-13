@@ -9,6 +9,10 @@ public class SteamSearchResult
     public long AppId { get; set; }
     public string Name { get; set; } = "";
     public string? Icon { get; set; }
+
+    [JsonIgnore] public bool IsDlc { get; set; }
+    [JsonIgnore] public bool IsUnlocked { get; set; }
+    [JsonIgnore] public string LockBadgeLabel => IsUnlocked ? "Unlocked" : "Locked";
 }
 
 // Steam's public store-search response (called directly by the app)

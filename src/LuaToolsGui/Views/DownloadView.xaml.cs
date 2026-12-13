@@ -17,14 +17,35 @@ public partial class DownloadView : UserControl
         _ = viewModel.LoadFeaturedAsync();
         // Pull the latest FastFetch value each time the view appears (it's also toggleable in Settings).
         Loaded += (_, _) => viewModel.SyncFastFetch();
+        // Auto-focus the modal redeem box whenever the per-game redeem modal opens.
+        viewModel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(DownloadViewModel.IsRedeemModalOpen) && viewModel.IsRedeemModalOpen)
+                Dispatcher.BeginInvoke(() => ModalRedeemCodeBox.Focus());
+        };
     }
 
-    /// <summary>Allow submitting the redeem code by pressing Enter inside the input box.</summary>
-    private void RedeemCodeBox_KeyDown(object sender, KeyEventArgs e)
+    /// <summary>Allow submitting the top quick-redeem code by pressing Enter.</summary>
+    private void TopRedeemCodeBox_KeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.Enter)
         {
-            _vm.RedeemAccessCodeCommand.Execute(null);
+            _vm.RedeemTopBarCodeCommand.Execute(null);
+            e.Handled = true;
+        }
+    }
+
+    /// <summary>Allow submitting or dismissing the per-game redeem modal via Enter / Escape.</summary>
+    private void ModalRedeemCodeBox_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            _vm.SubmitModalRedeemCommand.Execute(null);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape)
+        {
+            _vm.CloseRedeemModalCommand.Execute(null);
             e.Handled = true;
         }
     }

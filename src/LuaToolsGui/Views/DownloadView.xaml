@@ -140,22 +140,7 @@
     </UserControl.Resources>
 
     <Grid x:Name="Root">
-    <ScrollViewer
-        IsEnabled="{Binding IsAccessUnlocked}"
-        VerticalScrollBarVisibility="Auto">
-        <ScrollViewer.Style>
-            <Style TargetType="ScrollViewer">
-                <Style.Triggers>
-                    <DataTrigger Binding="{Binding IsAccessLocked}" Value="True">
-                        <Setter Property="Effect">
-                            <Setter.Value>
-                                <BlurEffect KernelType="Gaussian" Radius="14" RenderingBias="Performance" />
-                            </Setter.Value>
-                        </Setter>
-                    </DataTrigger>
-                </Style.Triggers>
-            </Style>
-        </ScrollViewer.Style>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel MaxWidth="660" Margin="16,20,16,28">
 
             <Grid>
@@ -169,7 +154,7 @@
                         FontWeight="Bold"
                         Text="{x:Static res:Strings.Add_Title}" />
                     <TextBlock
-                        Margin="0,4,0,16"
+                        Margin="0,4,0,14"
                         FontSize="13"
                         Foreground="{DynamicResource TextSecondaryBrush}"
                         Text="{x:Static res:Strings.Add_Subtitle}" />
@@ -179,11 +164,123 @@
                     VerticalAlignment="Top"
                     Appearance="Secondary"
                     Command="{Binding OpenAdminLoginCommand}"
-                    Content="Admin Panel"
+                    Content="{Binding AdminButtonLabel}"
                     FontSize="12"
-                    Icon="{ui:SymbolIcon ShieldKeyhole24}"
-                    Visibility="{Binding IsAdminLoggedIn, Converter={StaticResource BoolToVis}}" />
+                    Icon="{ui:SymbolIcon ShieldKeyhole24}" />
             </Grid>
+
+            <!-- Compact top "Have a Redeem Code?" quick-unlock bar -->
+            <Border
+                Margin="0,0,0,14"
+                Padding="14,11"
+                Style="{StaticResource AppCardBorderStyle}">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <ui:SymbolIcon
+                            VerticalAlignment="Center"
+                            FontSize="15"
+                            Foreground="{DynamicResource AccentTextBrush}"
+                            Symbol="Key24" />
+                        <StackPanel Grid.Column="1" Margin="8,0,0,0" Orientation="Horizontal">
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                FontSize="12.5"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource TextPrimaryBrush}"
+                                Text="Have a Redeem Code?" />
+                            <TextBlock
+                                Margin="8,0,0,0"
+                                VerticalAlignment="Center"
+                                FontSize="11.5"
+                                Foreground="{DynamicResource TextMutedBrush}"
+                                Text="Unlocks its bound game (+ all DLCs) and selects it" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Margin="0,9,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ui:TextBox
+                            x:Name="TopRedeemCodeBox"
+                            CharacterCasing="Upper"
+                            FontFamily="Consolas"
+                            FontSize="13"
+                            KeyDown="TopRedeemCodeBox_KeyDown"
+                            PlaceholderText="PB-APPID-XXXX-XXXX"
+                            Text="{Binding TopRedeemCodeInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <ui:Button
+                            Grid.Column="1"
+                            Margin="8,0,0,0"
+                            Padding="14,7"
+                            Appearance="Primary"
+                            Command="{Binding RedeemTopBarCodeCommand}"
+                            Content="Redeem"
+                            FontSize="12.5"
+                            FontWeight="SemiBold"
+                            Icon="{ui:SymbolIcon LockOpen24}" />
+                    </Grid>
+
+                    <!-- Inline feedback banner -->
+                    <Border
+                        Margin="0,9,0,0"
+                        Padding="10,7"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Visibility="{Binding TopRedeemFeedback, Converter={StaticResource NullToCollapsed}}">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="{DynamicResource StatusSuccessFillBrush}" />
+                                <Setter Property="BorderBrush" Value="{DynamicResource StatusSuccessBorderBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsTopRedeemError}" Value="True">
+                                        <Setter Property="Background" Value="{DynamicResource StatusDangerFillBrush}" />
+                                        <Setter Property="BorderBrush" Value="{DynamicResource StatusDangerBorderBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon VerticalAlignment="Center" FontSize="14">
+                                <ui:SymbolIcon.Style>
+                                    <Style TargetType="ui:SymbolIcon">
+                                        <Setter Property="Symbol" Value="CheckmarkCircle24" />
+                                        <Setter Property="Foreground" Value="{DynamicResource StatusSuccessTextBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsTopRedeemError}" Value="True">
+                                                <Setter Property="Symbol" Value="Warning24" />
+                                                <Setter Property="Foreground" Value="{DynamicResource StatusDangerTextBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ui:SymbolIcon.Style>
+                            </ui:SymbolIcon>
+                            <TextBlock
+                                Margin="7,0,0,0"
+                                VerticalAlignment="Center"
+                                FontSize="12"
+                                Text="{Binding TopRedeemFeedback}"
+                                TextWrapping="Wrap">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{DynamicResource StatusSuccessTextBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsTopRedeemError}" Value="True">
+                                                <Setter Property="Foreground" Value="{DynamicResource StatusDangerTextBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
 
             <!-- Search -->
             <ui:TextBox
@@ -215,6 +312,8 @@
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <Border
                                         Width="60"
@@ -226,14 +325,68 @@
                                     </Border>
                                     <TextBlock
                                         Grid.Column="1"
-                                        Margin="10,0"
+                                        Margin="10,0,8,0"
                                         VerticalAlignment="Center"
                                         FontSize="13"
                                         Text="{Binding Name}"
                                         TextTrimming="CharacterEllipsis" />
-                                    <TextBlock
+                                    <!-- DLC badge -->
+                                    <Border
                                         Grid.Column="2"
+                                        Margin="0,0,6,0"
+                                        Padding="6,1.5"
                                         VerticalAlignment="Center"
+                                        Background="#26A855F7"
+                                        BorderBrush="#55A855F7"
+                                        BorderThickness="1"
+                                        CornerRadius="4"
+                                        Visibility="{Binding IsDlc, Converter={StaticResource BoolToVis}}">
+                                        <TextBlock
+                                            FontSize="10"
+                                            FontWeight="SemiBold"
+                                            Foreground="#D8B4FE"
+                                            Text="DLC" />
+                                    </Border>
+                                    <!-- Unlocked / Locked status badge -->
+                                    <Border
+                                        Grid.Column="3"
+                                        Margin="0,0,8,0"
+                                        Padding="7,2"
+                                        VerticalAlignment="Center"
+                                        BorderThickness="1"
+                                        CornerRadius="4">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="{DynamicResource StatusWarningFillBrush}" />
+                                                <Setter Property="BorderBrush" Value="{DynamicResource StatusWarningBorderBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsUnlocked}" Value="True">
+                                                        <Setter Property="Background" Value="{DynamicResource StatusSuccessFillBrush}" />
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource StatusSuccessBorderBrush}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock
+                                            FontSize="10"
+                                            FontWeight="SemiBold"
+                                            Text="{Binding LockBadgeLabel}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{DynamicResource StatusWarningTextBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsUnlocked}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource StatusSuccessTextBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Border>
+                                    <TextBlock
+                                        Grid.Column="4"
+                                        VerticalAlignment="Center"
+                                        FontFamily="Consolas"
                                         FontSize="11.5"
                                         Foreground="#6b7280"
                                         Text="{Binding AppId}" />
@@ -318,27 +471,90 @@
                         <Image Source="{Binding Details.HeaderImage}" Stretch="UniformToFill" />
                     </Border>
                     <StackPanel Margin="14,10,14,12">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock
-                                FontSize="14.5"
-                                FontWeight="SemiBold"
-                                Text="{Binding Details.Name}" />
-                            <Border
-                                Margin="8,0,0,0"
-                                Padding="6,1.5"
-                                VerticalAlignment="Center"
-                                Background="{DynamicResource AccentSoftFillBrush}"
-                                BorderBrush="{DynamicResource AccentSoftBorderBrush}"
-                                BorderThickness="1"
-                                CornerRadius="4"
-                                Visibility="{Binding Details.IsDlc, Converter={StaticResource BoolToVis}}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal">
                                 <TextBlock
-                                    FontSize="10.5"
+                                    VerticalAlignment="Center"
+                                    FontSize="14.5"
                                     FontWeight="SemiBold"
-                                    Foreground="{DynamicResource AccentTextBrush}"
-                                    Text="DLC" />
+                                    Text="{Binding Details.Name}"
+                                    TextTrimming="CharacterEllipsis" />
+                                <Border
+                                    Margin="8,0,0,0"
+                                    Padding="6,1.5"
+                                    VerticalAlignment="Center"
+                                    Background="#26A855F7"
+                                    BorderBrush="#55A855F7"
+                                    BorderThickness="1"
+                                    CornerRadius="4"
+                                    Visibility="{Binding Details.IsDlc, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock
+                                        FontSize="10.5"
+                                        FontWeight="SemiBold"
+                                        Foreground="#D8B4FE"
+                                        Text="DLC" />
+                                </Border>
+                            </StackPanel>
+
+                            <!-- Per-game Unlocked / Locked pill -->
+                            <Border
+                                Grid.Column="1"
+                                Margin="8,0,0,0"
+                                Padding="8,3"
+                                VerticalAlignment="Center"
+                                BorderThickness="1"
+                                CornerRadius="6">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="{DynamicResource StatusWarningFillBrush}" />
+                                        <Setter Property="BorderBrush" Value="{DynamicResource StatusWarningBorderBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsSelectedGameUnlocked}" Value="True">
+                                                <Setter Property="Background" Value="{DynamicResource StatusSuccessFillBrush}" />
+                                                <Setter Property="BorderBrush" Value="{DynamicResource StatusSuccessBorderBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:SymbolIcon VerticalAlignment="Center" FontSize="12">
+                                        <ui:SymbolIcon.Style>
+                                            <Style TargetType="ui:SymbolIcon">
+                                                <Setter Property="Symbol" Value="LockClosed24" />
+                                                <Setter Property="Foreground" Value="{DynamicResource StatusWarningTextBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsSelectedGameUnlocked}" Value="True">
+                                                        <Setter Property="Symbol" Value="LockOpen24" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource StatusSuccessTextBrush}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </ui:SymbolIcon.Style>
+                                    </ui:SymbolIcon>
+                                    <TextBlock
+                                        Margin="5,0,0,0"
+                                        VerticalAlignment="Center"
+                                        FontSize="11"
+                                        FontWeight="SemiBold"
+                                        Text="{Binding SelectedGameLockLabel}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{DynamicResource StatusWarningTextBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsSelectedGameUnlocked}" Value="True">
+                                                        <Setter Property="Foreground" Value="{DynamicResource StatusSuccessTextBrush}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
                             </Border>
-                        </StackPanel>
+                        </Grid>
                         <TextBlock
                             Margin="0,3,0,0"
                             FontSize="11.5"
@@ -892,11 +1108,11 @@
     <views:ConfirmOverlay DataContext="{Binding Drop}" />
 
     <!-- =========================================================================
-         Add Game Access Control Lock Overlay (top Z-order while locked)
+         Per-Game Redeem Code Modal Overlay (opens on Download/Add/Install of a locked game or DLC)
          ========================================================================= -->
     <Grid
-        Background="#E80F1115"
-        Visibility="{Binding IsAccessLocked, Converter={StaticResource BoolToVis}}">
+        Background="#CC090B0E"
+        Visibility="{Binding IsRedeemModalOpen, Converter={StaticResource BoolToVis}}">
 
         <!-- Subtle Admin Login trigger in the top-right corner -->
         <ui:Button
@@ -911,50 +1127,81 @@
             Icon="{ui:SymbolIcon ShieldKeyhole24}"
             Opacity="0.88" />
 
-        <!-- Centered Lock Card -->
+        <!-- Centered Modal Redeem Card -->
         <ui:Card
-            Width="430"
+            Width="456"
             Margin="24"
-            Padding="28,26"
+            Padding="26,24"
             HorizontalAlignment="Center"
             VerticalAlignment="Center"
-            Background="{DynamicResource CardSurfaceBrush}"
+            Background="{DynamicResource ElevatedSurfaceBrush}"
             BorderBrush="{DynamicResource SubtleBorderBrush}"
             BorderThickness="1">
             <StackPanel>
                 <!-- Lock Shield Icon -->
                 <Border
-                    Width="56"
-                    Height="56"
+                    Width="54"
+                    Height="54"
                     HorizontalAlignment="Center"
                     Background="{DynamicResource AccentSoftFillBrush}"
                     BorderBrush="{DynamicResource AccentSoftBorderBrush}"
                     BorderThickness="1"
                     CornerRadius="12">
                     <ui:SymbolIcon
-                        FontSize="26"
+                        FontSize="25"
                         Foreground="{DynamicResource AccentTextBrush}"
                         Symbol="LockShield24" />
                 </Border>
 
-                <!-- Title & Description -->
+                <!-- Title & Per-Game Prompt -->
                 <TextBlock
-                    Margin="0,16,0,0"
+                    Margin="0,14,0,0"
                     HorizontalAlignment="Center"
-                    FontSize="20"
+                    FontSize="19"
                     FontWeight="Bold"
                     Foreground="{DynamicResource TextPrimaryBrush}"
-                    Text="Add Game Locked" />
+                    Text="Game Access Locked" />
                 <TextBlock
                     Margin="0,6,0,0"
                     HorizontalAlignment="Center"
-                    FontSize="12.5"
+                    FontSize="13"
+                    FontWeight="Medium"
                     Foreground="{DynamicResource TextSecondaryBrush}"
-                    Text="Enter a valid redeem code to unlock game search, manifest downloads, and DLC unlocks."
+                    Text="{Binding RedeemModalPrompt}"
                     TextAlignment="Center"
                     TextWrapping="Wrap" />
 
-                <Border Margin="0,20,0,18" Style="{StaticResource AppDividerStyle}" />
+                <!-- Optional parent base-game hint when unlocking a DLC -->
+                <Border
+                    Margin="0,10,0,0"
+                    Padding="10,7"
+                    Background="{DynamicResource AccentSoftFillBrush}"
+                    BorderBrush="{DynamicResource AccentSoftBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Visibility="{Binding RedeemModalParentHint, Converter={StaticResource NullToCollapsed}}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <ui:SymbolIcon
+                            VerticalAlignment="Center"
+                            FontSize="14"
+                            Foreground="{DynamicResource AccentLightTextBrush}"
+                            Symbol="Info24" />
+                        <TextBlock
+                            Grid.Column="1"
+                            Margin="7,0,0,0"
+                            VerticalAlignment="Center"
+                            FontSize="11.5"
+                            Foreground="{DynamicResource AccentLightTextBrush}"
+                            Text="{Binding RedeemModalParentHint}"
+                            TextWrapping="Wrap" />
+                    </Grid>
+                </Border>
+
+                <Border Margin="0,16,0,16" Style="{StaticResource AppDividerStyle}" />
 
                 <!-- Redeem Code Input -->
                 <TextBlock
@@ -964,55 +1211,83 @@
                     Foreground="{DynamicResource TextSecondaryBrush}"
                     Text="Redeem Code" />
                 <ui:TextBox
-                    x:Name="RedeemCodeBox"
+                    x:Name="ModalRedeemCodeBox"
                     CharacterCasing="Upper"
                     FontFamily="Consolas"
                     FontSize="14"
                     Icon="{ui:SymbolIcon Key24}"
-                    KeyDown="RedeemCodeBox_KeyDown"
-                    PlaceholderText="PB-XXXX-XXXX"
-                    Text="{Binding RedeemCodeInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    KeyDown="ModalRedeemCodeBox_KeyDown"
+                    PlaceholderText="PB-APPID-XXXX-XXXX"
+                    Text="{Binding ModalRedeemCodeInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
-                <!-- Unlock Access Primary CTA -->
+                <!-- Unlock & Continue Primary CTA -->
                 <ui:Button
                     Margin="0,14,0,0"
                     Padding="0,10"
                     HorizontalAlignment="Stretch"
                     HorizontalContentAlignment="Center"
                     Appearance="Primary"
-                    Command="{Binding RedeemAccessCodeCommand}"
-                    Content="Unlock Access"
+                    Command="{Binding SubmitModalRedeemCommand}"
+                    Content="Unlock &amp; Continue"
                     FontSize="13.5"
                     FontWeight="SemiBold"
                     Icon="{ui:SymbolIcon LockOpen24}" />
 
+                <!-- Secondary Actions: Cancel & Subtle Admin Login -->
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ui:Button
+                        Padding="12,7"
+                        HorizontalAlignment="Left"
+                        Appearance="Secondary"
+                        Command="{Binding CloseRedeemModalCommand}"
+                        Content="Cancel"
+                        FontSize="12" />
+                    <ui:Button
+                        Grid.Column="1"
+                        Padding="12,7"
+                        HorizontalAlignment="Right"
+                        Appearance="Transparent"
+                        Command="{Binding OpenAdminLoginCommand}"
+                        Content="{Binding AdminButtonLabel}"
+                        FontSize="12"
+                        Icon="{ui:SymbolIcon ShieldKeyhole24}" />
+                </Grid>
+
                 <!-- Error / Status Feedback Banner -->
                 <Border
-                    Margin="0,14,0,0"
+                    Margin="0,12,0,0"
                     Padding="11,9"
                     BorderThickness="1"
                     CornerRadius="8"
-                    Visibility="{Binding RedeemFeedback, Converter={StaticResource NullToCollapsed}}">
+                    Visibility="{Binding ModalRedeemFeedback, Converter={StaticResource NullToCollapsed}}">
                     <Border.Style>
                         <Style TargetType="Border">
                             <Setter Property="Background" Value="{DynamicResource StatusSuccessFillBrush}" />
                             <Setter Property="BorderBrush" Value="{DynamicResource StatusSuccessBorderBrush}" />
                             <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsRedeemError}" Value="True">
+                                <DataTrigger Binding="{Binding IsModalRedeemError}" Value="True">
                                     <Setter Property="Background" Value="{DynamicResource StatusDangerFillBrush}" />
                                     <Setter Property="BorderBrush" Value="{DynamicResource StatusDangerBorderBrush}" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
                     </Border.Style>
-                    <StackPanel Orientation="Horizontal">
-                        <ui:SymbolIcon VerticalAlignment="Center" FontSize="15">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <ui:SymbolIcon VerticalAlignment="Top" Margin="0,1,0,0" FontSize="15">
                             <ui:SymbolIcon.Style>
                                 <Style TargetType="ui:SymbolIcon">
                                     <Setter Property="Symbol" Value="CheckmarkCircle24" />
                                     <Setter Property="Foreground" Value="{DynamicResource StatusSuccessTextBrush}" />
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsRedeemError}" Value="True">
+                                        <DataTrigger Binding="{Binding IsModalRedeemError}" Value="True">
                                             <Setter Property="Symbol" Value="Warning24" />
                                             <Setter Property="Foreground" Value="{DynamicResource StatusDangerTextBrush}" />
                                         </DataTrigger>
@@ -1021,28 +1296,29 @@
                             </ui:SymbolIcon.Style>
                         </ui:SymbolIcon>
                         <TextBlock
+                            Grid.Column="1"
                             Margin="8,0,0,0"
                             VerticalAlignment="Center"
                             FontSize="12"
-                            Text="{Binding RedeemFeedback}"
+                            Text="{Binding ModalRedeemFeedback}"
                             TextWrapping="Wrap">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="Foreground" Value="{DynamicResource StatusSuccessTextBrush}" />
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsRedeemError}" Value="True">
+                                        <DataTrigger Binding="{Binding IsModalRedeemError}" Value="True">
                                             <Setter Property="Foreground" Value="{DynamicResource StatusDangerTextBrush}" />
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
                             </TextBlock.Style>
                         </TextBlock>
-                    </StackPanel>
+                    </Grid>
                 </Border>
 
                 <!-- Subtle Attribution -->
                 <TextBlock
-                    Margin="0,18,0,0"
+                    Margin="0,16,0,0"
                     HorizontalAlignment="Center"
                     FontSize="11"
                     Foreground="{DynamicResource TextPrimaryBrush}"

@@ -334,8 +334,8 @@ public class HttpServerService : IHostedService
     private async Task<(int, string)> HandleDownload(long appId, HttpListenerRequest req)
     {
         var access = _services.GetRequiredService<AccessControlService>();
-        if (!access.HasAddGameAccess)
-            return (403, JsonErr("Add Game is locked. Open Project B Unlocker and enter a redeem code to unlock."));
+        if (!access.IsGameUnlocked(appId))
+            return (403, JsonErr($"This game (AppID: {appId}) is locked. Open Project B Unlocker and redeem a code to unlock it."));
 
         string body;
         using (var reader = new StreamReader(req.InputStream, req.ContentEncoding))

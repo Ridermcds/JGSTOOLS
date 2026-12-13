@@ -8,10 +8,10 @@
     xmlns:vm="clr-namespace:LuaToolsGui.ViewModels"
     Title="Admin Panel — Project B Unlocker"
     Icon="pack://application:,,,/icon.ico"
-    Width="820"
-    Height="650"
-    MinWidth="700"
-    MinHeight="520"
+    Width="960"
+    Height="740"
+    MinWidth="800"
+    MinHeight="580"
     Background="{DynamicResource AppBackgroundBrush}"
     d:DataContext="{d:DesignInstance Type=vm:AdminPanelViewModel}"
     ExtendsContentIntoTitleBar="True"
@@ -41,8 +41,9 @@
             </ui:TitleBar>
         </Border>
 
-        <Grid x:Name="PanelRoot" Grid.Row="1" Margin="22,18,22,22">
+        <Grid x:Name="PanelRoot" Grid.Row="1" Margin="22,16,22,18">
             <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
@@ -58,20 +59,20 @@
                 </Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal">
                     <Border
-                        Width="44"
-                        Height="44"
+                        Width="42"
+                        Height="42"
                         Background="{DynamicResource AccentSoftFillBrush}"
                         BorderBrush="{DynamicResource AccentSoftBorderBrush}"
                         BorderThickness="1"
                         CornerRadius="10">
                         <ui:SymbolIcon
-                            FontSize="22"
+                            FontSize="20"
                             Foreground="{DynamicResource AccentTextBrush}"
                             Symbol="ShieldCheckmark24" />
                     </Border>
                     <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
                         <TextBlock
-                            FontSize="20"
+                            FontSize="19"
                             FontWeight="Bold"
                             Foreground="{DynamicResource TextPrimaryBrush}"
                             Text="Admin Control Panel" />
@@ -79,11 +80,11 @@
                             Margin="0,2,0,0"
                             FontSize="12"
                             Foreground="{DynamicResource TextSecondaryBrush}"
-                            Text="Manage Add Game access &amp; random redeem codes · Supported by JGS" />
+                            Text="Per-Game &amp; Auto-DLC Redeem Code Manager · Supported by JGS" />
                     </StackPanel>
                 </StackPanel>
 
-                <!-- Current lock status badge -->
+                <!-- Current lock mode pill -->
                 <Border
                     Grid.Column="1"
                     Padding="12,6"
@@ -92,10 +93,10 @@
                     CornerRadius="8">
                     <Border.Style>
                         <Style TargetType="Border">
-                            <Setter Property="Background" Value="{DynamicResource StatusWarningFillBrush}" />
-                            <Setter Property="BorderBrush" Value="{DynamicResource StatusWarningBorderBrush}" />
+                            <Setter Property="Background" Value="{DynamicResource AccentSoftFillBrush}" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource AccentSoftBorderBrush}" />
                             <Style.Triggers>
-                                <DataTrigger Binding="{Binding HasAddGameAccess}" Value="True">
+                                <DataTrigger Binding="{Binding IsAllGamesUnlocked}" Value="True">
                                     <Setter Property="Background" Value="{DynamicResource StatusSuccessFillBrush}" />
                                     <Setter Property="BorderBrush" Value="{DynamicResource StatusSuccessBorderBrush}" />
                                 </DataTrigger>
@@ -106,10 +107,10 @@
                         <ui:SymbolIcon VerticalAlignment="Center" FontSize="14">
                             <ui:SymbolIcon.Style>
                                 <Style TargetType="ui:SymbolIcon">
-                                    <Setter Property="Symbol" Value="LockClosed24" />
-                                    <Setter Property="Foreground" Value="{DynamicResource StatusWarningTextBrush}" />
+                                    <Setter Property="Symbol" Value="Key24" />
+                                    <Setter Property="Foreground" Value="{DynamicResource AccentLightTextBrush}" />
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding HasAddGameAccess}" Value="True">
+                                        <DataTrigger Binding="{Binding IsAllGamesUnlocked}" Value="True">
                                             <Setter Property="Symbol" Value="LockOpen24" />
                                             <Setter Property="Foreground" Value="{DynamicResource StatusSuccessTextBrush}" />
                                         </DataTrigger>
@@ -125,9 +126,9 @@
                             Text="{Binding AccessStateLabel}">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">
-                                    <Setter Property="Foreground" Value="{DynamicResource StatusWarningTextBrush}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource AccentLightTextBrush}" />
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding HasAddGameAccess}" Value="True">
+                                        <DataTrigger Binding="{Binding IsAllGamesUnlocked}" Value="True">
                                             <Setter Property="Foreground" Value="{DynamicResource StatusSuccessTextBrush}" />
                                         </DataTrigger>
                                     </Style.Triggers>
@@ -138,94 +139,287 @@
                 </Border>
             </Grid>
 
-            <!-- Quick Session & Generator Controls -->
+            <!-- Searchable Catalog Picker + Code Generator Card -->
             <Border
                 Grid.Row="1"
-                Margin="0,16,0,0"
+                Margin="0,14,0,0"
                 Padding="16"
                 Style="{StaticResource AppCardBorderStyle}">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <!-- Row 1: Code Generator + Stats -->
+                    <!-- Search bar + Filter toggles -->
                     <Grid Grid.Row="0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+
+                        <ui:TextBox
+                            Icon="{ui:SymbolIcon Search24}"
+                            PlaceholderText="Search embedded catalog by Game/DLC name or AppID..."
+                            Text="{Binding CatalogSearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                        <StackPanel Grid.Column="1" Margin="10,0,0,0" Orientation="Horizontal">
+                            <ui:Button
+                                Padding="11,6"
+                                Command="{Binding SetFilterAllCommand}"
+                                Content="All"
+                                FontSize="12">
+                                <ui:Button.Style>
+                                    <Style BasedOn="{StaticResource {x:Type ui:Button}}" TargetType="ui:Button">
+                                        <Setter Property="Appearance" Value="Secondary" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsFilterAll}" Value="True">
+                                                <Setter Property="Appearance" Value="Primary" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ui:Button.Style>
+                            </ui:Button>
+                            <ui:Button
+                                Margin="6,0,0,0"
+                                Padding="11,6"
+                                Command="{Binding SetFilterGamesCommand}"
+                                Content="Games Only"
+                                FontSize="12">
+                                <ui:Button.Style>
+                                    <Style BasedOn="{StaticResource {x:Type ui:Button}}" TargetType="ui:Button">
+                                        <Setter Property="Appearance" Value="Secondary" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsFilterGames}" Value="True">
+                                                <Setter Property="Appearance" Value="Primary" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ui:Button.Style>
+                            </ui:Button>
+                            <ui:Button
+                                Margin="6,0,0,0"
+                                Padding="11,6"
+                                Command="{Binding SetFilterDlcsCommand}"
+                                Content="DLCs Only"
+                                FontSize="12">
+                                <ui:Button.Style>
+                                    <Style BasedOn="{StaticResource {x:Type ui:Button}}" TargetType="ui:Button">
+                                        <Setter Property="Appearance" Value="Secondary" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsFilterDlcs}" Value="True">
+                                                <Setter Property="Appearance" Value="Primary" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ui:Button.Style>
+                            </ui:Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Catalog Picker Results List -->
+                    <Border
+                        Grid.Row="1"
+                        Height="146"
+                        Margin="0,10,0,0"
+                        Background="{DynamicResource ElevatedSurfaceBrush}"
+                        BorderBrush="{DynamicResource SubtleBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8">
+                        <Grid>
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                FontSize="12.5"
+                                Foreground="{DynamicResource TextMutedBrush}"
+                                Text="No catalog entries match your search."
+                                Visibility="{Binding HasCatalogResults, Converter={StaticResource InverseBoolToVis}}" />
+
+                            <ListBox
+                                Background="Transparent"
+                                BorderThickness="0"
+                                ItemsSource="{Binding CatalogResults}"
+                                ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                SelectedItem="{Binding SelectedCatalogItem, Mode=TwoWay}"
+                                Visibility="{Binding HasCatalogResults, Converter={StaticResource BoolToVis}}">
+                                <ListBox.ItemContainerStyle>
+                                    <Style BasedOn="{StaticResource {x:Type ListBoxItem}}" TargetType="ListBoxItem">
+                                        <Setter Property="Padding" Value="10,6" />
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock
+                                                    FontSize="12.5"
+                                                    FontWeight="SemiBold"
+                                                    Foreground="{DynamicResource TextPrimaryBrush}"
+                                                    Text="{Binding Name}"
+                                                    TextTrimming="CharacterEllipsis" />
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock
+                                                        FontFamily="Consolas"
+                                                        FontSize="11"
+                                                        Foreground="{DynamicResource TextMutedBrush}"
+                                                        Text="{Binding AppIdLabel}" />
+                                                    <TextBlock
+                                                        Margin="10,0,0,0"
+                                                        FontSize="11"
+                                                        Foreground="{DynamicResource AccentLightTextBrush}"
+                                                        Text="{Binding ParentHint}"
+                                                        Visibility="{Binding ParentHint, Converter={StaticResource NullToCollapsed}}" />
+                                                </StackPanel>
+                                            </StackPanel>
+
+                                            <!-- Base Game (+ All DLCs) vs DLC badge -->
+                                            <Border
+                                                Grid.Column="1"
+                                                Margin="10,0,0,0"
+                                                Padding="8,3"
+                                                VerticalAlignment="Center"
+                                                BorderThickness="1"
+                                                CornerRadius="6">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="{DynamicResource AccentSoftFillBrush}" />
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource AccentSoftBorderBrush}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsDlc}" Value="True">
+                                                                <Setter Property="Background" Value="#2038BDF8" />
+                                                                <Setter Property="BorderBrush" Value="#4D38BDF8" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <TextBlock
+                                                    FontSize="10.5"
+                                                    FontWeight="SemiBold"
+                                                    Text="{Binding TypeBadge}">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Foreground" Value="{DynamicResource AccentLightTextBrush}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsDlc}" Value="True">
+                                                                    <Setter Property="Foreground" Value="#7DD3FC" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </Border>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+                    </Border>
+
+                    <!-- Selected item summary + Generate 1 / Batch of 5 buttons -->
+                    <Grid Grid.Row="2" Margin="0,12,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock
+                                FontSize="12.5"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource TextPrimaryBrush}"
+                                Text="{Binding SelectedItemSummary}"
+                                TextTrimming="CharacterEllipsis" />
+                            <TextBlock
+                                Margin="0,2,0,0"
+                                FontSize="11"
+                                Foreground="{DynamicResource TextMutedBrush}"
+                                Text="{Binding CatalogStatsLabel}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Margin="12,0,0,0" Orientation="Horizontal">
                             <ui:Button
                                 Appearance="Primary"
                                 Command="{Binding GenerateSingleCodeCommand}"
-                                Content="Generate Code"
+                                Content="Generate 1 Code"
                                 Icon="{ui:SymbolIcon Key24}" />
                             <ui:Button
-                                Margin="10,0,0,0"
+                                Margin="8,0,0,0"
                                 Appearance="Secondary"
                                 Command="{Binding GenerateBatchCodesCommand}"
                                 Content="Generate 5 Codes"
                                 Icon="{ui:SymbolIcon KeyMultiple24}" />
                         </StackPanel>
-
-                        <!-- Code metrics summary -->
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Orientation="Horizontal">
-                            <Border
-                                Padding="10,5"
-                                Background="{DynamicResource ElevatedSurfaceBrush}"
-                                BorderBrush="{DynamicResource SubtleBorderBrush}"
-                                BorderThickness="1"
-                                CornerRadius="8">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" Text="Total: " />
-                                    <TextBlock FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Text="{Binding TotalCodes}" />
-                                    <TextBlock Margin="10,0,0,0" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" Text="Active: " />
-                                    <TextBlock FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource StatusSuccessTextBrush}" Text="{Binding ActiveCodes}" />
-                                    <TextBlock Margin="10,0,0,0" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" Text="Redeemed: " />
-                                    <TextBlock FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource StatusWarningTextBrush}" Text="{Binding RedeemedCodes}" />
-                                </StackPanel>
-                            </Border>
-                        </StackPanel>
                     </Grid>
+                </Grid>
+            </Border>
 
-                    <!-- Row 2: Quick Session Controls -->
-                    <Border Grid.Row="1" Margin="0,14,0,0" Padding="0,14,0,0" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="0,1,0,0">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Orientation="Horizontal">
-                                <ui:Button
-                                    Appearance="Success"
-                                    Command="{Binding UnlockThisPcCommand}"
-                                    Content="Unlock This PC"
-                                    Icon="{ui:SymbolIcon LockOpen24}" />
-                                <ui:Button
-                                    Margin="10,0,0,0"
-                                    Appearance="Secondary"
-                                    Command="{Binding RelockAddGameCommand}"
-                                    Content="Re-Lock Add Game"
-                                    Icon="{ui:SymbolIcon LockClosed24}" />
-                            </StackPanel>
-                            <ui:Button
-                                Grid.Column="1"
-                                Appearance="Danger"
-                                Command="{Binding LogoutAdminCommand}"
-                                Content="Logout Admin"
-                                Icon="{ui:SymbolIcon SignOut24}" />
-                        </Grid>
+            <!-- Quick Session Controls + Code Metrics -->
+            <Border
+                Grid.Row="2"
+                Margin="0,10,0,0"
+                Padding="14,11"
+                Style="{StaticResource AppCompactCardBorderStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <ui:Button
+                            Appearance="Success"
+                            Command="{Binding UnlockAllGamesCommand}"
+                            Content="Unlock All Games on This PC"
+                            FontSize="12"
+                            Icon="{ui:SymbolIcon LockOpen24}" />
+                        <ui:Button
+                            Margin="8,0,0,0"
+                            Appearance="Secondary"
+                            Command="{Binding RelockAllGamesCommand}"
+                            Content="Re-Lock All Games"
+                            FontSize="12"
+                            Icon="{ui:SymbolIcon LockClosed24}" />
+                    </StackPanel>
+
+                    <Border
+                        Grid.Column="1"
+                        Margin="10,0"
+                        Padding="10,5"
+                        VerticalAlignment="Center"
+                        Background="{DynamicResource ElevatedSurfaceBrush}"
+                        BorderBrush="{DynamicResource SubtleBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" Text="Total: " />
+                            <TextBlock FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Text="{Binding TotalCodes}" />
+                            <TextBlock Margin="10,0,0,0" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" Text="Active: " />
+                            <TextBlock FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource StatusSuccessTextBrush}" Text="{Binding ActiveCodes}" />
+                            <TextBlock Margin="10,0,0,0" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" Text="Redeemed: " />
+                            <TextBlock FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource StatusWarningTextBrush}" Text="{Binding RedeemedCodes}" />
+                        </StackPanel>
                     </Border>
+
+                    <ui:Button
+                        Grid.Column="2"
+                        Appearance="Danger"
+                        Command="{Binding LogoutAdminCommand}"
+                        Content="Logout Admin"
+                        FontSize="12"
+                        Icon="{ui:SymbolIcon SignOut24}" />
                 </Grid>
             </Border>
 
             <!-- Status feedback banner -->
             <Border
-                Grid.Row="2"
-                Margin="0,12,0,0"
-                Padding="12,8"
+                Grid.Row="3"
+                Margin="0,10,0,0"
+                Padding="12,7"
                 Background="{DynamicResource AccentSoftFillBrush}"
                 BorderBrush="{DynamicResource AccentSoftBorderBrush}"
                 BorderThickness="1"
@@ -240,16 +434,17 @@
                     <TextBlock
                         Margin="8,0,0,0"
                         VerticalAlignment="Center"
-                        FontSize="12.5"
+                        FontSize="12"
                         Foreground="{DynamicResource AccentLightTextBrush}"
-                        Text="{Binding StatusBanner}" />
+                        Text="{Binding StatusBanner}"
+                        TextTrimming="CharacterEllipsis" />
                 </StackPanel>
             </Border>
 
-            <!-- Redeem Codes Table Card -->
+            <!-- Generated Redeem Codes Table Card -->
             <Border
-                Grid.Row="3"
-                Margin="0,14,0,0"
+                Grid.Row="4"
+                Margin="0,10,0,0"
                 Style="{StaticResource AppCardBorderStyle}">
                 <Grid>
                     <Grid.RowDefinitions>
@@ -260,22 +455,26 @@
                     <!-- Table Column Header -->
                     <Border
                         Grid.Row="0"
-                        Padding="16,11"
+                        Padding="14,10"
                         Background="{DynamicResource ElevatedSurfaceBrush}"
                         BorderBrush="{DynamicResource SubtleBorderBrush}"
                         BorderThickness="0,0,0,1"
                         CornerRadius="11,11,0,0">
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="190" />
-                                <ColumnDefinition Width="170" />
+                                <ColumnDefinition Width="72" />
                                 <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="175" />
+                                <ColumnDefinition Width="66" />
+                                <ColumnDefinition Width="212" />
+                                <ColumnDefinition Width="96" />
+                                <ColumnDefinition Width="164" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" Text="REDEEM CODE" />
-                            <TextBlock Grid.Column="1" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" Text="CREATED" />
-                            <TextBlock Grid.Column="2" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" Text="STATUS" />
-                            <TextBlock Grid.Column="3" HorizontalAlignment="Right" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" Text="ACTIONS" />
+                            <TextBlock Grid.Column="0" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" Text="APPID" />
+                            <TextBlock Grid.Column="1" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" Text="NAME" />
+                            <TextBlock Grid.Column="2" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" Text="TYPE" />
+                            <TextBlock Grid.Column="3" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" Text="CODE" />
+                            <TextBlock Grid.Column="4" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" Text="STATUS" />
+                            <TextBlock Grid.Column="5" HorizontalAlignment="Right" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" Text="ACTIONS" />
                         </Grid>
                     </Border>
 
@@ -287,28 +486,28 @@
                         Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}">
                         <ui:SymbolIcon
                             HorizontalAlignment="Center"
-                            FontSize="32"
+                            FontSize="28"
                             Foreground="{DynamicResource TextMutedBrush}"
                             Symbol="Key24" />
                         <TextBlock
-                            Margin="0,10,0,0"
+                            Margin="0,8,0,0"
                             HorizontalAlignment="Center"
-                            FontSize="14"
+                            FontSize="13.5"
                             FontWeight="SemiBold"
                             Foreground="{DynamicResource TextSecondaryBrush}"
                             Text="No redeem codes generated yet" />
                         <TextBlock
-                            Margin="0,4,0,0"
+                            Margin="0,3,0,0"
                             HorizontalAlignment="Center"
                             FontSize="12"
                             Foreground="{DynamicResource TextMutedBrush}"
-                            Text="Click Generate Code or Generate 5 Codes above to create PB-XXXX-XXXX keys." />
+                            Text="Pick a game or DLC above and click Generate 1 Code or Generate 5 Codes." />
                     </StackPanel>
 
                     <!-- Scrollable Code Rows -->
                     <ScrollViewer
                         Grid.Row="1"
-                        Padding="10,8"
+                        Padding="8,8"
                         VerticalScrollBarVisibility="Auto"
                         Visibility="{Binding HasCodes, Converter={StaticResource BoolToVis}}">
                         <ItemsControl ItemsSource="{Binding Codes}">
@@ -316,50 +515,101 @@
                                 <DataTemplate>
                                     <Border
                                         Margin="0,0,0,6"
-                                        Padding="10,9"
+                                        Padding="8,8"
                                         Background="{DynamicResource ElevatedSurfaceBrush}"
                                         BorderBrush="{DynamicResource SubtleBorderBrush}"
                                         BorderThickness="1"
                                         CornerRadius="8">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="184" />
-                                                <ColumnDefinition Width="170" />
+                                                <ColumnDefinition Width="70" />
                                                 <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="66" />
+                                                <ColumnDefinition Width="212" />
+                                                <ColumnDefinition Width="96" />
+                                                <ColumnDefinition Width="164" />
                                             </Grid.ColumnDefinitions>
 
-                                            <!-- Monospace Code -->
+                                            <!-- AppID -->
                                             <TextBlock
                                                 Grid.Column="0"
                                                 VerticalAlignment="Center"
                                                 FontFamily="Consolas"
-                                                FontSize="13.5"
-                                                FontWeight="Bold"
-                                                Foreground="{DynamicResource TextPrimaryBrush}"
-                                                Text="{Binding Code}" />
+                                                FontSize="12"
+                                                Foreground="{DynamicResource TextSecondaryBrush}"
+                                                Text="{Binding AppIdLabel}" />
 
-                                            <!-- Created timestamp -->
-                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <!-- Name + Timestamp -->
+                                            <StackPanel Grid.Column="1" Margin="0,0,8,0" VerticalAlignment="Center">
                                                 <TextBlock
-                                                    FontSize="12"
-                                                    Foreground="{DynamicResource TextSecondaryBrush}"
-                                                    Text="{Binding CreatedAtLabel}" />
+                                                    FontSize="12.5"
+                                                    FontWeight="SemiBold"
+                                                    Foreground="{DynamicResource TextPrimaryBrush}"
+                                                    Text="{Binding DisplayName}"
+                                                    TextTrimming="CharacterEllipsis"
+                                                    ToolTip="{Binding DisplayName}" />
                                                 <TextBlock
                                                     FontSize="10.5"
                                                     Foreground="{DynamicResource TextMutedBrush}"
-                                                    Text="{Binding RedeemedAtLabel}"
-                                                    Visibility="{Binding RedeemedAtLabel, Converter={StaticResource NullToCollapsed}}" />
+                                                    Text="{Binding CreatedAtLabel}" />
                                             </StackPanel>
 
-                                            <!-- Status Pill (Active vs Redeemed) -->
+                                            <!-- Type Pill (Game / DLC) -->
                                             <Border
                                                 Grid.Column="2"
-                                                Padding="9,3"
+                                                Padding="7,2"
                                                 HorizontalAlignment="Left"
                                                 VerticalAlignment="Center"
                                                 BorderThickness="1"
-                                                CornerRadius="6">
+                                                CornerRadius="5">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="{DynamicResource AccentSoftFillBrush}" />
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource AccentSoftBorderBrush}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsDlc}" Value="True">
+                                                                <Setter Property="Background" Value="#2038BDF8" />
+                                                                <Setter Property="BorderBrush" Value="#4D38BDF8" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <TextBlock FontSize="10.5" FontWeight="SemiBold" Text="{Binding TypeLabel}">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Foreground" Value="{DynamicResource AccentLightTextBrush}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsDlc}" Value="True">
+                                                                    <Setter Property="Foreground" Value="#7DD3FC" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </Border>
+
+                                            <!-- Monospace Code -->
+                                            <TextBlock
+                                                Grid.Column="3"
+                                                Margin="4,0,8,0"
+                                                VerticalAlignment="Center"
+                                                FontFamily="Consolas"
+                                                FontSize="12.5"
+                                                FontWeight="Bold"
+                                                Foreground="{DynamicResource TextPrimaryBrush}"
+                                                Text="{Binding Code}"
+                                                TextTrimming="CharacterEllipsis"
+                                                ToolTip="{Binding Code}" />
+
+                                            <!-- Status Pill (Active vs Redeemed) -->
+                                            <Border
+                                                Grid.Column="4"
+                                                Padding="8,2.5"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Center"
+                                                BorderThickness="1"
+                                                CornerRadius="6"
+                                                ToolTip="{Binding RedeemedAtLabel}">
                                                 <Border.Style>
                                                     <Style TargetType="Border">
                                                         <Setter Property="Background" Value="{DynamicResource StatusSuccessFillBrush}" />
@@ -372,10 +622,7 @@
                                                         </Style.Triggers>
                                                     </Style>
                                                 </Border.Style>
-                                                <TextBlock
-                                                    FontSize="11"
-                                                    FontWeight="SemiBold"
-                                                    Text="{Binding StatusLabel}">
+                                                <TextBlock FontSize="10.5" FontWeight="SemiBold" Text="{Binding StatusLabel}">
                                                     <TextBlock.Style>
                                                         <Style TargetType="TextBlock">
                                                             <Setter Property="Foreground" Value="{DynamicResource StatusSuccessTextBrush}" />
@@ -389,24 +636,24 @@
                                                 </TextBlock>
                                             </Border>
 
-                                            <!-- Copy + Delete/Revoke Buttons -->
-                                            <StackPanel Grid.Column="3" VerticalAlignment="Center" Orientation="Horizontal">
+                                            <!-- Copy + Revoke Buttons -->
+                                            <StackPanel Grid.Column="5" HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal">
                                                 <ui:Button
-                                                    Padding="10,5"
+                                                    Padding="9,4"
                                                     Appearance="Secondary"
                                                     Command="{Binding DataContext.CopyCodeCommand, ElementName=PanelRoot}"
                                                     CommandParameter="{Binding}"
                                                     Content="Copy"
-                                                    FontSize="12"
+                                                    FontSize="11.5"
                                                     Icon="{ui:SymbolIcon Copy24}" />
                                                 <ui:Button
                                                     Margin="6,0,0,0"
-                                                    Padding="10,5"
+                                                    Padding="9,4"
                                                     Appearance="Danger"
                                                     Command="{Binding DataContext.RevokeCodeCommand, ElementName=PanelRoot}"
                                                     CommandParameter="{Binding}"
                                                     Content="Revoke"
-                                                    FontSize="12"
+                                                    FontSize="11.5"
                                                     Icon="{ui:SymbolIcon Delete24}" />
                                             </StackPanel>
                                         </Grid>
@@ -420,11 +667,11 @@
 
             <!-- Footer attribution -->
             <TextBlock
-                Grid.Row="4"
-                Margin="2,12,0,0"
+                Grid.Row="5"
+                Margin="2,10,0,0"
                 FontSize="11"
                 Foreground="{DynamicResource TextMutedBrush}"
-                Text="Codes are saved to %AppData%\ProjectBUnlocker\access_data.json · Project B Unlocker — Supported by JGS" />
+                Text="Persisted to %AppData%\ProjectBUnlocker\access_data.json · Project B Unlocker — Supported by JGS" />
         </Grid>
     </Grid>
 </ui:FluentWindow>

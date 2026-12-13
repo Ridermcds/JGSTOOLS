@@ -25,8 +25,13 @@ TestResults/
 OpenSteamTool-releases/
 SteamTools-releases/
 
-# Maintainer-only scratch scripts and release-mirroring workflows
-tools/
+# Maintainer-only scratch scripts and release-mirroring workflows (keep build-time CatalogPacker tracked)
+tools/*
+!tools/CatalogPacker/
+
+# Raw game/DLC catalogs (encrypted .enc resources are generated at build time)
+src/LuaToolsGui/Data/games_catalog.json
+src/LuaToolsGui/Data/dlc_catalog.json
 
 # Internal notes, server infrastructure config, and saved copies of third-party docs sites.
 # Kept locally; none of it belongs in the public repo.

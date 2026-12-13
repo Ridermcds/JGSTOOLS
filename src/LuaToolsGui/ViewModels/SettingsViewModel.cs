@@ -28,15 +28,24 @@ public partial class SettingsViewModel : ObservableObject
     // ── Access Control & Admin ──────────────────────────────────────
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(AccessStatusLabel))]
-    private bool _isAccessUnlocked;
+    private bool _isAllGamesUnlocked;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AccessStatusLabel))]
+    private int _unlockedAppCount;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AccessStatusLabel))]
     [NotifyPropertyChangedFor(nameof(AdminButtonText))]
     private bool _isAdminLoggedIn;
 
-    public string AccessStatusLabel => IsAccessUnlocked
-        ? "Add Game Unlocked"
-        : "Add Game Locked (Redeem code required)";
+    public string AccessStatusLabel => IsAdminLoggedIn
+        ? "Admin Session Active (All games unlocked)"
+        : IsAllGamesUnlocked
+            ? "All Games Unlocked on This PC"
+            : UnlockedAppCount > 0
+                ? $"Per-Game Mode ({UnlockedAppCount} game/DLC unlocked)"
+                : "Per-Game Lock Active (Redeem a code per game)";
 
     public string AdminButtonText => IsAdminLoggedIn ? "Open Admin Panel" : "Admin Login";
 
@@ -48,7 +57,8 @@ public partial class SettingsViewModel : ObservableObject
 
     private void SyncAccessState()
     {
-        IsAccessUnlocked = _access.HasAddGameAccess;
+        IsAllGamesUnlocked = _access.IsAllGamesUnlocked;
+        UnlockedAppCount = _access.UnlockedAppCount;
         IsAdminLoggedIn = _access.IsAdminLoggedIn;
     }
 
