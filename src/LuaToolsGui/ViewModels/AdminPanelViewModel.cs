@@ -105,7 +105,7 @@ public partial class AdminPanelViewModel : ObservableObject
 
     public string CatalogStatsLabel =>
         $"Catalog loaded: {_catalog.GameCount:N0} games · {_catalog.DlcCount:N0} DLCs"
-        + (_access.IsOnlineValidationEnabled ? " · Supabase Sync ON" : " · Local Mode");
+        + (_access.IsAdminOnlineSyncEnabled ? " · Supabase Sync ON" : " · Local Mode");
 
     // ── Access & Code Summary State ─────────────────────────────────
     [ObservableProperty] private bool _isAllGamesUnlocked;
@@ -232,6 +232,17 @@ public partial class AdminPanelViewModel : ObservableObject
         {
             StatusBanner = $"Unable to access clipboard for {row.Code}.";
         }
+    }
+
+    [RelayCommand]
+    private async Task ResetHwidAsync(RedeemCodeRowViewModel? row)
+    {
+        if (row is null || !_access.IsAdminLoggedIn) return;
+        var (ok, note) = await _access.ResetCodeHwidAsync(row.Code);
+        StatusBanner = ok
+            ? $"Reset HWID for {row.Code} ({note})"
+            : $"Failed to reset HWID for {row.Code}: {note}";
+        _toast.Show("Admin Panel", StatusBanner, error: !ok);
     }
 
     [RelayCommand]

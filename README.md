@@ -19,10 +19,10 @@ A modern .NET 8 WPF desktop application built with WPF-UI and CommunityToolkit.M
   - Drag-and-drop local file installation is disabled to prevent bypassing per-game access control.
 - **Hardened License Persistence & Online Validation:**
   - **DPAPI + HWID AES-256-GCM (`%AppData%\ProjectBUnlocker\access_data.dat`):** Protected with Windows `ProtectedData` (`CurrentUser`) and an inner AES-256-GCM layer keyed to a deterministic SHA-256 hardware ID (`MachineGuid` + CPU/BIOS/motherboard identifiers). Tampered files or files copied from another PC are rejected automatically.
-  - **Optional Supabase REST (`rest/v1/redeem_keys`):** Atomic `bound_hwid` claim on first redemption, seamless re-verification on the same PC, rejection of keys bound to another PC, and automatic local fallback when `AppConfig.SupabaseUrl` / `AppConfig.SupabaseAnonKey` are left empty.
+  - **Optional Supabase RPC (`rest/v1/rpc/claim_redeem_key`):** Atomic server-side HWID binding on first redemption, opaque `sb_` key `apikey`-only authentication (with legacy `eyJ...` JWT fallback), seamless re-verification on the same PC, and automatic local fallback when `AppConfig.Secrets.cs` still has placeholder values.
 - **Separate Customer & Admin Builds (`ADMIN_BUILD`):**
-  - **Customer Build (`ProjectBUnlocker.exe`):** Compiles with **zero** Admin views, ViewModels, SHA-256 credential hashes, key-generation code, or `IsAllGamesUnlocked` overrides.
-  - **Admin Build (`ProjectBUnlocker-Admin.exe`):** Compiled with `-p:DefineConstants=ADMIN_BUILD`; includes Admin Login, searchable Games/DLC catalog picker, single & 5-batch `PB-{AppId}-XXXX-XXXX` key generation, optional Supabase key sync/revocation, and PC-wide lock controls.
+  - **Customer Build (`ProjectBUnlocker.exe`):** Compiles with **zero** Admin views, ViewModels, `Admin Login` buttons, `SupabaseSecretKey`, SHA-256 credential hashes, key-generation code, or `IsAllGamesUnlocked` overrides.
+  - **Admin Build (`ProjectBUnlocker-Admin.exe`):** Compiled with `-p:DefineConstants=ADMIN_BUILD`; includes Admin Login, searchable Games/DLC catalog picker, single & 5-batch `PB-{AppId}-XXXX-XXXX` key generation, Supabase key sync (`POST /rest/v1/redeem_keys`), per-row **Reset HWID** (`PATCH bound_hwid = null, is_redeemed = false`), key revocation, and PC-wide lock controls.
 - **Zero Auto-Update Overwrites:** Upstream Velopack auto-updates are disabled so custom builds are never overwritten.
 - **29 Languages Supported:** All `.resx` localization files remain intact and validated via `scripts/check-i18n.py`.
 
@@ -40,7 +40,7 @@ Download the latest single-file builds from [**GitHub Releases**](https://github
 | Package | Executable | Audience |
 | :--- | :--- | :--- |
 | **`ProjectBUnlocker-Customer.zip`** | `ProjectBUnlocker.exe` | End users — zero loose DLLs/PDBs/language folders, zero admin code |
-| **`ProjectBUnlocker-Admin.zip`** | `ProjectBUnlocker-Admin.exe` | Administrators — includes Admin Login, catalog key generator, and Supabase sync |
+| **`ProjectBUnlocker-Admin.zip`** | `ProjectBUnlocker-Admin.exe` | Administrators — includes Admin Login, catalog key generator, Reset HWID, and Supabase sync |
 
 Extract the `.exe` and run it directly — no installation required.
 
@@ -48,24 +48,16 @@ Extract the `.exe` and run it directly — no installation required.
 
 ## Configuring Supabase Online Key Validation (Optional)
 
-By default, `AppConfig.SupabaseUrl` and `AppConfig.SupabaseAnonKey` in `src/LuaToolsGui/AppConfig.cs` are empty strings (`""`), enabling local encrypted fallback.
+Real API keys are never committed to Git. `src/LuaToolsGui/AppConfig.Secrets.cs` is gitignored, while `src/LuaToolsGui/AppConfig.Secrets.example.cs` serves as the tracked placeholder template (and automatic fallback on fresh clones/CI).
 
 To enable online HWID-bound redemption and Admin key syncing:
 
-1. Create a `redeem_keys` table in your Supabase project:
-   ```sql
-   create table public.redeem_keys (
-     code text primary key,
-     app_id integer not null,
-     game_name text not null,
-     is_dlc boolean not null default false,
-     bound_hwid text,
-     redeemed_at timestamptz,
-     created_at timestamptz not null default now(),
-     is_revoked boolean not null default false
-   );
-   ```
-2. Set `SupabaseUrl` and `SupabaseAnonKey` in `src/LuaToolsGui/AppConfig.cs`, then rebuild both Customer and Admin executables.
+1. Copy `src/LuaToolsGui/AppConfig.Secrets.example.cs` to `src/LuaToolsGui/AppConfig.Secrets.cs` and set:
+   - `SupabaseUrl` (your project URL, e.g. `https://<project>.supabase.co`)
+   - `SupabasePublishableKey` (`sb_publishable_...` or legacy `eyJ...` anon key)
+   - `SupabaseSecretKey` (inside `#if ADMIN_BUILD`, `sb_secret_...` or legacy service-role JWT)
+2. Ensure your Supabase project defines the `redeem_keys` table (`code`, `app_id`, `game_name`, `is_dlc`, `bound_hwid`, `is_redeemed`) and the `claim_redeem_key(p_code text, p_hwid text)` RPC returning `status` (`"ok"`, `"bound_other_pc"`, or `"invalid"`) and `app_id`.
+3. Rebuild Customer and Admin executables.
 
 ---
 

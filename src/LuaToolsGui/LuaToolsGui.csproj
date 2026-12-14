@@ -29,10 +29,24 @@
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
-    <EnableCompressionInSingleFile Condition="'$(SelfContained)' == 'true'">true</EnableCompressionInSingleFile>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <DebugType>none</DebugType>
     <DebugSymbols>false</DebugSymbols>
   </PropertyGroup>
+
+  <!-- .NET SDK rejects EnableCompressionInSingleFile on framework-dependent publishes (NETSDK1176);
+       keep compression enabled for self-contained single-file publishes and disable it otherwise. -->
+  <PropertyGroup Condition="'$(SelfContained)' != 'true'">
+    <EnableCompressionInSingleFile>false</EnableCompressionInSingleFile>
+  </PropertyGroup>
+
+  <!-- Secret-safe Supabase config: compile gitignored AppConfig.Secrets.cs when present locally,
+       otherwise fall back to tracked AppConfig.Secrets.example.cs so fresh clones and CI always build. -->
+  <ItemGroup>
+    <Compile Remove="AppConfig.Secrets.example.cs" />
+    <None Include="AppConfig.Secrets.example.cs" />
+    <Compile Include="AppConfig.Secrets.example.cs" Condition="!Exists('AppConfig.Secrets.cs')" />
+  </ItemGroup>
 
   <!-- Customer builds omit Admin XAML/BAML views and Admin ViewModels completely from the binary. -->
   <ItemGroup Condition="!$(DefineConstants.Contains('ADMIN_BUILD'))">

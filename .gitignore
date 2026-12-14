@@ -40,6 +40,9 @@ docs/
 # Maintainer-only release tooling
 build-release.ps1
 
+# Local Supabase credentials (never commit; copy from AppConfig.Secrets.example.cs)
+src/LuaToolsGui/AppConfig.Secrets.cs
+
 # Never commit
 *.lnk
 *.log

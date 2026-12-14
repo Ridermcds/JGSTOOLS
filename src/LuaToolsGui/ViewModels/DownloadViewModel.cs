@@ -18,7 +18,6 @@ public partial class SourceRowViewModel : ObservableObject
     public string Name { get; }
     public string DisplayName { get; }
     public string Status { get; }
-    public string? DiscordUrl { get; }
     public bool NeedsKey { get; }
 
     public bool IsAvailable => Status == "available";
@@ -53,19 +52,11 @@ public partial class SourceRowViewModel : ObservableObject
         Status = status;
         var meta = SourceMeta.Get(name);
         DisplayName = meta.DisplayName ?? name;
-        DiscordUrl = meta.DiscordUrl;
         NeedsKey = meta.RequiresUserKey;
     }
 
     [RelayCommand]
     private async Task DownloadAsync() => await _parent.DownloadFromSourceAsync(this);
-
-    [RelayCommand]
-    private void OpenDiscord()
-    {
-        if (DiscordUrl is not null)
-            Process.Start(new ProcessStartInfo(DiscordUrl) { UseShellExecute = true });
-    }
 }
 
 /// <summary>One row in the overwrite-confirm diff (a depot/DLC the new lua adds or removes).</summary>
@@ -107,16 +98,11 @@ public partial class DownloadViewModel : ObservableObject
     /// <summary>Set by App: open Admin Login (or Admin Panel directly if already signed in as Admin).</summary>
     public Action? RequestOpenAdmin { get; set; }
 
-    public bool IsAdminBuild => true;
-
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(AdminButtonLabel))]
     private bool _isAdminLoggedIn;
 
     public string AdminButtonLabel => IsAdminLoggedIn ? "Admin Panel" : "Admin Login";
-#else
-    public bool IsAdminBuild => false;
-    public string AdminButtonLabel => "";
 #endif
 
     // ── Per-Game + Auto-DLC Access Control ──────────────────────────
@@ -211,13 +197,10 @@ public partial class DownloadViewModel : ObservableObject
         _pendingUnlockAction = null;
     }
 
-    [RelayCommand]
-    private void OpenAdminLogin()
-    {
 #if ADMIN_BUILD
-        RequestOpenAdmin?.Invoke();
+    [RelayCommand]
+    private void OpenAdminLogin() => RequestOpenAdmin?.Invoke();
 #endif
-    }
 
     private void OpenRedeemModal(long appId, string? gameName, bool isDlc, Func<Task>? onUnlocked = null)
     {

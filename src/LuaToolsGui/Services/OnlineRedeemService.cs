@@ -8,25 +8,38 @@ using LuaToolsGui.Models;
 namespace LuaToolsGui.Services;
 
 /// <summary>
-/// Supabase REST (<c>rest/v1/redeem_keys</c>) client for online HWID-bound redeem key validation,
-/// atomic first-claim binding, and (in <c>ADMIN_BUILD</c>) publishing/revoking generated keys.
-/// Automatically reports <see cref="IsConfigured"/> = false when <see cref="AppConfig.SupabaseUrl"/>
-/// or <see cref="AppConfig.SupabaseAnonKey"/> is blank so local fallback remains seamless.
+/// Supabase RPC (<c>rest/v1/rpc/claim_redeem_key</c>) client for online HWID-bound redeem key
+/// validation and (in <c>ADMIN_BUILD</c>) publishing, resetting HWID, and revoking keys via
+/// <c>rest/v1/redeem_keys</c> using <see cref="AppConfig.SupabaseSecretKey"/>.
+/// Automatically reports <see cref="IsConfigured"/> = false when credentials are blank or left
+/// at template placeholders (<c>YOUR_*</c>) so local encrypted fallback remains seamless.
 /// </summary>
 public sealed class OnlineRedeemService
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         PropertyNameCaseInsensitive = true,
+        DefaultIgnoreCondition = JsonIgnoreCondition.Never,
     };
 
     private readonly HardwareIdService _hwid;
     private readonly HttpClient _http;
     private readonly string _supabaseUrl;
-    private readonly string _supabaseAnonKey;
+    private readonly string _supabasePublishableKey;
+#if ADMIN_BUILD
+    private readonly string _supabaseSecretKey;
+#endif
 
     public OnlineRedeemService(HardwareIdService hwid)
-        : this(hwid, CreateDefaultClient(), AppConfig.SupabaseUrl, AppConfig.SupabaseAnonKey)
+        : this(
+            hwid,
+            CreateDefaultClient(),
+            AppConfig.SupabaseUrl,
+            AppConfig.SupabasePublishableKey
+#if ADMIN_BUILD
+            , AppConfig.SupabaseSecretKey
+#endif
+          )
     {
     }
 
@@ -35,27 +48,35 @@ public sealed class OnlineRedeemService
         HardwareIdService hwid,
         HttpClient httpClient,
         string? supabaseUrl,
-        string? supabaseAnonKey)
+        string? supabasePublishableKey
+#if ADMIN_BUILD
+        , string? supabaseSecretKey = null
+#endif
+        )
     {
         _hwid = hwid;
         _http = httpClient;
         _supabaseUrl = (supabaseUrl ?? "").Trim().TrimEnd('/');
-        _supabaseAnonKey = (supabaseAnonKey ?? "").Trim();
+        _supabasePublishableKey = (supabasePublishableKey ?? "").Trim();
+#if ADMIN_BUILD
+        _supabaseSecretKey = (supabaseSecretKey ?? "").Trim();
+#endif
     }
 
-    /// <summary>True when both Supabase URL and Anon Key are configured.</summary>
-    public bool IsConfigured =>
-        !string.IsNullOrWhiteSpace(_supabaseUrl) && !string.IsNullOrWhiteSpace(_supabaseAnonKey);
+    /// <summary>True when a valid Supabase URL and Publishable Key are configured.</summary>
+    public bool IsConfigured => IsValidUrl(_supabaseUrl) && IsValidKey(_supabasePublishableKey);
+
+#if ADMIN_BUILD
+    /// <summary>True when a valid Supabase URL and Admin Secret Key are configured.</summary>
+    public bool IsAdminConfigured => IsValidUrl(_supabaseUrl) && IsValidKey(_supabaseSecretKey);
+#endif
 
     /// <summary>
-    /// Validate a redeem code against Supabase <c>rest/v1/redeem_keys</c>.
-    /// Accepts unused keys (atomically binding <c>bound_hwid</c> via conditional PATCH) or keys already
-    /// bound to this machine's HWID; rejects invalid, revoked, wrong-game, or other-PC-bound keys.
+    /// Validate and atomically claim a redeem code via Supabase RPC
+    /// <c>POST {SupabaseUrl}/rest/v1/rpc/claim_redeem_key</c> with <c>{ "p_code": code, "p_hwid": currentHwid }</c>.
     /// </summary>
     public async Task<RedeemOutcome> ValidateAndClaimAsync(
         string normalizedCode,
-        int? expectedAppId,
-        int? expectedParentBaseAppId,
         CancellationToken ct = default)
     {
         if (!IsConfigured)
@@ -65,107 +86,25 @@ public sealed class OnlineRedeemService
 
         try
         {
-            // 1. Fetch key metadata by code
-            string selectUrl =
-                $"{_supabaseUrl}/rest/v1/redeem_keys?code=eq.{Uri.EscapeDataString(normalizedCode)}" +
-                "&select=code,app_id,game_name,is_dlc,bound_hwid,redeemed_at,is_revoked";
-
-            using var getReq = CreateRequest(HttpMethod.Get, selectUrl);
-            using var getResp = await _http.SendAsync(getReq, ct);
-            if (!getResp.IsSuccessStatusCode)
+            string rpcUrl = $"{_supabaseUrl}/rest/v1/rpc/claim_redeem_key";
+            var payload = new
             {
-                return new RedeemOutcome(
-                    RedeemResult.NetworkError,
-                    Message: $"Unable to verify code with key server (HTTP {(int)getResp.StatusCode}).");
-            }
-
-            string getBody = await getResp.Content.ReadAsStringAsync(ct);
-            var rows = JsonSerializer.Deserialize<List<SupabaseRedeemKeyRow>>(getBody, JsonOptions);
-            var row = rows?.FirstOrDefault();
-
-            if (row is null)
-            {
-                return new RedeemOutcome(
-                    RedeemResult.Invalid,
-                    Message: "Invalid redeem code. Please verify the code and try again.");
-            }
-
-            if (row.IsRevoked)
-            {
-                return new RedeemOutcome(
-                    RedeemResult.Invalid,
-                    row.AppId > 0 ? row.AppId : null,
-                    row.GameName,
-                    row.IsDlc,
-                    "This redeem code has been revoked.");
-            }
-
-            string label = string.IsNullOrWhiteSpace(row.GameName) ? $"AppID {row.AppId}" : row.GameName;
-
-            // 2. Enforce expected target game/DLC (or parent base game for a DLC)
-            if (expectedAppId is { } targetId && !RowMatchesTarget(row, targetId, expectedParentBaseAppId))
-            {
-                string kind = row.IsDlc ? "DLC" : "game";
-                return new RedeemOutcome(
-                    RedeemResult.WrongGame,
-                    row.AppId,
-                    label,
-                    row.IsDlc,
-                    $"Wrong game code: this code belongs to {kind} \"{label}\" (AppID: {row.AppId}).");
-            }
-
-            // 3. Check HWID binding state
-            if (!string.IsNullOrWhiteSpace(row.BoundHwid))
-            {
-                if (string.Equals(row.BoundHwid.Trim(), currentHwid, StringComparison.OrdinalIgnoreCase))
-                {
-                    return BuildSuccessOutcome(row, label, alreadyBoundHere: true);
-                }
-
-                return new RedeemOutcome(
-                    RedeemResult.BoundToOtherDevice,
-                    row.AppId,
-                    label,
-                    row.IsDlc,
-                    "This redeem code is already bound to a different PC.");
-            }
-
-            // 4. Atomically bind unused key to this PC's HWID (bound_hwid=is.null guard prevents race conditions)
-            string patchUrl =
-                $"{_supabaseUrl}/rest/v1/redeem_keys?code=eq.{Uri.EscapeDataString(normalizedCode)}&bound_hwid=is.null";
-
-            var patchPayload = new
-            {
-                bound_hwid = currentHwid,
-                redeemed_at = DateTimeOffset.UtcNow,
+                p_code = normalizedCode,
+                p_hwid = currentHwid,
             };
 
-            using var patchReq = CreateRequest(HttpMethod.Patch, patchUrl, patchPayload);
-            patchReq.Headers.TryAddWithoutValidation("Prefer", "return=representation");
+            using var req = CreateRequest(HttpMethod.Post, rpcUrl, _supabasePublishableKey, payload);
+            using var resp = await _http.SendAsync(req, ct);
 
-            using var patchResp = await _http.SendAsync(patchReq, ct);
-            if (!patchResp.IsSuccessStatusCode)
+            if (!resp.IsSuccessStatusCode)
             {
                 return new RedeemOutcome(
                     RedeemResult.NetworkError,
-                    Message: $"Failed to bind redeem code on server (HTTP {(int)patchResp.StatusCode}).");
+                    Message: $"Unable to verify redeem key with server (HTTP {(int)resp.StatusCode}).");
             }
 
-            string patchBody = await patchResp.Content.ReadAsStringAsync(ct);
-            var updated = JsonSerializer.Deserialize<List<SupabaseRedeemKeyRow>>(patchBody, JsonOptions);
-            var claimed = updated?.FirstOrDefault();
-
-            if (claimed is null || !string.Equals(claimed.BoundHwid?.Trim(), currentHwid, StringComparison.OrdinalIgnoreCase))
-            {
-                return new RedeemOutcome(
-                    RedeemResult.BoundToOtherDevice,
-                    row.AppId,
-                    label,
-                    row.IsDlc,
-                    "This redeem code was just claimed by another PC.");
-            }
-
-            return BuildSuccessOutcome(claimed, label, alreadyBoundHere: false);
+            string body = await resp.Content.ReadAsStringAsync(ct);
+            return ParseRpcClaimResponse(body);
         }
         catch (OperationCanceledException)
         {
@@ -180,13 +119,16 @@ public sealed class OnlineRedeemService
     }
 
 #if ADMIN_BUILD
-    /// <summary>Push newly generated redeem keys to Supabase <c>rest/v1/redeem_keys</c>.</summary>
+    /// <summary>
+    /// Push newly generated redeem keys to Supabase <c>POST {SupabaseUrl}/rest/v1/redeem_keys</c>
+    /// authenticated with <see cref="AppConfig.SupabaseSecretKey"/>.
+    /// </summary>
     public async Task<(bool Ok, string Message)> PublishKeysAsync(
         IEnumerable<RedeemCodeEntry> entries,
         CancellationToken ct = default)
     {
-        if (!IsConfigured)
-            return (false, "Supabase not configured (saved locally only).");
+        if (!IsAdminConfigured)
+            return (false, "Supabase secret key not configured (saved locally only).");
 
         var payload = entries.Select(e => new
         {
@@ -195,8 +137,7 @@ public sealed class OnlineRedeemService
             game_name = e.GameName,
             is_dlc = e.IsDlc,
             bound_hwid = (string?)null,
-            created_at = e.CreatedAt,
-            is_revoked = false,
+            is_redeemed = false,
         }).ToList();
 
         if (payload.Count == 0)
@@ -205,7 +146,7 @@ public sealed class OnlineRedeemService
         try
         {
             string url = $"{_supabaseUrl}/rest/v1/redeem_keys";
-            using var req = CreateRequest(HttpMethod.Post, url, payload);
+            using var req = CreateRequest(HttpMethod.Post, url, _supabaseSecretKey, payload);
             req.Headers.TryAddWithoutValidation("Prefer", "return=minimal");
 
             using var resp = await _http.SendAsync(req, ct);
@@ -223,16 +164,54 @@ public sealed class OnlineRedeemService
         }
     }
 
-    /// <summary>Mark a revoked key as revoked on Supabase when online sync is configured.</summary>
-    public async Task<(bool Ok, string Message)> RevokeKeyAsync(string code, CancellationToken ct = default)
+    /// <summary>
+    /// Reset a key's HWID binding on Supabase (<c>PATCH bound_hwid = null, is_redeemed = false</c>)
+    /// using <see cref="AppConfig.SupabaseSecretKey"/>.
+    /// </summary>
+    public async Task<(bool Ok, string Message)> ResetHwidAsync(string code, CancellationToken ct = default)
     {
-        if (!IsConfigured || string.IsNullOrWhiteSpace(code))
-            return (false, "Supabase not configured.");
+        if (!IsAdminConfigured || string.IsNullOrWhiteSpace(code))
+            return (false, "Supabase secret key not configured.");
 
         try
         {
-            string url = $"{_supabaseUrl}/rest/v1/redeem_keys?code=eq.{Uri.EscapeDataString(code.Trim().ToUpperInvariant())}";
-            using var req = CreateRequest(HttpMethod.Patch, url, new { is_revoked = true });
+            string normalized = code.Trim().ToUpperInvariant();
+            string url = $"{_supabaseUrl}/rest/v1/redeem_keys?code=eq.{Uri.EscapeDataString(normalized)}";
+            var payload = new
+            {
+                bound_hwid = (string?)null,
+                is_redeemed = false,
+            };
+
+            using var req = CreateRequest(HttpMethod.Patch, url, _supabaseSecretKey, payload);
+            req.Headers.TryAddWithoutValidation("Prefer", "return=minimal");
+
+            using var resp = await _http.SendAsync(req, ct);
+            if (!resp.IsSuccessStatusCode)
+            {
+                string detail = await resp.Content.ReadAsStringAsync(ct);
+                return (false, $"Supabase HWID reset failed (HTTP {(int)resp.StatusCode}): {detail}");
+            }
+
+            return (true, "HWID reset on Supabase.");
+        }
+        catch (Exception ex)
+        {
+            return (false, $"Supabase HWID reset error: {ex.Message}");
+        }
+    }
+
+    /// <summary>Delete / revoke a key from Supabase <c>rest/v1/redeem_keys</c> using <see cref="AppConfig.SupabaseSecretKey"/>.</summary>
+    public async Task<(bool Ok, string Message)> RevokeKeyAsync(string code, CancellationToken ct = default)
+    {
+        if (!IsAdminConfigured || string.IsNullOrWhiteSpace(code))
+            return (false, "Supabase secret key not configured.");
+
+        try
+        {
+            string normalized = code.Trim().ToUpperInvariant();
+            string url = $"{_supabaseUrl}/rest/v1/redeem_keys?code=eq.{Uri.EscapeDataString(normalized)}";
+            using var req = CreateRequest(HttpMethod.Delete, url, _supabaseSecretKey);
             req.Headers.TryAddWithoutValidation("Prefer", "return=minimal");
 
             using var resp = await _http.SendAsync(req, ct);
@@ -247,34 +226,95 @@ public sealed class OnlineRedeemService
     }
 #endif
 
-    private static bool RowMatchesTarget(SupabaseRedeemKeyRow row, int expectedAppId, int? expectedParentBaseAppId)
+    internal static RedeemOutcome ParseRpcClaimResponse(string jsonBody)
     {
-        if (row.AppId <= 0) return false;
-        if (row.AppId == expectedAppId) return true;
-        if (!row.IsDlc && expectedParentBaseAppId is { } parentId && row.AppId == parentId) return true;
-        return false;
+        if (string.IsNullOrWhiteSpace(jsonBody))
+            return new RedeemOutcome(RedeemResult.Invalid, Message: "Invalid redeem key.");
+
+        try
+        {
+            using var doc = JsonDocument.Parse(jsonBody);
+            JsonElement root = doc.RootElement;
+
+            // Support both RETURNS json/jsonb (object) and RETURNS TABLE(...) (single-element array).
+            if (root.ValueKind == JsonValueKind.Array)
+            {
+                if (root.GetArrayLength() == 0)
+                    return new RedeemOutcome(RedeemResult.Invalid, Message: "Invalid redeem key.");
+                root = root[0];
+            }
+
+            if (root.ValueKind != JsonValueKind.Object)
+                return new RedeemOutcome(RedeemResult.Invalid, Message: "Invalid redeem key.");
+
+            string status = ReadString(root, "status")?.Trim().ToLowerInvariant() ?? "";
+            int appId = ReadInt(root, "app_id");
+            string? gameName = ReadString(root, "game_name");
+            bool isDlc = ReadBool(root, "is_dlc") ?? false;
+            string? rpcMessage = ReadString(root, "message");
+
+            return status switch
+            {
+                "ok" when appId > 0 => new RedeemOutcome(
+                    RedeemResult.Success,
+                    appId,
+                    string.IsNullOrWhiteSpace(gameName) ? null : gameName.Trim(),
+                    isDlc,
+                    Message: null),
+
+                "bound_other_pc" => new RedeemOutcome(
+                    RedeemResult.BoundToOtherDevice,
+                    appId > 0 ? appId : null,
+                    string.IsNullOrWhiteSpace(gameName) ? null : gameName.Trim(),
+                    isDlc,
+                    Message: "This redeem key is already bound to another PC."),
+
+                "invalid" => new RedeemOutcome(
+                    RedeemResult.Invalid,
+                    Message: "Invalid redeem key."),
+
+                "revoked" => new RedeemOutcome(
+                    RedeemResult.Invalid,
+                    appId > 0 ? appId : null,
+                    string.IsNullOrWhiteSpace(gameName) ? null : gameName.Trim(),
+                    isDlc,
+                    Message: "This redeem key has been revoked."),
+
+                _ => new RedeemOutcome(
+                    RedeemResult.Invalid,
+                    Message: !string.IsNullOrWhiteSpace(rpcMessage) ? rpcMessage : "Invalid redeem key."),
+            };
+        }
+        catch (JsonException)
+        {
+            return new RedeemOutcome(RedeemResult.Invalid, Message: "Invalid redeem key.");
+        }
     }
 
-    private static RedeemOutcome BuildSuccessOutcome(SupabaseRedeemKeyRow row, string label, bool alreadyBoundHere)
+    /// <summary>
+    /// Apply Supabase authentication headers:
+    /// - Opaque Supabase keys (<c>sb_*</c>) MUST be sent ONLY in the <c>apikey</c> header
+    ///   (sending them in <c>Authorization: Bearer</c> fails with HTTP 401).
+    /// - Legacy JWT keys (<c>eyJ*</c>) include both <c>apikey</c> and <c>Authorization: Bearer</c>.
+    /// </summary>
+    internal static void ApplySupabaseAuthHeaders(HttpRequestMessage req, string apiKey)
     {
-        string suffix = alreadyBoundHere ? " (verified for this PC)" : "";
-        string msg = row.IsDlc
-            ? $"Unlocked DLC \"{label}\" (AppID: {row.AppId}){suffix}."
-            : $"Unlocked \"{label}\" (AppID: {row.AppId}) and all its DLCs{suffix}.";
-
-        return new RedeemOutcome(
-            RedeemResult.Success,
-            row.AppId > 0 ? row.AppId : null,
-            label,
-            row.IsDlc,
-            msg);
+        req.Headers.TryAddWithoutValidation("apikey", apiKey);
+        if (!apiKey.StartsWith("sb_", StringComparison.OrdinalIgnoreCase) &&
+            apiKey.StartsWith("eyJ", StringComparison.Ordinal))
+        {
+            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
+        }
     }
 
-    private HttpRequestMessage CreateRequest(HttpMethod method, string url, object? jsonBody = null)
+    private static HttpRequestMessage CreateRequest(
+        HttpMethod method,
+        string url,
+        string apiKey,
+        object? jsonBody = null)
     {
         var req = new HttpRequestMessage(method, url);
-        req.Headers.TryAddWithoutValidation("apikey", _supabaseAnonKey);
-        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _supabaseAnonKey);
+        ApplySupabaseAuthHeaders(req, apiKey);
         req.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         if (jsonBody is not null)
         {
@@ -284,19 +324,59 @@ public sealed class OnlineRedeemService
         return req;
     }
 
+    private static bool IsValidUrl(string url) =>
+        !string.IsNullOrWhiteSpace(url)
+        && !url.StartsWith("YOUR_", StringComparison.OrdinalIgnoreCase)
+        && Uri.TryCreate(url, UriKind.Absolute, out var uri)
+        && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp);
+
+    private static bool IsValidKey(string key) =>
+        !string.IsNullOrWhiteSpace(key)
+        && !key.StartsWith("YOUR_", StringComparison.OrdinalIgnoreCase);
+
+    private static string? ReadString(JsonElement obj, string propertyName)
+    {
+        foreach (var prop in obj.EnumerateObject())
+        {
+            if (string.Equals(prop.Name, propertyName, StringComparison.OrdinalIgnoreCase)
+                && prop.Value.ValueKind == JsonValueKind.String)
+            {
+                return prop.Value.GetString();
+            }
+        }
+        return null;
+    }
+
+    private static int ReadInt(JsonElement obj, string propertyName)
+    {
+        foreach (var prop in obj.EnumerateObject())
+        {
+            if (!string.Equals(prop.Name, propertyName, StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            if (prop.Value.ValueKind == JsonValueKind.Number && prop.Value.TryGetInt32(out int n))
+                return n;
+            if (prop.Value.ValueKind == JsonValueKind.String && int.TryParse(prop.Value.GetString(), out int parsed))
+                return parsed;
+        }
+        return 0;
+    }
+
+    private static bool? ReadBool(JsonElement obj, string propertyName)
+    {
+        foreach (var prop in obj.EnumerateObject())
+        {
+            if (!string.Equals(prop.Name, propertyName, StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            if (prop.Value.ValueKind == JsonValueKind.True) return true;
+            if (prop.Value.ValueKind == JsonValueKind.False) return false;
+        }
+        return null;
+    }
+
     private static HttpClient CreateDefaultClient() => new()
     {
         Timeout = TimeSpan.FromSeconds(15),
     };
-
-    private sealed class SupabaseRedeemKeyRow
-    {
-        [JsonPropertyName("code")] public string Code { get; set; } = "";
-        [JsonPropertyName("app_id")] public int AppId { get; set; }
-        [JsonPropertyName("game_name")] public string? GameName { get; set; }
-        [JsonPropertyName("is_dlc")] public bool IsDlc { get; set; }
-        [JsonPropertyName("bound_hwid")] public string? BoundHwid { get; set; }
-        [JsonPropertyName("redeemed_at")] public DateTimeOffset? RedeemedAt { get; set; }
-        [JsonPropertyName("is_revoked")] public bool IsRevoked { get; set; }
-    }
 }

@@ -73,12 +73,12 @@ jobs:
           ## Project B Unlocker __TAG__ — Supported by JGS
 
           ### Release Assets
-          - **`ProjectBUnlocker-Customer.zip`** (`ProjectBUnlocker.exe`): Clean single-file customer build with zero admin UI, credential hashes, or key-generation code.
-          - **`ProjectBUnlocker-Admin.zip`** (`ProjectBUnlocker-Admin.exe`): Separate admin build with Admin Login, searchable Games/DLC key generator, Supabase sync, and code revocation.
+          - **`ProjectBUnlocker-Customer.zip`** (`ProjectBUnlocker.exe`): Clean single-file customer build with zero admin UI, credential hashes, secret keys, or key-generation code.
+          - **`ProjectBUnlocker-Admin.zip`** (`ProjectBUnlocker-Admin.exe`): Separate admin build with Admin Login, searchable Games/DLC key generator, Supabase sync, per-row Reset HWID, and code revocation.
 
           ### Highlights
           - **DPAPI + HWID-Keyed AES-256-GCM Storage (`access_data.dat`)**: Rejects tampered state files and files copied from another PC.
-          - **Supabase HWID-Bound Key Validation (`rest/v1/redeem_keys`)**: Atomic first-claim HWID binding with local fallback when unconfigured.
+          - **Supabase RPC HWID-Bound Key Validation (`rest/v1/rpc/claim_redeem_key`)**: Atomic first-claim HWID binding with `sb_` / JWT auth headers and local fallback when unconfigured.
           - **Full Encrypted Steam Catalogs**: 202,824 base games + 65,374 DLCs decrypted strictly in memory.
           - **Redeem Claim Card & Clean UI**: File-drop installation disabled; BetterSteamTools-only Mode view; clean Plugin view powered by LuaLoader.
           '@ -replace '__TAG__', $tag

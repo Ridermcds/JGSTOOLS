@@ -14,7 +14,7 @@
     <Grid x:Name="Root">
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
-            <!-- Fixed bottom dock (separator + CloudRedirect add-on + progress) -->
+            <!-- Fixed bottom dock (install progress bar) -->
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">

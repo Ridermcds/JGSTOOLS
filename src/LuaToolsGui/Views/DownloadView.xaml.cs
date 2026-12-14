@@ -1,3 +1,9 @@
+#if ADMIN_BUILD
+using System.Windows;
+using System.Windows.Controls.Primitives;
+using System.Windows.Data;
+using Wpf.Ui.Controls;
+#endif
 using System.Windows.Controls;
 using System.Windows.Input;
 using LuaToolsGui.ViewModels;
@@ -13,6 +19,9 @@ public partial class DownloadView : UserControl
         InitializeComponent();
         _vm = viewModel;
         DataContext = viewModel;
+#if ADMIN_BUILD
+        AttachAdminButtons();
+#endif
         // Warm the featured strips in the background (best-effort; no-op if already loaded).
         _ = viewModel.LoadFeaturedAsync();
         // Pull the latest FastFetch value each time the view appears (it's also toggleable in Settings).
@@ -24,6 +33,35 @@ public partial class DownloadView : UserControl
                 Dispatcher.BeginInvoke(() => ModalRedeemCodeBox.Focus());
         };
     }
+
+#if ADMIN_BUILD
+    private void AttachAdminButtons()
+    {
+        HeaderActionHost.Content = CreateAdminButton(ControlAppearance.Secondary, padding: null, opacity: 1.0);
+        ModalTopActionHost.Content = CreateAdminButton(ControlAppearance.Secondary, new Thickness(12, 6, 12, 6), opacity: 0.88);
+        ModalFooterActionHost.Content = CreateAdminButton(ControlAppearance.Transparent, new Thickness(12, 7, 12, 7), opacity: 1.0);
+    }
+
+    private static Wpf.Ui.Controls.Button CreateAdminButton(
+        ControlAppearance appearance,
+        Thickness? padding,
+        double opacity)
+    {
+        var btn = new Wpf.Ui.Controls.Button
+        {
+            Appearance = appearance,
+            FontSize = 12,
+            Icon = new SymbolIcon(SymbolRegular.ShieldKeyhole24),
+            Opacity = opacity,
+        };
+        if (padding is { } p)
+            btn.Padding = p;
+
+        btn.SetBinding(ContentControl.ContentProperty, new Binding(nameof(DownloadViewModel.AdminButtonLabel)));
+        btn.SetBinding(ButtonBase.CommandProperty, new Binding(nameof(DownloadViewModel.OpenAdminLoginCommand)));
+        return btn;
+    }
+#endif
 
     /// <summary>Allow submitting the top quick-redeem code by pressing Enter.</summary>
     private void TopRedeemCodeBox_KeyDown(object sender, KeyEventArgs e)

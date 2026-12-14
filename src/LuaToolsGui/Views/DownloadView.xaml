@@ -159,15 +159,10 @@
                         Foreground="{DynamicResource TextSecondaryBrush}"
                         Text="{x:Static res:Strings.Add_Subtitle}" />
                 </StackPanel>
-                <ui:Button
+                <ContentControl
+                    x:Name="HeaderActionHost"
                     Grid.Column="1"
-                    VerticalAlignment="Top"
-                    Appearance="Secondary"
-                    Command="{Binding OpenAdminLoginCommand}"
-                    Content="{Binding AdminButtonLabel}"
-                    FontSize="12"
-                    Icon="{ui:SymbolIcon ShieldKeyhole24}"
-                    Visibility="{Binding IsAdminBuild, Converter={StaticResource BoolToVis}}" />
+                    VerticalAlignment="Top" />
             </Grid>
 
             <!-- Compact top "Have a Redeem Code?" quick-unlock bar -->
@@ -1093,19 +1088,12 @@
         Background="#CC090B0E"
         Visibility="{Binding IsRedeemModalOpen, Converter={StaticResource BoolToVis}}">
 
-        <!-- Subtle Admin Login trigger in the top-right corner (Admin build only) -->
-        <ui:Button
+        <!-- Optional top-right action host (populated in ADMIN_BUILD only) -->
+        <ContentControl
+            x:Name="ModalTopActionHost"
             Margin="0,16,20,0"
-            Padding="12,6"
             HorizontalAlignment="Right"
-            VerticalAlignment="Top"
-            Appearance="Secondary"
-            Command="{Binding OpenAdminLoginCommand}"
-            Content="{Binding AdminButtonLabel}"
-            FontSize="12"
-            Icon="{ui:SymbolIcon ShieldKeyhole24}"
-            Opacity="0.88"
-            Visibility="{Binding IsAdminBuild, Converter={StaticResource BoolToVis}}" />
+            VerticalAlignment="Top" />
 
         <!-- Centered Modal Redeem Card -->
         <ui:Card
@@ -1213,7 +1201,7 @@
                     FontWeight="SemiBold"
                     Icon="{ui:SymbolIcon LockOpen24}" />
 
-                <!-- Secondary Actions: Cancel & Subtle Admin Login (Admin build only) -->
+                <!-- Secondary Actions -->
                 <Grid Margin="0,10,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -1226,16 +1214,10 @@
                         Command="{Binding CloseRedeemModalCommand}"
                         Content="Cancel"
                         FontSize="12" />
-                    <ui:Button
+                    <ContentControl
+                        x:Name="ModalFooterActionHost"
                         Grid.Column="1"
-                        Padding="12,7"
-                        HorizontalAlignment="Right"
-                        Appearance="Transparent"
-                        Command="{Binding OpenAdminLoginCommand}"
-                        Content="{Binding AdminButtonLabel}"
-                        FontSize="12"
-                        Icon="{ui:SymbolIcon ShieldKeyhole24}"
-                        Visibility="{Binding IsAdminBuild, Converter={StaticResource BoolToVis}}" />
+                        HorizontalAlignment="Right" />
                 </Grid>
 
                 <!-- Error / Status Feedback Banner -->

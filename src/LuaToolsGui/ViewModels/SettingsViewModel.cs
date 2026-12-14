@@ -25,10 +25,8 @@ public partial class SettingsViewModel : ObservableObject
     private readonly UpdateService _updates;
     private readonly AccessControlService _access;
 
-    // ── Access Control & Admin ──────────────────────────────────────
+    // ── Access Control ──────────────────────────────────────────────
 #if ADMIN_BUILD
-    public bool IsAdminBuild => true;
-
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(AccessStatusLabel))]
     private bool _isAllGamesUnlocked;
@@ -42,9 +40,9 @@ public partial class SettingsViewModel : ObservableObject
 
     /// <summary>Set by App: open Admin Login dialog (or Admin Panel directly when already authenticated).</summary>
     public Action? RequestOpenAdmin { get; set; }
-#else
-    public bool IsAdminBuild => false;
-    public string AdminButtonText => "";
+
+    [RelayCommand]
+    private void OpenAdmin() => RequestOpenAdmin?.Invoke();
 #endif
 
     [ObservableProperty]
@@ -65,14 +63,6 @@ public partial class SettingsViewModel : ObservableObject
             ? $"Per-Game License Active ({UnlockedAppCount} game/DLC unlocked on this PC)"
             : "Per-Game License Lock Active (Claim a redeem code to unlock a game)";
 #endif
-
-    [RelayCommand]
-    private void OpenAdmin()
-    {
-#if ADMIN_BUILD
-        RequestOpenAdmin?.Invoke();
-#endif
-    }
 
     private void SyncAccessState()
     {

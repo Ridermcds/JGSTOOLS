@@ -8,9 +8,9 @@
     xmlns:vm="clr-namespace:LuaToolsGui.ViewModels"
     Title="Admin Panel — Project B Unlocker"
     Icon="pack://application:,,,/icon.ico"
-    Width="960"
+    Width="1040"
     Height="740"
-    MinWidth="800"
+    MinWidth="880"
     MinHeight="580"
     Background="{DynamicResource AppBackgroundBrush}"
     d:DataContext="{d:DesignInstance Type=vm:AdminPanelViewModel}"
@@ -462,12 +462,12 @@
                         CornerRadius="11,11,0,0">
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="72" />
+                                <ColumnDefinition Width="70" />
                                 <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="66" />
-                                <ColumnDefinition Width="212" />
-                                <ColumnDefinition Width="96" />
-                                <ColumnDefinition Width="164" />
+                                <ColumnDefinition Width="62" />
+                                <ColumnDefinition Width="204" />
+                                <ColumnDefinition Width="90" />
+                                <ColumnDefinition Width="274" />
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" Text="APPID" />
                             <TextBlock Grid.Column="1" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" Text="NAME" />
@@ -522,12 +522,12 @@
                                         CornerRadius="8">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="70" />
+                                                <ColumnDefinition Width="68" />
                                                 <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="66" />
-                                                <ColumnDefinition Width="212" />
-                                                <ColumnDefinition Width="96" />
-                                                <ColumnDefinition Width="164" />
+                                                <ColumnDefinition Width="62" />
+                                                <ColumnDefinition Width="204" />
+                                                <ColumnDefinition Width="90" />
+                                                <ColumnDefinition Width="274" />
                                             </Grid.ColumnDefinitions>
 
                                             <!-- AppID -->
@@ -636,10 +636,10 @@
                                                 </TextBlock>
                                             </Border>
 
-                                            <!-- Copy + Revoke Buttons -->
+                                            <!-- Copy + Reset HWID + Revoke Buttons -->
                                             <StackPanel Grid.Column="5" HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal">
                                                 <ui:Button
-                                                    Padding="9,4"
+                                                    Padding="8,4"
                                                     Appearance="Secondary"
                                                     Command="{Binding DataContext.CopyCodeCommand, ElementName=PanelRoot}"
                                                     CommandParameter="{Binding}"
@@ -648,7 +648,17 @@
                                                     Icon="{ui:SymbolIcon Copy24}" />
                                                 <ui:Button
                                                     Margin="6,0,0,0"
-                                                    Padding="9,4"
+                                                    Padding="8,4"
+                                                    Appearance="Secondary"
+                                                    Command="{Binding DataContext.ResetHwidCommand, ElementName=PanelRoot}"
+                                                    CommandParameter="{Binding}"
+                                                    Content="Reset HWID"
+                                                    FontSize="11.5"
+                                                    Icon="{ui:SymbolIcon ArrowReset24}"
+                                                    ToolTip="Unbind HWID and allow reclaiming on a new PC" />
+                                                <ui:Button
+                                                    Margin="6,0,0,0"
+                                                    Padding="8,4"
                                                     Appearance="Danger"
                                                     Command="{Binding DataContext.RevokeCodeCommand, ElementName=PanelRoot}"
                                                     CommandParameter="{Binding}"
@@ -671,7 +681,7 @@
                 Margin="2,10,0,0"
                 FontSize="11"
                 Foreground="{DynamicResource TextMutedBrush}"
-                Text="Persisted to %AppData%\ProjectBUnlocker\access_data.json · Project B Unlocker — Supported by JGS" />
+                Text="Encrypted via DPAPI + HWID AES-256-GCM at %AppData%\ProjectBUnlocker\access_data.dat · Project B Unlocker — Supported by JGS" />
         </Grid>
     </Grid>
 </ui:FluentWindow>

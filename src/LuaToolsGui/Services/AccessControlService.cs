@@ -156,7 +156,7 @@ public sealed class AccessControlService
         appId > 0 && appId <= int.MaxValue && IsGameUnlocked((int)appId);
 
     /// <summary>
-    /// Validate and claim a redeem code asynchronously. Uses Supabase REST (<c>rest/v1/redeem_keys</c>)
+    /// Validate and claim a redeem code asynchronously. Uses Supabase RPC (<c>rest/v1/rpc/claim_redeem_key</c>)
     /// with atomic HWID binding when configured, and falls back to local encrypted store otherwise.
     /// </summary>
     public async Task<RedeemOutcome> RedeemCodeForGameAsync(
@@ -171,12 +171,16 @@ public sealed class AccessControlService
         if (!_online.IsConfigured)
             return RedeemCodeForGame(normalized, expectedAppId);
 
-        int? expectedParentId = expectedAppId is { } exp ? _catalog.GetParentBaseAppId(exp) : null;
-        var outcome = await _online.ValidateAndClaimAsync(normalized, expectedAppId, expectedParentId, ct);
-
+        var outcome = await _online.ValidateAndClaimAsync(normalized, ct);
         if (!outcome.IsSuccess || outcome.AppId is not { } unlockedAppId || unlockedAppId <= 0)
             return outcome;
 
+        string resolvedName = !string.IsNullOrWhiteSpace(outcome.GameName)
+            ? outcome.GameName!
+            : (_catalog.GetName(unlockedAppId) ?? $"AppID {unlockedAppId}");
+        bool resolvedIsDlc = outcome.IsDlc || _catalog.IsKnownDlc(unlockedAppId);
+
+        // Unlock app_id (plus all its DLCs via GameCatalogService parent resolution) and persist locally.
         lock (_gate)
         {
             _data.UnlockedAppIds.Add(unlockedAppId);
@@ -184,7 +188,29 @@ public sealed class AccessControlService
         }
 
         RaiseStateChanged();
-        return outcome;
+
+        int? expectedParentId = expectedAppId is { } exp ? _catalog.GetParentBaseAppId(exp) : null;
+        if (expectedAppId is { } targetId && !AppMatchesTarget(unlockedAppId, resolvedIsDlc, targetId, expectedParentId))
+        {
+            string kind = resolvedIsDlc ? "DLC" : "game";
+            return new RedeemOutcome(
+                RedeemResult.WrongGame,
+                unlockedAppId,
+                resolvedName,
+                resolvedIsDlc,
+                $"Wrong game code: this code belongs to {kind} \"{resolvedName}\" (AppID: {unlockedAppId}).");
+        }
+
+        string successMsg = resolvedIsDlc
+            ? $"Unlocked DLC \"{resolvedName}\" (AppID: {unlockedAppId})."
+            : $"Unlocked \"{resolvedName}\" (AppID: {unlockedAppId}) and all its DLCs.";
+
+        return new RedeemOutcome(
+            RedeemResult.Success,
+            unlockedAppId,
+            resolvedName,
+            resolvedIsDlc,
+            successMsg);
     }
 
     /// <summary>
@@ -214,7 +240,7 @@ public sealed class AccessControlService
             {
                 outcome = new RedeemOutcome(
                     RedeemResult.Invalid,
-                    Message: "Invalid redeem code. Please verify the code and try again.");
+                    Message: "Invalid redeem key.");
             }
             else if (entry.IsRedeemed)
             {
@@ -226,7 +252,7 @@ public sealed class AccessControlService
                         entry.AppId,
                         entry.GameName,
                         entry.IsDlc,
-                        "This redeem code is already bound to a different PC.");
+                        "This redeem key is already bound to another PC.");
                 }
                 else
                 {
@@ -379,18 +405,69 @@ public sealed class AccessControlService
         return created;
     }
 
+    /// <summary>True when Supabase admin sync (URL + Secret Key) is configured.</summary>
+    public bool IsAdminOnlineSyncEnabled => _online.IsAdminConfigured;
+
     /// <summary>
-    /// Generate codes locally and, when Supabase is configured, push them to <c>rest/v1/redeem_keys</c>.
+    /// Generate codes locally and, when Supabase admin credentials are configured, push them to
+    /// <c>rest/v1/redeem_keys</c> using <see cref="AppConfig.SupabaseSecretKey"/>.
     /// </summary>
     public async Task<(IReadOnlyList<RedeemCodeEntry> Codes, bool SyncedOnline, string SyncNote)>
         GenerateAndSyncCodesAsync(int appId, string gameName, bool isDlc, int count, CancellationToken ct = default)
     {
         var created = GenerateCodesForGame(appId, gameName, isDlc, count);
-        if (created.Count == 0 || !_online.IsConfigured)
-            return (created, false, "Saved locally (Supabase not configured).");
+        if (created.Count == 0 || !_online.IsAdminConfigured)
+            return (created, false, "Saved locally (Supabase secret key not configured).");
 
         var (ok, msg) = await _online.PublishKeysAsync(created, ct);
         return (created, ok, msg);
+    }
+
+    /// <summary>Clear local HWID binding and redeemed status for a code in the encrypted store.</summary>
+    public bool ResetCodeHwid(string? code)
+    {
+        if (string.IsNullOrWhiteSpace(code)) return false;
+
+        bool found;
+        lock (_gate)
+        {
+            var entry = _data.Codes.FirstOrDefault(c =>
+                string.Equals(c.Code, code.Trim(), StringComparison.OrdinalIgnoreCase));
+            if (entry is null) return false;
+
+            entry.BoundHwid = null;
+            entry.IsRedeemed = false;
+            entry.RedeemedAt = null;
+            SaveUnsafe();
+            found = true;
+        }
+
+        if (found) RaiseStateChanged();
+        return found;
+    }
+
+    /// <summary>
+    /// Reset a key's HWID binding locally and, when Supabase admin credentials are configured,
+    /// PATCH <c>bound_hwid = null, is_redeemed = false</c> on <c>rest/v1/redeem_keys</c>.
+    /// </summary>
+    public async Task<(bool Ok, string Note)> ResetCodeHwidAsync(string? code, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(code))
+            return (false, "Code is required.");
+
+        bool foundLocally = ResetCodeHwid(code);
+        if (!_online.IsAdminConfigured)
+        {
+            return foundLocally
+                ? (true, "Reset locally (Supabase secret key not configured).")
+                : (false, "Code not found locally.");
+        }
+
+        var (ok, msg) = await _online.ResetHwidAsync(code, ct);
+        if (ok)
+            return (true, "HWID reset locally and on Supabase.");
+
+        return (foundLocally, foundLocally ? $"Reset locally ({msg})" : msg);
     }
 
     /// <summary>Permanently delete / revoke a code from the stored code list.</summary>
@@ -413,13 +490,13 @@ public sealed class AccessControlService
         return removed;
     }
 
-    /// <summary>Revoke locally and, if Supabase is configured, mark revoked online as well.</summary>
+    /// <summary>Revoke locally and, if Supabase admin credentials are configured, remove online as well.</summary>
     public async Task<(bool Removed, string Note)> RevokeCodeAsync(string? code, CancellationToken ct = default)
     {
         bool removed = RevokeCode(code);
         if (!removed) return (false, "Code not found.");
 
-        if (!_online.IsConfigured || string.IsNullOrWhiteSpace(code))
+        if (!_online.IsAdminConfigured || string.IsNullOrWhiteSpace(code))
             return (true, "Revoked locally.");
 
         var (ok, msg) = await _online.RevokeKeyAsync(code, ct);
@@ -473,11 +550,14 @@ public sealed class AccessControlService
         }
     }
 
-    private static bool CodeMatchesTarget(RedeemCodeEntry entry, int expectedAppId, int? expectedParentBaseAppId)
+    private static bool CodeMatchesTarget(RedeemCodeEntry entry, int expectedAppId, int? expectedParentBaseAppId) =>
+        AppMatchesTarget(entry.AppId, entry.IsDlc, expectedAppId, expectedParentBaseAppId);
+
+    private static bool AppMatchesTarget(int appId, bool isDlc, int expectedAppId, int? expectedParentBaseAppId)
     {
-        if (entry.AppId <= 0) return false;
-        if (entry.AppId == expectedAppId) return true;
-        if (!entry.IsDlc && expectedParentBaseAppId is { } parentId && entry.AppId == parentId) return true;
+        if (appId <= 0) return false;
+        if (appId == expectedAppId) return true;
+        if (!isDlc && expectedParentBaseAppId is { } parentId && appId == parentId) return true;
         return false;
     }
 

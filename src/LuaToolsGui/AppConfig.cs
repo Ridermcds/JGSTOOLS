@@ -4,12 +4,11 @@ namespace LuaToolsGui;
 /// Compiled-in client configuration. The Supabase URL and anon key are public
 /// client values (they also ship in the lua.tools web bundle).
 /// </summary>
-public static class AppConfig
+public static partial class AppConfig
 {
-    // Project B Unlocker online redeem key Supabase configuration (rest/v1/redeem_keys).
-    // Defaults to empty strings so local fallback works seamlessly until configured.
-    public const string SupabaseUrl = "";
-    public const string SupabaseAnonKey = "";
+    // Project B Unlocker Supabase settings (SupabaseUrl, SupabasePublishableKey, and in ADMIN_BUILD
+    // SupabaseSecretKey) live in the gitignored partial file AppConfig.Secrets.cs
+    // (copy from AppConfig.Secrets.example.cs).
 
     // Upstream auth/usage Supabase configuration used by AuthService and LuaToolsApiClient.
     public const string AuthSupabaseUrl = "https://db.lua.tools";
