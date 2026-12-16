@@ -1,16 +1,20 @@
 name: Release
 
-# Actions tab -> Release -> Run workflow -> type the version (e.g. 1.1.3).
+# Triggers automatically on pushing a v* tag (e.g. git tag -a v1.2 -m "Release v1.2" && git push origin v1.2)
+# OR manually via Actions tab -> Release -> Run workflow -> type the version (e.g. 1.2.0).
 # Runs the full Windows unit test suite for both Customer and Admin builds, publishes single-file
 # ProjectBUnlocker.exe (Customer) and ProjectBUnlocker-Admin.exe (Admin), packages them into
-# ProjectBUnlocker-Customer.zip and ProjectBUnlocker-Admin.zip, and publishes GitHub Release v<version>.
+# ProjectBUnlocker-Customer.zip and ProjectBUnlocker-Admin.zip, and publishes the GitHub Release.
 on:
+  push:
+    tags:
+      - 'v*'
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version, e.g. 1.1.3'
+        description: 'Version, e.g. 1.2.0'
         required: true
-        default: '1.1.3'
+        default: '1.2.0'
 
 permissions:
   contents: write
@@ -20,7 +24,7 @@ jobs:
     runs-on: windows-latest
     env:
       # NOT "VERSION": MSBuild reads env vars as properties.
-      RELEASE_VERSION: ${{ inputs.version }}
+      RELEASE_VERSION: ${{ github.event_name == 'push' && github.ref_name || inputs.version }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
@@ -40,10 +44,12 @@ jobs:
         shell: pwsh
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
-          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY || secrets.SUPABASE_ANON_KEY }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY || secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
-          $v = $env:RELEASE_VERSION.TrimStart('v')
+          $raw = $env:RELEASE_VERSION.Trim()
+          $v = $raw.TrimStart('v')
+          $msbuildVer = if ($v -match '^\d+\.\d+$') { "$v.0" } else { $v }
           $pubDir = "src/LuaToolsGui/bin/Release/net8.0-windows/win-x64/publish"
           $secretsFile = "src/LuaToolsGui/AppConfig.Secrets.cs"
           $hasPublicSecrets = (-not [string]::IsNullOrWhiteSpace($env:SUPABASE_URL)) -and (-not [string]::IsNullOrWhiteSpace($env:SUPABASE_PUBLISHABLE_KEY))
@@ -70,7 +76,7 @@ jobs:
             }
 
             Remove-Item src/LuaToolsGui/obj, src/LuaToolsGui/bin -Recurse -Force -ErrorAction SilentlyContinue
-            dotnet publish src/LuaToolsGui/LuaToolsGui.csproj -c Release -r win-x64 --no-self-contained -p:SelfContained=false -p:Version=$v
+            dotnet publish src/LuaToolsGui/LuaToolsGui.csproj -c Release -r win-x64 --no-self-contained -p:SelfContained=false -p:Version=$msbuildVer
             if ($LASTEXITCODE -ne 0) { throw "Customer publish failed ($LASTEXITCODE)" }
             $custFiles = Get-ChildItem -Path $pubDir -Force
             if ($custFiles.Count -ne 1 -or $custFiles[0].Name -ne "ProjectBUnlocker.exe") {
@@ -106,7 +112,7 @@ jobs:
             }
 
             Remove-Item src/LuaToolsGui/obj, src/LuaToolsGui/bin -Recurse -Force -ErrorAction SilentlyContinue
-            dotnet publish src/LuaToolsGui/LuaToolsGui.csproj -c Release -r win-x64 --no-self-contained -p:SelfContained=false -p:DefineConstants=ADMIN_BUILD -p:Version=$v
+            dotnet publish src/LuaToolsGui/LuaToolsGui.csproj -c Release -r win-x64 --no-self-contained -p:SelfContained=false -p:DefineConstants=ADMIN_BUILD -p:Version=$msbuildVer
             if ($LASTEXITCODE -ne 0) { throw "Admin publish failed ($LASTEXITCODE)" }
             $adminFiles = Get-ChildItem -Path $pubDir -Force
             if ($adminFiles.Count -ne 1 -or $adminFiles[0].Name -ne "ProjectBUnlocker-Admin.exe") {
@@ -123,8 +129,8 @@ jobs:
       - name: Create or update GitHub Release
         shell: pwsh
         run: |
-          $v = $env:RELEASE_VERSION.TrimStart('v')
-          $tag = "v$v"
+          $raw = $env:RELEASE_VERSION.Trim()
+          $tag = if ($raw.StartsWith('v')) { $raw } else { "v$raw" }
           $notes = @'
           ## Project B Unlocker __TAG__ — Supported by JGS
 
@@ -133,10 +139,10 @@ jobs:
           - **`ProjectBUnlocker-Admin.zip`** (`ProjectBUnlocker-Admin.exe`): Separate admin build with Admin Login, searchable Games/DLC key generator, Supabase sync, per-row Reset HWID, and code revocation.
 
           ### Highlights
-          - **DPAPI + HWID-Keyed AES-256-GCM Storage (`access_data.dat`)**: Rejects tampered state files and files copied from another PC.
-          - **Supabase RPC HWID-Bound Key Validation (`rest/v1/rpc/claim_redeem_key`)**: Atomic first-claim HWID binding with `sb_` / JWT auth headers and local fallback when unconfigured.
-          - **Full Encrypted Steam Catalogs**: 202,824 base games + 65,374 DLCs decrypted strictly in memory.
-          - **Redeem Claim Card & Clean UI**: File-drop installation disabled; BetterSteamTools-only Mode view; clean Plugin view powered by LuaLoader.
+          - **Interactive Spotlight Coachmark Tour**: State-driven 4-step in-app overlay highlighting real Discord Login, Game Search, Install, and Steam Restart controls with automatic progression and `? Tur Interaktif` replay.
+          - **Header System Readiness Pills**: Clickable live status badges for Steam Client, Discord Session, and Target Folder with 1-click auto-fix actions.
+          - **Dynamic Contextual Action Banner**: Live Indonesian guided workflow banner with an animated 4-step progress timeline (`Mengunduh Data` -> `Memasang ke Steam` -> `Restart Steam` -> `Selesai`).
+          - **DPAPI + HWID-Keyed Storage & Supabase RPC Validation**: Strict Customer vs. Admin key separation (`sb_publishable_` / `sb_secret_` header handling) with atomic HWID binding.
           '@ -replace '__TAG__', $tag
 
           gh release view $tag *> $null

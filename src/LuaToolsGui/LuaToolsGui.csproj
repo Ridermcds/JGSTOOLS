@@ -18,7 +18,7 @@
     <Authors>Project B</Authors>
     <Company>JGS</Company>
     <Description>Project B Unlocker - Supported by JGS</Description>
-    <Version>1.1.3</Version>
+    <Version>1.2.0</Version>
     <ApplicationIcon>icon.ico</ApplicationIcon>
     <!-- Custom Main (Program.Main) initializes culture, protocol handler, and single-instance lock before WPF -->
     <StartupObject>LuaToolsGui.Program</StartupObject>
