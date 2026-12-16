@@ -93,6 +93,9 @@ public sealed class AccessControlService
     /// <summary>True when Supabase online key validation is configured.</summary>
     public bool IsOnlineValidationEnabled => _online.IsConfigured;
 
+    /// <summary>Host name of the configured Supabase project (non-secret), or null when unconfigured.</summary>
+    public string? OnlineHost => _online.ConfiguredHost;
+
     /// <summary>True if an existing access_data.dat was rejected on load due to tampering or cross-PC copy.</summary>
     public bool StorageIntegrityRejected { get; private set; }
 

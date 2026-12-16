@@ -1,3 +1,4 @@
+using System.IO;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
@@ -22,8 +23,23 @@ public sealed class OnlineRedeemService
         DefaultIgnoreCondition = JsonIgnoreCondition.Never,
     };
 
+    // Standard Windows system-proxy-aware + Happy Eyeballs client used first so VPN/proxy users
+    // and Indonesian ISPs that block 1.1.1.1 DoH connect reliably. AppHttp (Cloudflare DoH) is
+    // retained as a fallback if direct system DNS/connect throws a transport error.
+    private static readonly HttpClient SharedDirectClient = new(new SocketsHttpHandler
+    {
+        PooledConnectionLifetime = TimeSpan.FromMinutes(2),
+        UseProxy = true,
+    })
+    {
+        Timeout = TimeSpan.FromSeconds(20),
+    };
+
+    private static readonly HttpClient SharedDohFallbackClient = AppHttp.Create(TimeSpan.FromSeconds(15));
+
     private readonly HardwareIdService _hwid;
     private readonly HttpClient _http;
+    private readonly HttpClient? _fallbackHttp;
     private readonly string _supabaseUrl;
     private readonly string _supabasePublishableKey;
 #if ADMIN_BUILD
@@ -33,7 +49,7 @@ public sealed class OnlineRedeemService
     public OnlineRedeemService(HardwareIdService hwid)
         : this(
             hwid,
-            CreateDefaultClient(),
+            SharedDirectClient,
             AppConfig.SupabaseUrl,
             AppConfig.SupabasePublishableKey
 #if ADMIN_BUILD
@@ -41,6 +57,7 @@ public sealed class OnlineRedeemService
 #endif
           )
     {
+        _fallbackHttp = SharedDohFallbackClient;
     }
 
     /// <summary>Injectable constructor for isolated automated testing with custom endpoints/handlers.</summary>
@@ -62,6 +79,12 @@ public sealed class OnlineRedeemService
         _supabaseSecretKey = (supabaseSecretKey ?? "").Trim();
 #endif
     }
+
+    /// <summary>Host name of the configured Supabase project (non-secret), or null when unconfigured.</summary>
+    public string? ConfiguredHost =>
+        IsValidUrl(_supabaseUrl) && Uri.TryCreate(_supabaseUrl, UriKind.Absolute, out var uri)
+            ? uri.Host
+            : null;
 
     /// <summary>True when a valid Supabase URL and Publishable/Anon Key are configured.</summary>
     public bool IsConfigured =>
@@ -97,28 +120,34 @@ public sealed class OnlineRedeemService
                 p_hwid = currentHwid,
             };
 
-            using var req = CreateRequest(HttpMethod.Post, rpcUrl, _supabasePublishableKey, payload);
-            using var resp = await _http.SendAsync(req, ct);
-
-            if (!resp.IsSuccessStatusCode)
-            {
-                return new RedeemOutcome(
-                    RedeemResult.NetworkError,
-                    Message: $"Unable to verify redeem key with server (HTTP {(int)resp.StatusCode}).");
-            }
+            using var resp = await SendWithFallbackAsync(
+                () => CreateRequest(HttpMethod.Post, rpcUrl, _supabasePublishableKey, payload),
+                ct);
 
             string body = await resp.Content.ReadAsStringAsync(ct);
+            if (!resp.IsSuccessStatusCode)
+            {
+                string detail = TruncateDetail(body);
+                LogFailure("claim_redeem_key", $"HTTP {(int)resp.StatusCode}", detail);
+                string msg = string.IsNullOrEmpty(detail)
+                    ? $"Unable to verify redeem key with server (HTTP {(int)resp.StatusCode})."
+                    : $"Unable to verify redeem key with server (HTTP {(int)resp.StatusCode}): {detail}";
+                return new RedeemOutcome(RedeemResult.NetworkError, Message: msg);
+            }
+
             return ParseRpcClaimResponse(body);
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
             throw;
         }
         catch (Exception ex)
         {
+            string detail = FormatException(ex);
+            LogFailure("claim_redeem_key", ex.GetType().Name, detail);
             return new RedeemOutcome(
                 RedeemResult.NetworkError,
-                Message: $"Could not reach key verification server: {ex.Message}");
+                Message: $"Could not reach key verification server: {detail}");
         }
     }
 
@@ -150,21 +179,33 @@ public sealed class OnlineRedeemService
         try
         {
             string url = $"{_supabaseUrl}/rest/v1/redeem_keys";
-            using var req = CreateRequest(HttpMethod.Post, url, _supabaseSecretKey, payload);
-            req.Headers.TryAddWithoutValidation("Prefer", "return=minimal");
+            using var resp = await SendWithFallbackAsync(() =>
+            {
+                var req = CreateRequest(HttpMethod.Post, url, _supabaseSecretKey, payload);
+                req.Headers.TryAddWithoutValidation("Prefer", "return=minimal");
+                return req;
+            }, ct);
 
-            using var resp = await _http.SendAsync(req, ct);
             if (!resp.IsSuccessStatusCode)
             {
-                string detail = await resp.Content.ReadAsStringAsync(ct);
-                return (false, $"Supabase sync failed (HTTP {(int)resp.StatusCode}): {detail}");
+                string detail = TruncateDetail(await resp.Content.ReadAsStringAsync(ct));
+                LogFailure("POST redeem_keys", $"HTTP {(int)resp.StatusCode}", detail);
+                return (false, string.IsNullOrEmpty(detail)
+                    ? $"Supabase sync failed (HTTP {(int)resp.StatusCode})."
+                    : $"Supabase sync failed (HTTP {(int)resp.StatusCode}): {detail}");
             }
 
             return (true, $"Synced {payload.Count} key(s) to Supabase.");
         }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
         catch (Exception ex)
         {
-            return (false, $"Supabase sync error: {ex.Message}");
+            string detail = FormatException(ex);
+            LogFailure("POST redeem_keys", ex.GetType().Name, detail);
+            return (false, $"Supabase sync error: {detail}");
         }
     }
 
@@ -187,21 +228,33 @@ public sealed class OnlineRedeemService
                 is_redeemed = false,
             };
 
-            using var req = CreateRequest(HttpMethod.Patch, url, _supabaseSecretKey, payload);
-            req.Headers.TryAddWithoutValidation("Prefer", "return=minimal");
+            using var resp = await SendWithFallbackAsync(() =>
+            {
+                var req = CreateRequest(HttpMethod.Patch, url, _supabaseSecretKey, payload);
+                req.Headers.TryAddWithoutValidation("Prefer", "return=minimal");
+                return req;
+            }, ct);
 
-            using var resp = await _http.SendAsync(req, ct);
             if (!resp.IsSuccessStatusCode)
             {
-                string detail = await resp.Content.ReadAsStringAsync(ct);
-                return (false, $"Supabase HWID reset failed (HTTP {(int)resp.StatusCode}): {detail}");
+                string detail = TruncateDetail(await resp.Content.ReadAsStringAsync(ct));
+                LogFailure("PATCH redeem_keys", $"HTTP {(int)resp.StatusCode}", detail);
+                return (false, string.IsNullOrEmpty(detail)
+                    ? $"Supabase HWID reset failed (HTTP {(int)resp.StatusCode})."
+                    : $"Supabase HWID reset failed (HTTP {(int)resp.StatusCode}): {detail}");
             }
 
             return (true, "HWID reset on Supabase.");
         }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
         catch (Exception ex)
         {
-            return (false, $"Supabase HWID reset error: {ex.Message}");
+            string detail = FormatException(ex);
+            LogFailure("PATCH redeem_keys", ex.GetType().Name, detail);
+            return (false, $"Supabase HWID reset error: {detail}");
         }
     }
 
@@ -215,26 +268,52 @@ public sealed class OnlineRedeemService
         {
             string normalized = code.Trim().ToUpperInvariant();
             string url = $"{_supabaseUrl}/rest/v1/redeem_keys?code=eq.{Uri.EscapeDataString(normalized)}";
-            using var req = CreateRequest(HttpMethod.Delete, url, _supabaseSecretKey);
-            req.Headers.TryAddWithoutValidation("Prefer", "return=minimal");
+            using var resp = await SendWithFallbackAsync(() =>
+            {
+                var req = CreateRequest(HttpMethod.Delete, url, _supabaseSecretKey);
+                req.Headers.TryAddWithoutValidation("Prefer", "return=minimal");
+                return req;
+            }, ct);
 
-            using var resp = await _http.SendAsync(req, ct);
             if (!resp.IsSuccessStatusCode)
             {
-                string detail = await resp.Content.ReadAsStringAsync(ct);
-                return (false, string.IsNullOrWhiteSpace(detail)
+                string detail = TruncateDetail(await resp.Content.ReadAsStringAsync(ct));
+                LogFailure("DELETE redeem_keys", $"HTTP {(int)resp.StatusCode}", detail);
+                return (false, string.IsNullOrEmpty(detail)
                     ? $"Supabase revoke failed (HTTP {(int)resp.StatusCode})."
                     : $"Supabase revoke failed (HTTP {(int)resp.StatusCode}): {detail}");
             }
 
             return (true, "Revoked on Supabase.");
         }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
         catch (Exception ex)
         {
-            return (false, $"Supabase revoke error: {ex.Message}");
+            string detail = FormatException(ex);
+            LogFailure("DELETE redeem_keys", ex.GetType().Name, detail);
+            return (false, $"Supabase revoke error: {detail}");
         }
     }
 #endif
+
+    private async Task<HttpResponseMessage> SendWithFallbackAsync(
+        Func<HttpRequestMessage> buildRequest,
+        CancellationToken ct)
+    {
+        try
+        {
+            using var primaryReq = buildRequest();
+            return await _http.SendAsync(primaryReq, ct);
+        }
+        catch (Exception ex) when (_fallbackHttp is not null && !ct.IsCancellationRequested && ex is HttpRequestException or TaskCanceledException)
+        {
+            using var fallbackReq = buildRequest();
+            return await _fallbackHttp.SendAsync(fallbackReq, ct);
+        }
+    }
 
     internal static RedeemOutcome ParseRpcClaimResponse(string jsonBody)
     {
@@ -303,23 +382,23 @@ public sealed class OnlineRedeemService
 
     /// <summary>
     /// Apply Supabase authentication headers:
-    /// - Opaque Supabase keys (<c>sb_*</c>) MUST be sent ONLY in the <c>apikey</c> header
-    ///   (sending them in <c>Authorization: Bearer</c> fails with HTTP 401 JWT rejection).
-    /// - Legacy JWT keys (<c>eyJ*</c>) include both <c>apikey</c> and <c>Authorization: Bearer</c>.
+    /// - Always sets <c>apikey</c> to the configured key.
+    /// - Attaches <c>Authorization: Bearer &lt;key&gt;</c> ONLY for legacy JWT keys (<c>eyJ...</c>).
+    /// - Explicitly omits <c>Authorization</c> for opaque <c>sb_publishable_</c> / <c>sb_secret_</c> keys
+    ///   so PostgREST never rejects them with HTTP 401 Invalid JWT.
     /// </summary>
     internal static void ApplySupabaseAuthHeaders(HttpRequestMessage req, string apiKey)
     {
         req.Headers.Remove("apikey");
         req.Headers.TryAddWithoutValidation("apikey", apiKey);
 
-        if (apiKey.StartsWith("sb_", StringComparison.OrdinalIgnoreCase))
-        {
-            // Explicitly ensure no Authorization header is attached for opaque sb_publishable_ / sb_secret_ keys.
-            req.Headers.Authorization = null;
-        }
-        else if (apiKey.StartsWith("eyJ", StringComparison.Ordinal))
+        if (apiKey.StartsWith("eyJ", StringComparison.Ordinal))
         {
             req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
+        }
+        else
+        {
+            req.Headers.Authorization = null;
         }
     }
 
@@ -356,6 +435,38 @@ public sealed class OnlineRedeemService
         IsValidKey(key)
         && (!key.StartsWith("sb_", StringComparison.OrdinalIgnoreCase)
             || key.StartsWith("sb_publishable_", StringComparison.OrdinalIgnoreCase));
+
+    private static string TruncateDetail(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return "";
+        string singleLine = raw.Replace('\r', ' ').Replace('\n', ' ').Trim();
+        return singleLine.Length > 280 ? singleLine[..280] + "…" : singleLine;
+    }
+
+    private static string FormatException(Exception ex)
+    {
+        string msg = ex.Message;
+        if (ex.InnerException is { } inner && !string.IsNullOrWhiteSpace(inner.Message) && !msg.Contains(inner.Message))
+            msg = $"{msg} ({inner.Message})";
+        return TruncateDetail(msg);
+    }
+
+    private static void LogFailure(string operation, string kind, string detail)
+    {
+        try
+        {
+            string dir = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                "ProjectBUnlocker");
+            Directory.CreateDirectory(dir);
+            string line = $"[{DateTimeOffset.UtcNow:O}] {operation} | {kind} | {detail}{Environment.NewLine}";
+            File.AppendAllText(Path.Combine(dir, "supabase.log"), line, Encoding.UTF8);
+        }
+        catch
+        {
+            // Diagnostic logging is strictly best-effort and must never mask the primary result.
+        }
+    }
 
     private static string? ReadString(JsonElement obj, string propertyName)
     {
@@ -397,6 +508,4 @@ public sealed class OnlineRedeemService
         }
         return null;
     }
-
-    private static HttpClient CreateDefaultClient() => AppHttp.Create(TimeSpan.FromSeconds(15));
 }

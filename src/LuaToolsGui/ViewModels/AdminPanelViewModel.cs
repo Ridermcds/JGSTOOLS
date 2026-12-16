@@ -105,7 +105,9 @@ public partial class AdminPanelViewModel : ObservableObject
 
     public string CatalogStatsLabel =>
         $"Catalog loaded: {_catalog.GameCount:N0} games · {_catalog.DlcCount:N0} DLCs"
-        + (_access.IsAdminOnlineSyncEnabled ? " · Supabase Sync ON" : " · Local Mode");
+        + (_access.IsAdminOnlineSyncEnabled
+            ? (_access.OnlineHost is { Length: > 0 } host ? $" · Supabase Sync ON ({host})" : " · Supabase Sync ON")
+            : " · Local Mode (Supabase secret key not configured)");
 
     // ── Access & Code Summary State ─────────────────────────────────
     [ObservableProperty] private bool _isAllGamesUnlocked;
@@ -114,6 +116,7 @@ public partial class AdminPanelViewModel : ObservableObject
     [ObservableProperty] private int _activeCodes;
     [ObservableProperty] private int _redeemedCodes;
     [ObservableProperty] private string? _statusBanner;
+    [ObservableProperty] private bool _isStatusError;
 
     public bool HasCodes => Codes.Count > 0;
     public bool IsEmpty => Codes.Count == 0;
@@ -205,17 +208,23 @@ public partial class AdminPanelViewModel : ObservableObject
     private async Task GenerateSingleCodeAsync()
     {
         if (!_access.IsAdminLoggedIn || SelectedCatalogItem is not { } item) return;
-        var (codes, _, syncNote) = await _access.GenerateAndSyncCodesAsync(item.AppId, item.Name, item.IsDlc, 1);
+        var (codes, synced, syncNote) = await _access.GenerateAndSyncCodesAsync(item.AppId, item.Name, item.IsDlc, 1);
         if (codes.Count > 0)
+        {
+            IsStatusError = !synced;
             StatusBanner = $"Generated {codes[0].Code} for {item.Name} (AppID: {item.AppId}) — {syncNote}";
+            _toast.Show("Admin Panel", StatusBanner, error: !synced);
+        }
     }
 
     [RelayCommand(CanExecute = nameof(CanGenerateForSelection))]
     private async Task GenerateBatchCodesAsync()
     {
         if (!_access.IsAdminLoggedIn || SelectedCatalogItem is not { } item) return;
-        var (codes, _, syncNote) = await _access.GenerateAndSyncCodesAsync(item.AppId, item.Name, item.IsDlc, 5);
+        var (codes, synced, syncNote) = await _access.GenerateAndSyncCodesAsync(item.AppId, item.Name, item.IsDlc, 5);
+        IsStatusError = !synced;
         StatusBanner = $"Generated {codes.Count} codes for {item.Name} (AppID: {item.AppId}) — {syncNote}";
+        _toast.Show("Admin Panel", StatusBanner, error: !synced);
     }
 
     [RelayCommand]
@@ -225,11 +234,13 @@ public partial class AdminPanelViewModel : ObservableObject
         try
         {
             Clipboard.SetText(row.Code);
+            IsStatusError = false;
             StatusBanner = $"Copied {row.Code} to clipboard.";
             _toast.Show("Admin Panel", $"Copied {row.Code} to clipboard.");
         }
         catch
         {
+            IsStatusError = true;
             StatusBanner = $"Unable to access clipboard for {row.Code}.";
         }
     }
@@ -239,6 +250,7 @@ public partial class AdminPanelViewModel : ObservableObject
     {
         if (row is null || !_access.IsAdminLoggedIn) return;
         var (ok, note) = await _access.ResetCodeHwidAsync(row.Code);
+        IsStatusError = !ok;
         StatusBanner = ok
             ? $"Reset HWID for {row.Code} ({note})"
             : $"Failed to reset HWID for {row.Code}: {note}";
@@ -251,7 +263,13 @@ public partial class AdminPanelViewModel : ObservableObject
         if (row is null || !_access.IsAdminLoggedIn) return;
         var (removed, note) = await _access.RevokeCodeAsync(row.Code);
         if (removed)
+        {
+            bool syncFailed = note.Contains("failed", StringComparison.OrdinalIgnoreCase)
+                || note.Contains("error", StringComparison.OrdinalIgnoreCase);
+            IsStatusError = syncFailed;
             StatusBanner = $"Revoked {row.Code} ({note})";
+            _toast.Show("Admin Panel", StatusBanner, error: syncFailed);
+        }
     }
 
     [RelayCommand]
@@ -259,6 +277,7 @@ public partial class AdminPanelViewModel : ObservableObject
     {
         if (!_access.IsAdminLoggedIn) return;
         _access.UnlockAllGamesOnDevice();
+        IsStatusError = false;
         StatusBanner = "All games and DLCs are now persistently unlocked on this PC.";
         _toast.Show("Access Control", "All games unlocked on this PC.");
     }
@@ -268,6 +287,7 @@ public partial class AdminPanelViewModel : ObservableObject
     {
         if (!_access.IsAdminLoggedIn) return;
         _access.RelockAllGames();
+        IsStatusError = false;
         StatusBanner = "Cleared PC-wide and per-game unlocks. Logout Admin to enforce per-game locking.";
         _toast.Show("Access Control", "All games have been re-locked.");
     }
