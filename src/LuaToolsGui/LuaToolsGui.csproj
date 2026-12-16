@@ -18,7 +18,7 @@
     <Authors>Project B</Authors>
     <Company>JGS</Company>
     <Description>Project B Unlocker - Supported by JGS</Description>
-    <Version>1.2.0</Version>
+    <Version>1.2.1</Version>
     <ApplicationIcon>icon.ico</ApplicationIcon>
     <!-- Custom Main (Program.Main) initializes culture, protocol handler, and single-instance lock before WPF -->
     <StartupObject>LuaToolsGui.Program</StartupObject>
@@ -40,12 +40,29 @@
     <EnableCompressionInSingleFile>false</EnableCompressionInSingleFile>
   </PropertyGroup>
 
-  <!-- Secret-safe Supabase config: compile gitignored AppConfig.Secrets.cs when present locally,
-       otherwise fall back to tracked AppConfig.Secrets.example.cs so fresh clones and CI always build. -->
+  <!-- Compile-time Supabase credential injection via MSBuild properties:
+       - Customer build: -p:SupabaseUrl=... -p:SupabaseAnonKey=... (secret key is strictly ignored unless ADMIN_BUILD is defined)
+       - Admin build:    -p:DefineConstants=ADMIN_BUILD -p:SupabaseUrl=... -p:SupabaseAnonKey=... -p:SupabaseSecretKey=...
+       Fallback when no MSBuild properties are supplied: compile gitignored AppConfig.Secrets.cs if present,
+       otherwise fall back to tracked AppConfig.Secrets.example.cs so fresh clones and CI tests always build. -->
+  <PropertyGroup>
+    <_IsAdminBuild>false</_IsAdminBuild>
+    <_IsAdminBuild Condition="$(DefineConstants.Contains('ADMIN_BUILD'))">true</_IsAdminBuild>
+    <_CleanSupabaseUrl>$([System.String]::Copy('$(SupabaseUrl)').Replace('&#13;', '').Replace('&#10;', '').Trim())</_CleanSupabaseUrl>
+    <_CleanSupabaseAnonKey>$([System.String]::Copy('$(SupabaseAnonKey)').Replace('&#13;', '').Replace('&#10;', '').Trim())</_CleanSupabaseAnonKey>
+    <_CleanSupabaseAnonKey Condition="'$(_CleanSupabaseAnonKey)' == ''">$([System.String]::Copy('$(SupabasePublishableKey)').Replace('&#13;', '').Replace('&#10;', '').Trim())</_CleanSupabaseAnonKey>
+    <_CleanSupabaseSecretKey></_CleanSupabaseSecretKey>
+    <_CleanSupabaseSecretKey Condition="'$(_IsAdminBuild)' == 'true'">$([System.String]::Copy('$(SupabaseSecretKey)').Replace('&#13;', '').Replace('&#10;', '').Trim())</_CleanSupabaseSecretKey>
+    <_CleanSupabaseSecretKey Condition="'$(_IsAdminBuild)' == 'true' And '$(_CleanSupabaseSecretKey)' == ''">$([System.String]::Copy('$(SupabaseServiceRoleKey)').Replace('&#13;', '').Replace('&#10;', '').Trim())</_CleanSupabaseSecretKey>
+    <_HasMsBuildSupabaseSecrets>false</_HasMsBuildSupabaseSecrets>
+    <_HasMsBuildSupabaseSecrets Condition="'$(_CleanSupabaseUrl)' != '' Or '$(_CleanSupabaseAnonKey)' != '' Or '$(_CleanSupabaseSecretKey)' != ''">true</_HasMsBuildSupabaseSecrets>
+  </PropertyGroup>
+
   <ItemGroup>
     <Compile Remove="AppConfig.Secrets.example.cs" />
     <None Include="AppConfig.Secrets.example.cs" />
-    <Compile Include="AppConfig.Secrets.example.cs" Condition="!Exists('AppConfig.Secrets.cs')" />
+    <Compile Remove="AppConfig.Secrets.cs" Condition="'$(_HasMsBuildSupabaseSecrets)' == 'true'" />
+    <Compile Include="AppConfig.Secrets.example.cs" Condition="'$(_HasMsBuildSupabaseSecrets)' != 'true' And !Exists('AppConfig.Secrets.cs')" />
   </ItemGroup>
 
   <!-- Customer builds omit Admin XAML/BAML views and Admin ViewModels completely from the binary. -->
@@ -136,6 +153,53 @@
           Condition="'$(DesignTimeBuild)' != 'true' And !$(MSBuildProjectFile.Contains('_wpftmp')) And (Exists('Data\dlc_catalog.json') Or !Exists('Resources\dlc_catalog.enc'))">
     <Message Importance="High" Text="Packing encrypted DLC catalog..." />
     <Exec Command="dotnet run --project &quot;$(MSBuildProjectDirectory)/../../tools/CatalogPacker/CatalogPacker.csproj&quot; -- &quot;$(MSBuildProjectDirectory)/Data/dlc_catalog.json&quot; &quot;$(MSBuildProjectDirectory)/Resources/dlc_catalog.enc&quot; --default-type dlc" />
+  </Target>
+
+  <!-- Generate compile-time AppConfig.Secrets.g.cs when MSBuild -p:Supabase* properties are supplied.
+       Runs before WPF MarkupCompilePass1 and CoreCompile so both _wpftmp and final assemblies see identical constants.
+       SupabaseSecretKey is emitted strictly when ADMIN_BUILD is defined. -->
+  <Target Name="GenerateSupabaseSecretsConfig"
+          BeforeTargets="BeforeCompile;CoreCompile;MarkupCompilePass1;GenerateTemporaryTargetAssembly"
+          Condition="'$(_HasMsBuildSupabaseSecrets)' == 'true'">
+    <PropertyGroup>
+      <_GeneratedSecretsFile>$(IntermediateOutputPath)AppConfig.Secrets.g.cs</_GeneratedSecretsFile>
+      <_GenSupabaseUrl>YOUR_SUPABASE_URL</_GenSupabaseUrl>
+      <_GenSupabaseUrl Condition="'$(_CleanSupabaseUrl)' != ''">$(_CleanSupabaseUrl)</_GenSupabaseUrl>
+      <_GenSupabaseAnonKey>YOUR_SUPABASE_PUBLISHABLE_KEY</_GenSupabaseAnonKey>
+      <_GenSupabaseAnonKey Condition="'$(_CleanSupabaseAnonKey)' != ''">$(_CleanSupabaseAnonKey)</_GenSupabaseAnonKey>
+      <_GenSupabaseSecretKey>YOUR_SUPABASE_SECRET_KEY</_GenSupabaseSecretKey>
+      <_GenSupabaseSecretKey Condition="'$(_IsAdminBuild)' == 'true' And '$(_CleanSupabaseSecretKey)' != ''">$(_CleanSupabaseSecretKey)</_GenSupabaseSecretKey>
+      <_EscSupabaseUrl>$([System.String]::Copy('$(_GenSupabaseUrl)').Replace('\', '\\').Replace('"', '\"'))</_EscSupabaseUrl>
+      <_EscSupabaseAnonKey>$([System.String]::Copy('$(_GenSupabaseAnonKey)').Replace('\', '\\').Replace('"', '\"'))</_EscSupabaseAnonKey>
+      <_EscSupabaseSecretKey Condition="'$(_IsAdminBuild)' == 'true'">$([System.String]::Copy('$(_GenSupabaseSecretKey)').Replace('\', '\\').Replace('"', '\"'))</_EscSupabaseSecretKey>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <_SupabaseSecretsLine Remove="@(_SupabaseSecretsLine)" />
+      <_SupabaseSecretsLine Include="// &lt;auto-generated/&gt;" />
+      <_SupabaseSecretsLine Include="namespace LuaToolsGui%3B" />
+      <_SupabaseSecretsLine Include="public static partial class AppConfig" />
+      <_SupabaseSecretsLine Include="{" />
+      <_SupabaseSecretsLine Include="    public const string SupabaseUrl = &quot;$([MSBuild]::Escape('$(_EscSupabaseUrl)'))&quot;%3B" />
+      <_SupabaseSecretsLine Include="    public const string SupabasePublishableKey = &quot;$([MSBuild]::Escape('$(_EscSupabaseAnonKey)'))&quot;%3B" />
+      <_SupabaseSecretsLine Include="#if ADMIN_BUILD" Condition="'$(_IsAdminBuild)' == 'true'" />
+      <_SupabaseSecretsLine Include="    public const string SupabaseSecretKey = &quot;$([MSBuild]::Escape('$(_EscSupabaseSecretKey)'))&quot;%3B" Condition="'$(_IsAdminBuild)' == 'true'" />
+      <_SupabaseSecretsLine Include="#endif" Condition="'$(_IsAdminBuild)' == 'true'" />
+      <_SupabaseSecretsLine Include="}" />
+    </ItemGroup>
+
+    <MakeDir Directories="$(IntermediateOutputPath)" />
+    <WriteLinesToFile File="$(_GeneratedSecretsFile)"
+                      Lines="@(_SupabaseSecretsLine)"
+                      Overwrite="true"
+                      WriteOnlyWhenDifferent="true"
+                      Encoding="UTF-8" />
+
+    <ItemGroup>
+      <Compile Remove="$(_GeneratedSecretsFile)" />
+      <Compile Include="$(_GeneratedSecretsFile)" />
+      <FileWrites Include="$(_GeneratedSecretsFile)" />
+    </ItemGroup>
   </Target>
 
 </Project>

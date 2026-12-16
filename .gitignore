@@ -45,6 +45,7 @@ src/LuaToolsGui/AppConfig.Secrets.cs
 Directory.Build.user.props
 .env.build
 dist/
+ProjectBUnlocker-*.zip
 
 # Never commit
 *.lnk

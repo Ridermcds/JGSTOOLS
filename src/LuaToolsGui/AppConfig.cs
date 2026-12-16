@@ -7,8 +7,9 @@ namespace LuaToolsGui;
 public static partial class AppConfig
 {
     // Project B Unlocker Supabase settings (SupabaseUrl, SupabasePublishableKey, and in ADMIN_BUILD
-    // SupabaseSecretKey) live in the gitignored partial file AppConfig.Secrets.cs
-    // (copy from AppConfig.Secrets.example.cs).
+    // SupabaseSecretKey) are injected at compile time via MSBuild properties
+    // (-p:SupabaseUrl, -p:SupabaseAnonKey, and in ADMIN_BUILD -p:SupabaseSecretKey) or via the
+    // gitignored local partial file AppConfig.Secrets.cs (copy from AppConfig.Secrets.example.cs).
 
     // Upstream auth/usage Supabase configuration used by AuthService and LuaToolsApiClient.
     public const string AuthSupabaseUrl = "https://db.lua.tools";

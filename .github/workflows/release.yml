@@ -12,9 +12,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version, e.g. 1.2.0'
+        description: 'Version, e.g. 1.2.1'
         required: true
-        default: '1.2.0'
+        default: '1.2.1'
 
 permissions:
   contents: write
@@ -44,87 +44,80 @@ jobs:
         shell: pwsh
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY || secrets.SUPABASE_ANON_KEY }}
-          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY || secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY || secrets.SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY || secrets.SUPABASE_SECRET_KEY }}
         run: |
           $raw = $env:RELEASE_VERSION.Trim()
           $v = $raw.TrimStart('v')
           $msbuildVer = if ($v -match '^\d+\.\d+$') { "$v.0" } else { $v }
           $pubDir = "src/LuaToolsGui/bin/Release/net8.0-windows/win-x64/publish"
-          $secretsFile = "src/LuaToolsGui/AppConfig.Secrets.cs"
-          $hasPublicSecrets = (-not [string]::IsNullOrWhiteSpace($env:SUPABASE_URL)) -and (-not [string]::IsNullOrWhiteSpace($env:SUPABASE_PUBLISHABLE_KEY))
 
-          function Escape-CsString([string]$s) {
-            return $s.Replace('\', '\\').Replace('"', '\"')
+          $url = if ($env:SUPABASE_URL) { $env:SUPABASE_URL.Trim() } else { "" }
+          $anonKey = if ($env:SUPABASE_ANON_KEY) { $env:SUPABASE_ANON_KEY.Trim() } else { "" }
+          $secretKey = if ($env:SUPABASE_SERVICE_ROLE_KEY) { $env:SUPABASE_SERVICE_ROLE_KEY.Trim() } else { "" }
+
+          # 1. Customer build (zero admin UI/hashes/keygen/secret key)
+          Remove-Item src/LuaToolsGui/obj, src/LuaToolsGui/bin -Recurse -Force -ErrorAction SilentlyContinue
+          $customerArgs = @(
+            'publish', 'src/LuaToolsGui/LuaToolsGui.csproj',
+            '-c', 'Release', '-r', 'win-x64',
+            '--no-self-contained', '-p:SelfContained=false',
+            "-p:Version=$msbuildVer"
+          )
+          if ($url) { $customerArgs += "-p:SupabaseUrl=$url" }
+          if ($anonKey) { $customerArgs += "-p:SupabaseAnonKey=$anonKey" }
+
+          & dotnet @customerArgs
+          if ($LASTEXITCODE -ne 0) { throw "Customer publish failed ($LASTEXITCODE)" }
+          $custFiles = Get-ChildItem -Path $pubDir -Force
+          if ($custFiles.Count -ne 1 -or $custFiles[0].Name -ne "ProjectBUnlocker.exe") {
+            throw "Expected only ProjectBUnlocker.exe in customer publish dir, found: $($custFiles.Name -join ', ')"
           }
-
-          try {
-            # 1. Customer build (zero admin UI/hashes/keygen/secret key)
-            if ($hasPublicSecrets) {
-              $u = Escape-CsString $env:SUPABASE_URL.Trim()
-              $p = Escape-CsString $env:SUPABASE_PUBLISHABLE_KEY.Trim()
-              $customerSecrets = @(
-                'namespace LuaToolsGui;'
-                ''
-                'public static partial class AppConfig'
-                '{'
-                "    public const string SupabaseUrl = `"$u`";"
-                "    public const string SupabasePublishableKey = `"$p`";"
-                '}'
-              )
-              Set-Content -Path $secretsFile -Value ($customerSecrets -join "`n") -Encoding UTF8
-            }
-
-            Remove-Item src/LuaToolsGui/obj, src/LuaToolsGui/bin -Recurse -Force -ErrorAction SilentlyContinue
-            dotnet publish src/LuaToolsGui/LuaToolsGui.csproj -c Release -r win-x64 --no-self-contained -p:SelfContained=false -p:Version=$msbuildVer
-            if ($LASTEXITCODE -ne 0) { throw "Customer publish failed ($LASTEXITCODE)" }
-            $custFiles = Get-ChildItem -Path $pubDir -Force
-            if ($custFiles.Count -ne 1 -or $custFiles[0].Name -ne "ProjectBUnlocker.exe") {
-              throw "Expected only ProjectBUnlocker.exe in customer publish dir, found: $($custFiles.Name -join ', ')"
-            }
-            $custBytes = [System.IO.File]::ReadAllBytes("$pubDir/ProjectBUnlocker.exe")
-            $custUtf8 = [System.Text.Encoding]::UTF8.GetString($custBytes)
-            $custUtf16 = [System.Text.Encoding]::Unicode.GetString($custBytes)
-            if ($custUtf8.Contains("sb_secret_") -or $custUtf16.Contains("sb_secret_")) {
-              throw "SECURITY ERROR: Customer executable contains sb_secret_ key!"
-            }
-            Compress-Archive -Path "$pubDir/ProjectBUnlocker.exe" -DestinationPath "ProjectBUnlocker-Customer.zip" -CompressionLevel Optimal -Force
-
-            # 2. Admin build (ADMIN_BUILD enabled + optional Supabase secret key)
-            if ($hasPublicSecrets) {
-              $u = Escape-CsString $env:SUPABASE_URL.Trim()
-              $p = Escape-CsString $env:SUPABASE_PUBLISHABLE_KEY.Trim()
-              $s = if (-not [string]::IsNullOrWhiteSpace($env:SUPABASE_SECRET_KEY)) { Escape-CsString $env:SUPABASE_SECRET_KEY.Trim() } else { "YOUR_SUPABASE_SECRET_KEY" }
-              $adminSecrets = @(
-                'namespace LuaToolsGui;'
-                ''
-                'public static partial class AppConfig'
-                '{'
-                "    public const string SupabaseUrl = `"$u`";"
-                "    public const string SupabasePublishableKey = `"$p`";"
-                ''
-                '#if ADMIN_BUILD'
-                "    public const string SupabaseSecretKey = `"$s`";"
-                '#endif'
-                '}'
-              )
-              Set-Content -Path $secretsFile -Value ($adminSecrets -join "`n") -Encoding UTF8
-            }
-
-            Remove-Item src/LuaToolsGui/obj, src/LuaToolsGui/bin -Recurse -Force -ErrorAction SilentlyContinue
-            dotnet publish src/LuaToolsGui/LuaToolsGui.csproj -c Release -r win-x64 --no-self-contained -p:SelfContained=false -p:DefineConstants=ADMIN_BUILD -p:Version=$msbuildVer
-            if ($LASTEXITCODE -ne 0) { throw "Admin publish failed ($LASTEXITCODE)" }
-            $adminFiles = Get-ChildItem -Path $pubDir -Force
-            if ($adminFiles.Count -ne 1 -or $adminFiles[0].Name -ne "ProjectBUnlocker-Admin.exe") {
-              throw "Expected only ProjectBUnlocker-Admin.exe in admin publish dir, found: $($adminFiles.Name -join ', ')"
-            }
-            Compress-Archive -Path "$pubDir/ProjectBUnlocker-Admin.exe" -DestinationPath "ProjectBUnlocker-Admin.zip" -CompressionLevel Optimal -Force
-
-            Get-Item "ProjectBUnlocker-Customer.zip", "ProjectBUnlocker-Admin.zip" | Format-Table Name, Length
+          $custBytes = [System.IO.File]::ReadAllBytes("$pubDir/ProjectBUnlocker.exe")
+          $custUtf8 = [System.Text.Encoding]::UTF8.GetString($custBytes)
+          $custUtf16 = [System.Text.Encoding]::Unicode.GetString($custBytes)
+          if ($custUtf8.Contains("sb_secret_") -or $custUtf16.Contains("sb_secret_")) {
+            throw "SECURITY ERROR: Customer executable contains sb_secret_ key!"
           }
-          finally {
-            Remove-Item $secretsFile -Force -ErrorAction SilentlyContinue
+          if ($url -and -not ($custUtf8.Contains($url) -or $custUtf16.Contains($url))) {
+            throw "CONFIG ERROR: Customer executable is missing compiled SupabaseUrl!"
           }
+          if ($anonKey -and -not ($custUtf8.Contains($anonKey) -or $custUtf16.Contains($anonKey))) {
+            throw "CONFIG ERROR: Customer executable is missing compiled SupabaseAnonKey!"
+          }
+          Compress-Archive -Path "$pubDir/ProjectBUnlocker.exe" -DestinationPath "ProjectBUnlocker-Customer.zip" -CompressionLevel Optimal -Force
+
+          # 2. Admin build (ADMIN_BUILD enabled + Supabase secret key injected strictly here)
+          Remove-Item src/LuaToolsGui/obj, src/LuaToolsGui/bin -Recurse -Force -ErrorAction SilentlyContinue
+          $adminArgs = @(
+            'publish', 'src/LuaToolsGui/LuaToolsGui.csproj',
+            '-c', 'Release', '-r', 'win-x64',
+            '--no-self-contained', '-p:SelfContained=false',
+            '-p:DefineConstants=ADMIN_BUILD',
+            "-p:Version=$msbuildVer"
+          )
+          if ($url) { $adminArgs += "-p:SupabaseUrl=$url" }
+          if ($anonKey) { $adminArgs += "-p:SupabaseAnonKey=$anonKey" }
+          if ($secretKey) { $adminArgs += "-p:SupabaseSecretKey=$secretKey" }
+
+          & dotnet @adminArgs
+          if ($LASTEXITCODE -ne 0) { throw "Admin publish failed ($LASTEXITCODE)" }
+          $adminFiles = Get-ChildItem -Path $pubDir -Force
+          if ($adminFiles.Count -ne 1 -or $adminFiles[0].Name -ne "ProjectBUnlocker-Admin.exe") {
+            throw "Expected only ProjectBUnlocker-Admin.exe in admin publish dir, found: $($adminFiles.Name -join ', ')"
+          }
+          $adminBytes = [System.IO.File]::ReadAllBytes("$pubDir/ProjectBUnlocker-Admin.exe")
+          $adminUtf8 = [System.Text.Encoding]::UTF8.GetString($adminBytes)
+          $adminUtf16 = [System.Text.Encoding]::Unicode.GetString($adminBytes)
+          if ($url -and -not ($adminUtf8.Contains($url) -or $adminUtf16.Contains($url))) {
+            throw "CONFIG ERROR: Admin executable is missing compiled SupabaseUrl!"
+          }
+          if ($secretKey -and -not ($adminUtf8.Contains($secretKey) -or $adminUtf16.Contains($secretKey))) {
+            throw "CONFIG ERROR: Admin executable is missing compiled SupabaseSecretKey!"
+          }
+          Compress-Archive -Path "$pubDir/ProjectBUnlocker-Admin.exe" -DestinationPath "ProjectBUnlocker-Admin.zip" -CompressionLevel Optimal -Force
+
+          Get-Item "ProjectBUnlocker-Customer.zip", "ProjectBUnlocker-Admin.zip" | Format-Table Name, Length
 
       - name: Create or update GitHub Release
         shell: pwsh
@@ -139,10 +132,10 @@ jobs:
           - **`ProjectBUnlocker-Admin.zip`** (`ProjectBUnlocker-Admin.exe`): Separate admin build with Admin Login, searchable Games/DLC key generator, Supabase sync, per-row Reset HWID, and code revocation.
 
           ### Highlights
+          - **Compile-Time Supabase Key Injection**: MSBuild generates compile-time `AppConfig` constants (`-p:SupabaseUrl`, `-p:SupabaseAnonKey`, and Admin-only `-p:SupabaseSecretKey`) with strict Customer vs. Admin separation and `sb_publishable_` / `sb_secret_` header handling.
           - **Interactive Spotlight Coachmark Tour**: State-driven 4-step in-app overlay highlighting real Discord Login, Game Search, Install, and Steam Restart controls with automatic progression and `? Tur Interaktif` replay.
           - **Header System Readiness Pills**: Clickable live status badges for Steam Client, Discord Session, and Target Folder with 1-click auto-fix actions.
           - **Dynamic Contextual Action Banner**: Live Indonesian guided workflow banner with an animated 4-step progress timeline (`Mengunduh Data` -> `Memasang ke Steam` -> `Restart Steam` -> `Selesai`).
-          - **DPAPI + HWID-Keyed Storage & Supabase RPC Validation**: Strict Customer vs. Admin key separation (`sb_publishable_` / `sb_secret_` header handling) with atomic HWID binding.
           '@ -replace '__TAG__', $tag
 
           gh release view $tag *> $null
