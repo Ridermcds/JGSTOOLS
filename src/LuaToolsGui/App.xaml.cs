@@ -91,6 +91,9 @@ public partial class App : Application
                 services.AddSingleton<DownloadsViewModel>();
                 services.AddSingleton<PluginViewModel>();
                 services.AddSingleton<OnboardingViewModel>();
+                services.AddSingleton<SystemReadinessViewModel>();
+                services.AddSingleton<WorkflowGuidanceViewModel>();
+                services.AddSingleton<SpotlightTourViewModel>();
                 services.AddSingleton<MainViewModel>();
                 // Pages resolved by NavigationView via the DI service provider.
                 services.AddSingleton<HomeView>();
@@ -246,7 +249,10 @@ public partial class App : Application
         var startupCache = _host.Services.GetRequiredService<CacheService>();
         bool wasOst = startupSettings.SelectedMode == "Ost";
         if (ModeMigration.Apply(startupSettings))
+        {
             startupCache.OnboardingComplete = false;
+            startupCache.OnboardingDone = false;
+        }
         // The mode now says Bst but OST's files are still in the Steam root; MigrateLegacyOstAsync swaps them.
         if (wasOst) startupCache.OstMigrationPending = true;
 
@@ -414,6 +420,39 @@ public partial class App : Application
         // Onboarding finished applying its actions → refresh the Home dashboard tiles (mode + plugin status).
         main.Onboarding.RefreshHome = () => Dispatcher.Invoke(() => home.LoadAsync());
 
+        // Interactive System Readiness Pills (header) — 1-click auto-fix wiring.
+        main.Readiness.RequestFocusDiscordLogin = () => Dispatcher.Invoke(window.HighlightAndFocusDiscordLogin);
+        main.Readiness.RequestOpenSettings = () => Dispatcher.Invoke(window.NavigateToSettings);
+        main.Readiness.RequestRestartSteam = () => main.RestartSteamCommand.ExecuteAsync(null);
+        main.Readiness.OnSteamPathChanged = () => Dispatcher.Invoke(() =>
+        {
+            settingsVm.RefreshSteam();
+            _ = home.LoadAsync();
+        });
+
+        // Dynamic Contextual Action Banner — live quick-action wiring.
+        main.Guidance.RequestSignIn = () => main.SignInCommand.ExecuteAsync(null);
+        main.Guidance.RequestOpenSearch = () => Dispatcher.Invoke(window.OpenSearchAndFocus);
+        main.Guidance.RequestOpenDownloads = () => Dispatcher.Invoke(window.NavigateToDownloads);
+        main.Guidance.RequestInstallSelected = async () =>
+        {
+            Dispatcher.Invoke(window.BringInstallActionIntoView);
+            if (!download.HasSources && download.FetchCommand.CanExecute(null))
+                await download.FetchCommand.ExecuteAsync(null);
+        };
+        main.Guidance.RequestRestartSteam = () => main.RestartSteamCommand.ExecuteAsync(null);
+        main.Guidance.RequestStartAnotherGame = () => Dispatcher.Invoke(() =>
+        {
+            download.SearchText = "";
+            window.OpenSearchAndFocus();
+        });
+
+        // Interactive Spotlight Coachmark Tour — navigation & target spotlight wiring.
+        main.Tour.RequestNavigateToAdd = () => Dispatcher.Invoke(window.NavigateToAdd);
+        main.Tour.RequestFocusSearchBox = () => Dispatcher.Invoke(window.OpenSearchAndFocus);
+        main.Tour.RequestBringInstallIntoView = () => Dispatcher.Invoke(window.BringInstallActionIntoView);
+        main.Tour.RequestRecalculateSpotlight = () => Dispatcher.Invoke(window.RecalculateSpotlight);
+
         // Any game added (plugin store-page button, drag-drop, Add page, Fixes) → refresh the library views
         // live. LuaInstaller.Installed can fire on a background thread (plugin install), so marshal to UI.
         var luaInstaller = _host.Services.GetRequiredService<LuaInstaller>();
@@ -455,25 +494,13 @@ public partial class App : Application
         }
         else
         {
-            window.Show();
-
-            // First-run onboarding: show the welcome overlay on a fresh install. Skip it (and mark done)
-            // when the user is already set up (a managed mode selected AND the plugin installed), so
-            // existing users / dev machines aren't nagged. Marking done here is permanent, so switching
-            // mode later never re-triggers onboarding (only ModeMigration ever clears it again).
+            // Auto-launch the interactive spotlight coachmark tour on first run (gated by onboarding_done).
+            // Armed before Show() so MainWindow.Loaded launches it cleanly once layout and auth restore complete.
             var cache = _host.Services.GetRequiredService<CacheService>();
-            if (!cache.OnboardingComplete)
-            {
-                var unlocker = _host.Services.GetRequiredService<UnlockerService>();
-                var installer = _host.Services.GetRequiredService<PluginInstallerService>();
-                // Custom deliberately doesn't count: a first-run user can't meaningfully choose "I'll
-                // manage it myself" before they've been shown what the options are.
-                bool configured =
-                    unlocker.SelectedMode is UnlockerMode.Bst
-                    && installer.IsInstalledLocally();
-                if (configured) cache.OnboardingComplete = true;
-                else main.Onboarding.IsOpen = true;
-            }
+            if (!cache.OnboardingDone)
+                window.EnableFirstRunTour();
+
+            window.Show();
         }
 
         if (url is not null)

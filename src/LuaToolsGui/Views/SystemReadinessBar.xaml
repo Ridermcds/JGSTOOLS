@@ -1,0 +1,348 @@
+<UserControl
+    x:Class="LuaToolsGui.Views.SystemReadinessBar"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    xmlns:vm="clr-namespace:LuaToolsGui.ViewModels"
+    d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
+    mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <!-- Clickable readiness badge pill template with smooth hover highlight -->
+        <Style x:Key="ReadinessPillButton" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="Padding" Value="10,5" />
+            <Setter Property="Background" Value="{DynamicResource CardSurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SubtleBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border
+                            x:Name="PillBorder"
+                            Padding="{TemplateBinding Padding}"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="14">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="PillBorder" Property="Background" Value="{DynamicResource CardSurfaceHoverBrush}" />
+                                <Setter TargetName="PillBorder" Property="Opacity" Value="0.96" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="PillBorder" Property="Opacity" Value="0.82" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Compact "? Tur Interaktif" button style -->
+        <Style x:Key="TourHeaderButton" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Padding" Value="11,5" />
+            <Setter Property="Background" Value="{DynamicResource AccentSoftFillBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentSoftBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border
+                            x:Name="TourBorder"
+                            Padding="{TemplateBinding Padding}"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="14">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TourBorder" Property="Background" Value="#362563EB" />
+                                <Setter TargetName="TourBorder" Property="BorderBrush" Value="#883B82F6" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="TourBorder" Property="Background" Value="#4D2563EB" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Border
+        Padding="14,7"
+        Background="{DynamicResource SidebarBackgroundBrush}"
+        BorderBrush="{DynamicResource SubtleBorderBrush}"
+        BorderThickness="0,0,0,1">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Left: 3 Interactive System Readiness Pills with 1-Click Auto-Fix -->
+            <WrapPanel VerticalAlignment="Center" Orientation="Horizontal">
+
+                <!-- Pill 1: Steam Client -->
+                <Button
+                    x:Name="SteamClientPill"
+                    Command="{Binding Readiness.FixSteamCommand}"
+                    ToolTip="{Binding Readiness.SteamTooltip}">
+                    <Button.Style>
+                        <Style BasedOn="{StaticResource ReadinessPillButton}" TargetType="Button">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Readiness.SteamLevel}" Value="{x:Static vm:ReadinessLevel.Ready}">
+                                    <Setter Property="Background" Value="{DynamicResource StatusSuccessFillBrush}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource StatusSuccessBorderBrush}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Readiness.SteamLevel}" Value="{x:Static vm:ReadinessLevel.Warning}">
+                                    <Setter Property="Background" Value="{DynamicResource StatusWarningFillBrush}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource StatusWarningBorderBrush}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Readiness.SteamLevel}" Value="{x:Static vm:ReadinessLevel.Error}">
+                                    <Setter Property="Background" Value="{DynamicResource StatusDangerFillBrush}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource StatusDangerBorderBrush}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Readiness.SteamLevel}" Value="{x:Static vm:ReadinessLevel.Busy}">
+                                    <Setter Property="Background" Value="{DynamicResource AccentSoftFillBrush}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource AccentSoftBorderBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <StackPanel Orientation="Horizontal">
+                        <ui:ProgressRing
+                            Width="11"
+                            Height="11"
+                            Margin="0,0,6,0"
+                            IsIndeterminate="True"
+                            Visibility="{Binding Readiness.IsFixingSteam, Converter={StaticResource BoolToVis}}" />
+                        <Border
+                            Width="7"
+                            Height="7"
+                            Margin="0,0,6,0"
+                            VerticalAlignment="Center"
+                            CornerRadius="3.5"
+                            Visibility="{Binding Readiness.IsFixingSteam, Converter={StaticResource InverseBoolToVis}}">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="#FBBF24" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Readiness.SteamLevel}" Value="{x:Static vm:ReadinessLevel.Ready}">
+                                            <Setter Property="Background" Value="#22C55E" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Readiness.SteamLevel}" Value="{x:Static vm:ReadinessLevel.Error}">
+                                            <Setter Property="Background" Value="#EF4444" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Readiness.SteamLevel}" Value="{x:Static vm:ReadinessLevel.Busy}">
+                                            <Setter Property="Background" Value="#3B82F6" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                        </Border>
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            FontSize="11.5"
+                            FontWeight="Medium"
+                            Foreground="{DynamicResource TextPrimaryBrush}"
+                            Text="{Binding Readiness.SteamLabel}" />
+                        <Border
+                            Margin="6,0,0,0"
+                            Padding="5,1"
+                            VerticalAlignment="Center"
+                            Background="#26FFFFFF"
+                            CornerRadius="6"
+                            Visibility="{Binding Readiness.SteamActionTag, Converter={StaticResource NullToCollapsed}}">
+                            <TextBlock
+                                FontSize="10"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource TextPrimaryBrush}"
+                                Text="{Binding Readiness.SteamActionTag}" />
+                        </Border>
+                    </StackPanel>
+                </Button>
+
+                <!-- Pill 2: Discord Session -->
+                <Button
+                    x:Name="DiscordSessionPill"
+                    Command="{Binding Readiness.FixDiscordCommand}"
+                    ToolTip="{Binding Readiness.DiscordTooltip}">
+                    <Button.Style>
+                        <Style BasedOn="{StaticResource ReadinessPillButton}" TargetType="Button">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Readiness.DiscordLevel}" Value="{x:Static vm:ReadinessLevel.Ready}">
+                                    <Setter Property="Background" Value="{DynamicResource StatusSuccessFillBrush}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource StatusSuccessBorderBrush}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Readiness.DiscordLevel}" Value="{x:Static vm:ReadinessLevel.Warning}">
+                                    <Setter Property="Background" Value="{DynamicResource StatusWarningFillBrush}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource StatusWarningBorderBrush}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Readiness.DiscordLevel}" Value="{x:Static vm:ReadinessLevel.Busy}">
+                                    <Setter Property="Background" Value="{DynamicResource AccentSoftFillBrush}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource AccentSoftBorderBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <StackPanel Orientation="Horizontal">
+                        <ui:ProgressRing
+                            Width="11"
+                            Height="11"
+                            Margin="0,0,6,0"
+                            IsIndeterminate="True"
+                            Visibility="{Binding Readiness.IsConnectingDiscord, Converter={StaticResource BoolToVis}}" />
+                        <Border
+                            Width="7"
+                            Height="7"
+                            Margin="0,0,6,0"
+                            VerticalAlignment="Center"
+                            CornerRadius="3.5"
+                            Visibility="{Binding Readiness.IsConnectingDiscord, Converter={StaticResource InverseBoolToVis}}">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="#FBBF24" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Readiness.DiscordLevel}" Value="{x:Static vm:ReadinessLevel.Ready}">
+                                            <Setter Property="Background" Value="#22C55E" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Readiness.DiscordLevel}" Value="{x:Static vm:ReadinessLevel.Busy}">
+                                            <Setter Property="Background" Value="#3B82F6" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                        </Border>
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            FontSize="11.5"
+                            FontWeight="Medium"
+                            Foreground="{DynamicResource TextPrimaryBrush}"
+                            Text="{Binding Readiness.DiscordLabel}" />
+                        <Border
+                            Margin="6,0,0,0"
+                            Padding="5,1"
+                            VerticalAlignment="Center"
+                            Background="#26FFFFFF"
+                            CornerRadius="6"
+                            Visibility="{Binding Readiness.DiscordActionTag, Converter={StaticResource NullToCollapsed}}">
+                            <TextBlock
+                                FontSize="10"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource TextPrimaryBrush}"
+                                Text="{Binding Readiness.DiscordActionTag}" />
+                        </Border>
+                    </StackPanel>
+                </Button>
+
+                <!-- Pill 3: Target Folder -->
+                <Button
+                    x:Name="TargetFolderPill"
+                    Command="{Binding Readiness.FixFolderCommand}"
+                    ToolTip="{Binding Readiness.FolderTooltip}">
+                    <Button.Style>
+                        <Style BasedOn="{StaticResource ReadinessPillButton}" TargetType="Button">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Readiness.FolderLevel}" Value="{x:Static vm:ReadinessLevel.Ready}">
+                                    <Setter Property="Background" Value="{DynamicResource StatusSuccessFillBrush}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource StatusSuccessBorderBrush}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Readiness.FolderLevel}" Value="{x:Static vm:ReadinessLevel.Warning}">
+                                    <Setter Property="Background" Value="{DynamicResource StatusWarningFillBrush}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource StatusWarningBorderBrush}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Readiness.FolderLevel}" Value="{x:Static vm:ReadinessLevel.Error}">
+                                    <Setter Property="Background" Value="{DynamicResource StatusDangerFillBrush}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource StatusDangerBorderBrush}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Readiness.FolderLevel}" Value="{x:Static vm:ReadinessLevel.Busy}">
+                                    <Setter Property="Background" Value="{DynamicResource AccentSoftFillBrush}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource AccentSoftBorderBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <StackPanel Orientation="Horizontal">
+                        <ui:ProgressRing
+                            Width="11"
+                            Height="11"
+                            Margin="0,0,6,0"
+                            IsIndeterminate="True"
+                            Visibility="{Binding Readiness.IsFixingFolder, Converter={StaticResource BoolToVis}}" />
+                        <Border
+                            Width="7"
+                            Height="7"
+                            Margin="0,0,6,0"
+                            VerticalAlignment="Center"
+                            CornerRadius="3.5"
+                            Visibility="{Binding Readiness.IsFixingFolder, Converter={StaticResource InverseBoolToVis}}">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="#FBBF24" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Readiness.FolderLevel}" Value="{x:Static vm:ReadinessLevel.Ready}">
+                                            <Setter Property="Background" Value="#22C55E" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Readiness.FolderLevel}" Value="{x:Static vm:ReadinessLevel.Error}">
+                                            <Setter Property="Background" Value="#EF4444" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Readiness.FolderLevel}" Value="{x:Static vm:ReadinessLevel.Busy}">
+                                            <Setter Property="Background" Value="#3B82F6" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                        </Border>
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            FontSize="11.5"
+                            FontWeight="Medium"
+                            Foreground="{DynamicResource TextPrimaryBrush}"
+                            Text="{Binding Readiness.FolderLabel}" />
+                        <Border
+                            Margin="6,0,0,0"
+                            Padding="5,1"
+                            VerticalAlignment="Center"
+                            Background="#26FFFFFF"
+                            CornerRadius="6"
+                            Visibility="{Binding Readiness.FolderActionTag, Converter={StaticResource NullToCollapsed}}">
+                            <TextBlock
+                                FontSize="10"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource TextPrimaryBrush}"
+                                Text="{Binding Readiness.FolderActionTag}" />
+                        </Border>
+                    </StackPanel>
+                </Button>
+            </WrapPanel>
+
+            <!-- Right: Compact "? Tur Interaktif" replay button -->
+            <Button
+                x:Name="InteractiveTourButton"
+                Grid.Column="1"
+                VerticalAlignment="Center"
+                Command="{Binding Tour.StartTourCommand}"
+                Style="{StaticResource TourHeaderButton}"
+                ToolTip="Mulai ulang tur panduan interaktif langkah demi langkah">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontSize="11.5"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource AccentLightTextBrush}"
+                        Text="? Tur Interaktif" />
+                </StackPanel>
+            </Button>
+        </Grid>
+    </Border>
+</UserControl>

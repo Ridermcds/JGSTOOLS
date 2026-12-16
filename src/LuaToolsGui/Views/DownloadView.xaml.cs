@@ -1,11 +1,12 @@
-#if ADMIN_BUILD
 using System.Windows;
+#if ADMIN_BUILD
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using Wpf.Ui.Controls;
 #endif
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Threading;
 using LuaToolsGui.ViewModels;
 
 namespace LuaToolsGui.Views;
@@ -13,6 +14,9 @@ namespace LuaToolsGui.Views;
 public partial class DownloadView : UserControl
 {
     private readonly DownloadViewModel _vm;
+
+    /// <summary>Raised when the page's outer ScrollViewer scrolls so the spotlight overlay stays aligned.</summary>
+    public event Action? ScrollMoved;
 
     public DownloadView(DownloadViewModel viewModel)
     {
@@ -32,6 +36,55 @@ public partial class DownloadView : UserControl
             if (e.PropertyName == nameof(DownloadViewModel.IsRedeemModalOpen) && viewModel.IsRedeemModalOpen)
                 Dispatcher.BeginInvoke(() => ModalRedeemCodeBox.Focus());
         };
+    }
+
+    /// <summary>Scroll the real Game Search input into view and focus it for immediate typing.</summary>
+    public void FocusSearchBox()
+    {
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
+        {
+            GameSearchBox.BringIntoView();
+            GameSearchBox.Focus();
+            Keyboard.Focus(GameSearchBox);
+        });
+    }
+
+    /// <summary>Ensure the active Install / Fetch / Source download control is scrolled into view.</summary>
+    public void BringInstallActionIntoView()
+    {
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
+        {
+            FrameworkElement target = GetPrimaryInstallElement();
+            target.BringIntoView();
+        });
+    }
+
+    /// <summary>Returns the real Search input (plus open autocomplete dropdown so results stay clickable).</summary>
+    public IReadOnlyList<FrameworkElement> GetSearchSpotlightTargets()
+    {
+        if (SearchResultsBorder.IsVisible && SearchResultsBorder.ActualHeight > 0)
+            return [GameSearchBox, SearchResultsBorder];
+        return [GameSearchBox];
+    }
+
+    /// <summary>Returns the active Install / Fetch / Sources / DLC target element for Step 3 of the tour.</summary>
+    public IReadOnlyList<FrameworkElement> GetInstallSpotlightTargets() => [GetPrimaryInstallElement()];
+
+    private FrameworkElement GetPrimaryInstallElement()
+    {
+        if (GenerateDlcButton.IsVisible && GenerateDlcButton.ActualHeight > 0)
+            return GenerateDlcButton;
+        if (SourcesItemsControl.IsVisible && SourcesItemsControl.ActualHeight > 0)
+            return SourcesItemsControl;
+        if (FetchInstallButton.IsVisible && FetchInstallButton.ActualHeight > 0)
+            return FetchInstallButton;
+        return GameSearchBox;
+    }
+
+    private void MainScrollViewer_ScrollChanged(object sender, ScrollChangedEventArgs e)
+    {
+        if (Math.Abs(e.VerticalChange) > 0.1 || Math.Abs(e.HorizontalChange) > 0.1)
+            ScrollMoved?.Invoke();
     }
 
 #if ADMIN_BUILD

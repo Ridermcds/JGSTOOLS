@@ -1,34 +1,143 @@
 using System.Windows;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Threading;
 using LuaToolsGui.Services;
 using LuaToolsGui.ViewModels;
 using LuaToolsGui.Views;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LuaToolsGui;
 
 public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 {
     private readonly SettingsService _settings;
+    private readonly MainViewModel _viewModel;
+    private readonly DownloadView _downloadView;
     private System.Windows.Forms.NotifyIcon? _trayIcon;
     private bool _reallyExiting; // true once the user picks tray "Exit". Lets the close go through
+    private bool _shouldAutoLaunchTour;
 
     public MainWindow(MainViewModel viewModel, IServiceProvider services, SettingsService settings)
     {
         _settings = settings;
+        _viewModel = viewModel;
+        _downloadView = services.GetRequiredService<DownloadView>();
+
         InitializeComponent();
         DataContext = viewModel;
 
         // NavigationView resolves page instances (DownloadView/SettingsView) from DI.
         RootNavigation.SetServiceProvider(services);
 
+        // Spotlight tour target resolver + responsive recalculation on resize, maximize, navigation, and scroll.
+        SpotlightOverlay.ResolveTargets = ResolveSpotlightTargets;
+        SizeChanged += (_, _) => SpotlightOverlay.ScheduleRecalculate(animateCard: false);
+        StateChanged += (_, _) => SpotlightOverlay.ScheduleRecalculate(animateCard: false);
+        RootNavigation.Navigated += (_, _) => SpotlightOverlay.ScheduleRecalculate(animateCard: false);
+        _downloadView.ScrollMoved += () => SpotlightOverlay.ScheduleRecalculate(animateCard: false);
+        PreviewKeyDown += OnWindowPreviewKeyDown;
+
         InitializeTrayIcon();
         Closing += OnWindowClosing;
+        Closed += (_, _) => _viewModel.Readiness.StopMonitoring();
 
         Loaded += async (_, _) =>
         {
             RootNavigation.Navigate(typeof(HomeView));
+            _viewModel.Readiness.StartMonitoring();
             try { await viewModel.InitializeAsync(); }
             catch { /* auth restore failed (e.g. offline). UI still loads as guest */ }
+
+            // Auto-launch the interactive spotlight tour on first run AFTER layout & auth restore complete.
+            if (_shouldAutoLaunchTour)
+            {
+                _shouldAutoLaunchTour = false;
+                await Dispatcher.InvokeAsync(() => viewModel.Tour.StartFirstRunIfNeeded(), DispatcherPriority.Loaded);
+            }
         };
+    }
+
+    /// <summary>Arm first-run interactive spotlight tour auto-launch (called by App on fresh start).</summary>
+    public void EnableFirstRunTour() => _shouldAutoLaunchTour = true;
+
+    /// <summary>Recompute spotlight cutout &amp; tooltip card cleanly after state/navigation changes.</summary>
+    public void RecalculateSpotlight() => SpotlightOverlay.ScheduleRecalculate(animateCard: false);
+
+    /// <summary>Navigate to Add Game and focus the real Game Search input.</summary>
+    public void OpenSearchAndFocus()
+    {
+        RootNavigation.Navigate(typeof(DownloadView));
+        _downloadView.FocusSearchBox();
+        SpotlightOverlay.ScheduleRecalculate(animateCard: false);
+    }
+
+    /// <summary>Ensure the active Install / Fetch button on Add Game is visible in the viewport.</summary>
+    public void BringInstallActionIntoView()
+    {
+        RootNavigation.Navigate(typeof(DownloadView));
+        _downloadView.BringInstallActionIntoView();
+        SpotlightOverlay.ScheduleRecalculate(animateCard: false);
+    }
+
+    /// <summary>Focuses and pulses a glowing border around the real Discord Login button in the sidebar.</summary>
+    public void HighlightAndFocusDiscordLogin()
+    {
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
+        {
+            if (!SidebarDiscordSignInButton.IsVisible) return;
+
+            SidebarDiscordSignInButton.Focus();
+            Keyboard.Focus(SidebarDiscordSignInButton);
+
+            var glowBrush = new SolidColorBrush(Color.FromRgb(0x60, 0xA5, 0xFA));
+            DiscordFocusHalo.BorderBrush = glowBrush;
+
+            var fadeOut = new ColorAnimation(
+                Color.FromArgb(0xFF, 0x60, 0xA5, 0xFA),
+                Color.FromArgb(0x00, 0x60, 0xA5, 0xFA),
+                TimeSpan.FromMilliseconds(1400))
+            {
+                BeginTime = TimeSpan.FromMilliseconds(450),
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+            };
+            glowBrush.BeginAnimation(SolidColorBrush.ColorProperty, fadeOut);
+        });
+    }
+
+    private IReadOnlyList<FrameworkElement> ResolveSpotlightTargets(SpotlightStep step) => step switch
+    {
+        SpotlightStep.DiscordLogin =>
+            SidebarDiscordSignInButton.IsVisible
+                ? [SidebarDiscordSignInPanel]
+                : [ReadinessBar.DiscordPillElement],
+
+        SpotlightStep.GameSearch =>
+            _downloadView.GetSearchSpotlightTargets(),
+
+        SpotlightStep.InstallGame =>
+            _downloadView.GetInstallSpotlightTargets(),
+
+        SpotlightStep.SteamRestartStatus =>
+            RestartSteamNavItem.IsVisible
+                ? [RestartSteamNavItem]
+                : [ReadinessBar.SteamPillElement],
+
+        _ => [],
+    };
+
+    private void OnWindowPreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        // Allow pressing Escape to dismiss the spotlight tour when not actively editing a TextBox.
+        if (e.Key == Key.Escape
+            && _viewModel.Tour.IsOverlayVisible
+            && Keyboard.FocusedElement is not TextBoxBase)
+        {
+            _viewModel.Tour.SkipTourCommand.Execute(null);
+            e.Handled = true;
+        }
     }
 
     // ── System tray ─────────────────────────────────────────────────

@@ -1,5 +1,6 @@
-﻿using System.IO;
+using System.IO;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace LuaToolsGui.Services;
 
@@ -34,6 +35,10 @@ public class CacheData
     // True once the user has seen (and dismissed) the welcome overlay, or the app decided they're
     // already set up. Kept in cache (not settings). It's app bookkeeping, not a user preference.
     public bool OnboardingComplete { get; set; }
+
+    // True once the user has completed or skipped the interactive spotlight coachmark tour.
+    [JsonPropertyName("onboarding_done")]
+    public bool OnboardingDone { get; set; }
 
     // True from the moment a stored "Ost" mode is rewritten to Bst until BST's files are installed over
     // the OST ones. Survives restarts so an offline launch retries.
@@ -228,6 +233,14 @@ public class CacheService
         set { _cache.OnboardingComplete = value; Save(); }
     }
 
+    /// <summary>True once the interactive spotlight coachmark tour has been completed or skipped.
+    /// Persisted under the JSON key <c>onboarding_done</c> so it auto-launches on first run only.</summary>
+    public bool OnboardingDone
+    {
+        get => _cache.OnboardingDone;
+        set { _cache.OnboardingDone = value; Save(); }
+    }
+
     /// <summary>An ex-OST install still needs BST's files. See UnlockerService.MigrateLegacyOstAsync.</summary>
     public bool OstMigrationPending
     {
@@ -263,6 +276,7 @@ public class CacheService
             && _cache.HardwareAppIdsFetchedAtMs == 0
             && _cache.LoadedAppIds.Count == 0
             && !_cache.OnboardingComplete
+            && !_cache.OnboardingDone
             && !_cache.OstMigrationPending
             && _cache.DownloadHistory.Count == 0
             && _cache.DepotDownloaderVersion is null

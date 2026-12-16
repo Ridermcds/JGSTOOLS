@@ -42,26 +42,28 @@
             </ui:TitleBar>
         </Border>
 
-        <Grid Grid.Row="1">
-            <!-- App content (nav rail + toasts). Blurred while the first-run welcome overlay is open. -->
+        <Grid x:Name="WindowBodyRoot" Grid.Row="1">
+            <!-- App content: header readiness pills + live guidance banner + nav rail + toasts -->
             <Grid x:Name="AppContent">
-                <Grid.Style>
-                    <Style TargetType="Grid">
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding Onboarding.IsOpen}" Value="True">
-                                <Setter Property="Effect">
-                                    <Setter.Value>
-                                        <BlurEffect KernelType="Gaussian" Radius="28" RenderingBias="Performance" />
-                                    </Setter.Value>
-                                </Setter>
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </Grid.Style>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- Header Bar: Interactive System Readiness Pills (Steam Client, Discord Session, Target Folder) + "? Tur Interaktif" -->
+                <views:SystemReadinessBar x:Name="ReadinessBar" Grid.Row="0" />
+
+                <!-- Dynamic Contextual Action Banner (Live Guided Flow + 4-Step Progress Timeline) -->
+                <views:ContextualActionBanner
+                    x:Name="GuidanceBanner"
+                    Grid.Row="1"
+                    DataContext="{Binding Guidance}" />
 
                 <!-- Fluent nav rail. Selection/highlight + page hosting are handled by the control. -->
                 <ui:NavigationView
                     x:Name="RootNavigation"
+                    Grid.Row="2"
                     Background="{DynamicResource AppBackgroundBrush}"
                     IsBackButtonVisible="Collapsed"
                     IsPaneToggleVisible="False"
@@ -106,10 +108,45 @@
                     </ui:NavigationView.MenuItems>
 
                     <ui:NavigationView.FooterMenuItems>
-                        <ui:NavigationViewItem Content="{x:Static res:Strings.Nav_RestartSteam}" Click="RestartSteam_Click">
+                        <ui:NavigationViewItem
+                            x:Name="RestartSteamNavItem"
+                            Click="RestartSteam_Click"
+                            ToolTip="{Binding Readiness.SteamTooltip}">
                             <ui:NavigationViewItem.Icon>
                                 <ui:SymbolIcon Symbol="ArrowClockwise24" />
                             </ui:NavigationViewItem.Icon>
+                            <ui:NavigationViewItem.Content>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        Text="{x:Static res:Strings.Nav_RestartSteam}"
+                                        TextTrimming="CharacterEllipsis" />
+                                    <!-- Live Steam status indicator dot right on Restart Steam -->
+                                    <Border
+                                        Width="8"
+                                        Height="8"
+                                        Margin="8,0,0,0"
+                                        VerticalAlignment="Center"
+                                        CornerRadius="4">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="#FBBF24" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Readiness.SteamLevel}" Value="{x:Static vm:ReadinessLevel.Ready}">
+                                                        <Setter Property="Background" Value="#22C55E" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Readiness.SteamLevel}" Value="{x:Static vm:ReadinessLevel.Error}">
+                                                        <Setter Property="Background" Value="#EF4444" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Readiness.SteamLevel}" Value="{x:Static vm:ReadinessLevel.Busy}">
+                                                        <Setter Property="Background" Value="#3B82F6" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                    </Border>
+                                </StackPanel>
+                            </ui:NavigationViewItem.Content>
                         </ui:NavigationViewItem>
                         <ui:NavigationViewItem Content="{x:Static res:Strings.Nav_Downloads}" TargetPageType="{x:Type views:DownloadsView}">
                             <ui:NavigationViewItem.Icon>
@@ -126,39 +163,47 @@
                     <!-- Guest sign-in CTA + sleek branding footer badge at the very bottom of the pane -->
                     <ui:NavigationView.PaneFooter>
                         <StackPanel>
-                            <StackPanel
-                                Margin="10,4,10,8"
+                            <Border
+                                x:Name="DiscordFocusHalo"
+                                Margin="8,2,8,6"
+                                Padding="2"
+                                BorderBrush="Transparent"
+                                BorderThickness="2"
+                                CornerRadius="10"
                                 Visibility="{Binding IsGuest, Converter={StaticResource BoolToVis}}">
-                                <ui:Button
-                                    HorizontalAlignment="Stretch"
-                                    Appearance="Primary"
-                                    Command="{Binding SignInCommand}"
-                                    Content="{x:Static res:Strings.Nav_SignInDiscord}"
-                                    Icon="{ui:SymbolIcon Person24}"
-                                    Visibility="{Binding IsSigningIn, Converter={StaticResource InverseBoolToVis}}" />
-                                <StackPanel
-                                    HorizontalAlignment="Center"
-                                    Orientation="Horizontal"
-                                    Visibility="{Binding IsSigningIn, Converter={StaticResource BoolToVis}}">
-                                    <ui:ProgressRing
-                                        Width="16"
-                                        Height="16"
-                                        IsIndeterminate="True" />
+                                <StackPanel x:Name="SidebarDiscordSignInPanel">
+                                    <ui:Button
+                                        x:Name="SidebarDiscordSignInButton"
+                                        HorizontalAlignment="Stretch"
+                                        Appearance="Primary"
+                                        Command="{Binding SignInCommand}"
+                                        Content="{x:Static res:Strings.Nav_SignInDiscord}"
+                                        Icon="{ui:SymbolIcon Person24}"
+                                        Visibility="{Binding IsSigningIn, Converter={StaticResource InverseBoolToVis}}" />
+                                    <StackPanel
+                                        HorizontalAlignment="Center"
+                                        Orientation="Horizontal"
+                                        Visibility="{Binding IsSigningIn, Converter={StaticResource BoolToVis}}">
+                                        <ui:ProgressRing
+                                            Width="16"
+                                            Height="16"
+                                            IsIndeterminate="True" />
+                                        <TextBlock
+                                            Margin="8,0,0,0"
+                                            VerticalAlignment="Center"
+                                            FontSize="11.5"
+                                            Foreground="{DynamicResource TextSecondaryBrush}"
+                                            Text="{x:Static res:Strings.Nav_WaitingForBrowser}" />
+                                    </StackPanel>
                                     <TextBlock
-                                        Margin="8,0,0,0"
-                                        VerticalAlignment="Center"
+                                        Margin="2,8,0,0"
                                         FontSize="11.5"
-                                        Foreground="{DynamicResource TextSecondaryBrush}"
-                                        Text="{x:Static res:Strings.Nav_WaitingForBrowser}" />
+                                        Foreground="{DynamicResource StatusDangerTextBrush}"
+                                        Text="{Binding SignInError}"
+                                        TextWrapping="Wrap"
+                                        Visibility="{Binding SignInError, Converter={StaticResource NullToCollapsed}}" />
                                 </StackPanel>
-                                <TextBlock
-                                    Margin="2,8,0,0"
-                                    FontSize="11.5"
-                                    Foreground="{DynamicResource StatusDangerTextBrush}"
-                                    Text="{Binding SignInError}"
-                                    TextWrapping="Wrap"
-                                    Visibility="{Binding SignInError, Converter={StaticResource NullToCollapsed}}" />
-                            </StackPanel>
+                            </Border>
 
                             <!-- Sleek Sidebar Attribution Badge -->
                             <Border
@@ -207,15 +252,17 @@
                 <!-- Bottom-right toasts (attached to ToastService in App.OnStartup). -->
                 <ui:SnackbarPresenter
                     x:Name="RootSnackbar"
+                    Grid.Row="0"
+                    Grid.RowSpan="3"
                     Margin="0,0,24,18"
                     HorizontalAlignment="Right"
                     VerticalAlignment="Bottom" />
             </Grid>
 
-            <!-- First-run welcome overlay (last child = top Z-order; covers the nav + page area). -->
-            <views:OnboardingView
-                DataContext="{Binding Onboarding}"
-                Visibility="{Binding IsOpen, Converter={StaticResource BoolToVis}}" />
+            <!-- Interactive Spotlight Coachmark Tour Overlay (top Z-order over Header + Workspace; cutout is click-through). -->
+            <views:SpotlightTourOverlay
+                x:Name="SpotlightOverlay"
+                DataContext="{Binding Tour}" />
         </Grid>
     </Grid>
 </ui:FluentWindow>

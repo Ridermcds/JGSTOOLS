@@ -368,7 +368,7 @@ public partial class SettingsViewModel : ObservableObject
         _selectedDnsMode = DnsModeOptions.FirstOrDefault(o => o.Tag == settings.DnsMode) ?? DnsModeOptions[0];
     }
 
-    private void RefreshSteam()
+    public void RefreshSteam()
     {
         string? path = _steam.EffectivePath;
         IsSteamOverridden = _steam.IsOverridden;
