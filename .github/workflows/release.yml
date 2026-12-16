@@ -56,6 +56,18 @@ jobs:
           $anonKey = if ($env:SUPABASE_ANON_KEY) { $env:SUPABASE_ANON_KEY.Trim() } else { "" }
           $secretKey = if ($env:SUPABASE_SERVICE_ROLE_KEY) { $env:SUPABASE_SERVICE_ROLE_KEY.Trim() } else { "" }
 
+          # Alignment-independent exact byte search (finds UTF-8 and UTF-16LE at both even and odd byte offsets).
+          $latin1 = [System.Text.Encoding]::Latin1
+          function Test-BinaryContains([string]$haystackLatin1, [string]$needle) {
+            foreach ($enc in @([System.Text.Encoding]::UTF8, [System.Text.Encoding]::Unicode)) {
+              $pat = $latin1.GetString($enc.GetBytes($needle))
+              if ($haystackLatin1.IndexOf($pat, [System.StringComparison]::Ordinal) -ge 0) {
+                return $true
+              }
+            }
+            return $false
+          }
+
           # 1. Customer build (zero admin UI/hashes/keygen/secret key)
           Remove-Item src/LuaToolsGui/obj, src/LuaToolsGui/bin -Recurse -Force -ErrorAction SilentlyContinue
           $customerArgs = @(
@@ -73,16 +85,14 @@ jobs:
           if ($custFiles.Count -ne 1 -or $custFiles[0].Name -ne "ProjectBUnlocker.exe") {
             throw "Expected only ProjectBUnlocker.exe in customer publish dir, found: $($custFiles.Name -join ', ')"
           }
-          $custBytes = [System.IO.File]::ReadAllBytes("$pubDir/ProjectBUnlocker.exe")
-          $custUtf8 = [System.Text.Encoding]::UTF8.GetString($custBytes)
-          $custUtf16 = [System.Text.Encoding]::Unicode.GetString($custBytes)
-          if ($custUtf8.Contains("sb_secret_") -or $custUtf16.Contains("sb_secret_")) {
+          $custRaw = $latin1.GetString([System.IO.File]::ReadAllBytes("$pubDir/ProjectBUnlocker.exe"))
+          if (Test-BinaryContains $custRaw "sb_secret_") {
             throw "SECURITY ERROR: Customer executable contains sb_secret_ key!"
           }
-          if ($url -and -not ($custUtf8.Contains($url) -or $custUtf16.Contains($url))) {
+          if ($url -and -not (Test-BinaryContains $custRaw $url)) {
             throw "CONFIG ERROR: Customer executable is missing compiled SupabaseUrl!"
           }
-          if ($anonKey -and -not ($custUtf8.Contains($anonKey) -or $custUtf16.Contains($anonKey))) {
+          if ($anonKey -and -not (Test-BinaryContains $custRaw $anonKey)) {
             throw "CONFIG ERROR: Customer executable is missing compiled SupabaseAnonKey!"
           }
           Compress-Archive -Path "$pubDir/ProjectBUnlocker.exe" -DestinationPath "ProjectBUnlocker-Customer.zip" -CompressionLevel Optimal -Force
@@ -106,13 +116,14 @@ jobs:
           if ($adminFiles.Count -ne 1 -or $adminFiles[0].Name -ne "ProjectBUnlocker-Admin.exe") {
             throw "Expected only ProjectBUnlocker-Admin.exe in admin publish dir, found: $($adminFiles.Name -join ', ')"
           }
-          $adminBytes = [System.IO.File]::ReadAllBytes("$pubDir/ProjectBUnlocker-Admin.exe")
-          $adminUtf8 = [System.Text.Encoding]::UTF8.GetString($adminBytes)
-          $adminUtf16 = [System.Text.Encoding]::Unicode.GetString($adminBytes)
-          if ($url -and -not ($adminUtf8.Contains($url) -or $adminUtf16.Contains($url))) {
+          $adminRaw = $latin1.GetString([System.IO.File]::ReadAllBytes("$pubDir/ProjectBUnlocker-Admin.exe"))
+          if ($url -and -not (Test-BinaryContains $adminRaw $url)) {
             throw "CONFIG ERROR: Admin executable is missing compiled SupabaseUrl!"
           }
-          if ($secretKey -and -not ($adminUtf8.Contains($secretKey) -or $adminUtf16.Contains($secretKey))) {
+          if ($anonKey -and -not (Test-BinaryContains $adminRaw $anonKey)) {
+            throw "CONFIG ERROR: Admin executable is missing compiled SupabaseAnonKey!"
+          }
+          if ($secretKey -and -not (Test-BinaryContains $adminRaw $secretKey)) {
             throw "CONFIG ERROR: Admin executable is missing compiled SupabaseSecretKey!"
           }
           Compress-Archive -Path "$pubDir/ProjectBUnlocker-Admin.exe" -DestinationPath "ProjectBUnlocker-Admin.zip" -CompressionLevel Optimal -Force
