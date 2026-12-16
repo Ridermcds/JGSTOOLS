@@ -38,31 +38,87 @@ jobs:
 
       - name: Publish single-file Customer and Admin executables
         shell: pwsh
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: |
           $v = $env:RELEASE_VERSION.TrimStart('v')
           $pubDir = "src/LuaToolsGui/bin/Release/net8.0-windows/win-x64/publish"
+          $secretsFile = "src/LuaToolsGui/AppConfig.Secrets.cs"
+          $hasPublicSecrets = (-not [string]::IsNullOrWhiteSpace($env:SUPABASE_URL)) -and (-not [string]::IsNullOrWhiteSpace($env:SUPABASE_PUBLISHABLE_KEY))
 
-          # 1. Customer build (zero admin UI/hashes/keygen)
-          Remove-Item src/LuaToolsGui/obj, src/LuaToolsGui/bin -Recurse -Force -ErrorAction SilentlyContinue
-          dotnet publish src/LuaToolsGui/LuaToolsGui.csproj -c Release -r win-x64 --no-self-contained -p:SelfContained=false -p:Version=$v
-          if ($LASTEXITCODE -ne 0) { throw "Customer publish failed ($LASTEXITCODE)" }
-          $custFiles = Get-ChildItem -Path $pubDir -Force
-          if ($custFiles.Count -ne 1 -or $custFiles[0].Name -ne "ProjectBUnlocker.exe") {
-            throw "Expected only ProjectBUnlocker.exe in customer publish dir, found: $($custFiles.Name -join ', ')"
+          function Escape-CsString([string]$s) {
+            return $s.Replace('\', '\\').Replace('"', '\"')
           }
-          Compress-Archive -Path "$pubDir/ProjectBUnlocker.exe" -DestinationPath "ProjectBUnlocker-Customer.zip" -CompressionLevel Optimal -Force
 
-          # 2. Admin build (ADMIN_BUILD enabled)
-          Remove-Item src/LuaToolsGui/obj, src/LuaToolsGui/bin -Recurse -Force -ErrorAction SilentlyContinue
-          dotnet publish src/LuaToolsGui/LuaToolsGui.csproj -c Release -r win-x64 --no-self-contained -p:SelfContained=false -p:DefineConstants=ADMIN_BUILD -p:Version=$v
-          if ($LASTEXITCODE -ne 0) { throw "Admin publish failed ($LASTEXITCODE)" }
-          $adminFiles = Get-ChildItem -Path $pubDir -Force
-          if ($adminFiles.Count -ne 1 -or $adminFiles[0].Name -ne "ProjectBUnlocker-Admin.exe") {
-            throw "Expected only ProjectBUnlocker-Admin.exe in admin publish dir, found: $($adminFiles.Name -join ', ')"
+          try {
+            # 1. Customer build (zero admin UI/hashes/keygen/secret key)
+            if ($hasPublicSecrets) {
+              $u = Escape-CsString $env:SUPABASE_URL.Trim()
+              $p = Escape-CsString $env:SUPABASE_PUBLISHABLE_KEY.Trim()
+              $customerSecrets = @(
+                'namespace LuaToolsGui;'
+                ''
+                'public static partial class AppConfig'
+                '{'
+                "    public const string SupabaseUrl = `"$u`";"
+                "    public const string SupabasePublishableKey = `"$p`";"
+                '}'
+              )
+              Set-Content -Path $secretsFile -Value ($customerSecrets -join "`n") -Encoding UTF8
+            }
+
+            Remove-Item src/LuaToolsGui/obj, src/LuaToolsGui/bin -Recurse -Force -ErrorAction SilentlyContinue
+            dotnet publish src/LuaToolsGui/LuaToolsGui.csproj -c Release -r win-x64 --no-self-contained -p:SelfContained=false -p:Version=$v
+            if ($LASTEXITCODE -ne 0) { throw "Customer publish failed ($LASTEXITCODE)" }
+            $custFiles = Get-ChildItem -Path $pubDir -Force
+            if ($custFiles.Count -ne 1 -or $custFiles[0].Name -ne "ProjectBUnlocker.exe") {
+              throw "Expected only ProjectBUnlocker.exe in customer publish dir, found: $($custFiles.Name -join ', ')"
+            }
+            $custBytes = [System.IO.File]::ReadAllBytes("$pubDir/ProjectBUnlocker.exe")
+            $custUtf8 = [System.Text.Encoding]::UTF8.GetString($custBytes)
+            $custUtf16 = [System.Text.Encoding]::Unicode.GetString($custBytes)
+            if ($custUtf8.Contains("sb_secret_") -or $custUtf16.Contains("sb_secret_")) {
+              throw "SECURITY ERROR: Customer executable contains sb_secret_ key!"
+            }
+            Compress-Archive -Path "$pubDir/ProjectBUnlocker.exe" -DestinationPath "ProjectBUnlocker-Customer.zip" -CompressionLevel Optimal -Force
+
+            # 2. Admin build (ADMIN_BUILD enabled + optional Supabase secret key)
+            if ($hasPublicSecrets) {
+              $u = Escape-CsString $env:SUPABASE_URL.Trim()
+              $p = Escape-CsString $env:SUPABASE_PUBLISHABLE_KEY.Trim()
+              $s = if (-not [string]::IsNullOrWhiteSpace($env:SUPABASE_SECRET_KEY)) { Escape-CsString $env:SUPABASE_SECRET_KEY.Trim() } else { "YOUR_SUPABASE_SECRET_KEY" }
+              $adminSecrets = @(
+                'namespace LuaToolsGui;'
+                ''
+                'public static partial class AppConfig'
+                '{'
+                "    public const string SupabaseUrl = `"$u`";"
+                "    public const string SupabasePublishableKey = `"$p`";"
+                ''
+                '#if ADMIN_BUILD'
+                "    public const string SupabaseSecretKey = `"$s`";"
+                '#endif'
+                '}'
+              )
+              Set-Content -Path $secretsFile -Value ($adminSecrets -join "`n") -Encoding UTF8
+            }
+
+            Remove-Item src/LuaToolsGui/obj, src/LuaToolsGui/bin -Recurse -Force -ErrorAction SilentlyContinue
+            dotnet publish src/LuaToolsGui/LuaToolsGui.csproj -c Release -r win-x64 --no-self-contained -p:SelfContained=false -p:DefineConstants=ADMIN_BUILD -p:Version=$v
+            if ($LASTEXITCODE -ne 0) { throw "Admin publish failed ($LASTEXITCODE)" }
+            $adminFiles = Get-ChildItem -Path $pubDir -Force
+            if ($adminFiles.Count -ne 1 -or $adminFiles[0].Name -ne "ProjectBUnlocker-Admin.exe") {
+              throw "Expected only ProjectBUnlocker-Admin.exe in admin publish dir, found: $($adminFiles.Name -join ', ')"
+            }
+            Compress-Archive -Path "$pubDir/ProjectBUnlocker-Admin.exe" -DestinationPath "ProjectBUnlocker-Admin.zip" -CompressionLevel Optimal -Force
+
+            Get-Item "ProjectBUnlocker-Customer.zip", "ProjectBUnlocker-Admin.zip" | Format-Table Name, Length
           }
-          Compress-Archive -Path "$pubDir/ProjectBUnlocker-Admin.exe" -DestinationPath "ProjectBUnlocker-Admin.zip" -CompressionLevel Optimal -Force
-
-          Get-Item "ProjectBUnlocker-Customer.zip", "ProjectBUnlocker-Admin.zip" | Format-Table Name, Length
+          finally {
+            Remove-Item $secretsFile -Force -ErrorAction SilentlyContinue
+          }
 
       - name: Create or update GitHub Release
         shell: pwsh

@@ -63,12 +63,16 @@ public sealed class OnlineRedeemService
 #endif
     }
 
-    /// <summary>True when a valid Supabase URL and Publishable Key are configured.</summary>
-    public bool IsConfigured => IsValidUrl(_supabaseUrl) && IsValidKey(_supabasePublishableKey);
+    /// <summary>True when a valid Supabase URL and Publishable/Anon Key are configured.</summary>
+    public bool IsConfigured =>
+        IsValidUrl(_supabaseUrl) && IsValidPublicKey(_supabasePublishableKey);
 
 #if ADMIN_BUILD
     /// <summary>True when a valid Supabase URL and Admin Secret Key are configured.</summary>
-    public bool IsAdminConfigured => IsValidUrl(_supabaseUrl) && IsValidKey(_supabaseSecretKey);
+    public bool IsAdminConfigured =>
+        IsValidUrl(_supabaseUrl)
+        && IsValidKey(_supabaseSecretKey)
+        && !_supabaseSecretKey.StartsWith("sb_publishable_", StringComparison.OrdinalIgnoreCase);
 #endif
 
     /// <summary>
@@ -215,9 +219,15 @@ public sealed class OnlineRedeemService
             req.Headers.TryAddWithoutValidation("Prefer", "return=minimal");
 
             using var resp = await _http.SendAsync(req, ct);
-            return resp.IsSuccessStatusCode
-                ? (true, "Revoked on Supabase.")
-                : (false, $"Supabase revoke failed (HTTP {(int)resp.StatusCode}).");
+            if (!resp.IsSuccessStatusCode)
+            {
+                string detail = await resp.Content.ReadAsStringAsync(ct);
+                return (false, string.IsNullOrWhiteSpace(detail)
+                    ? $"Supabase revoke failed (HTTP {(int)resp.StatusCode})."
+                    : $"Supabase revoke failed (HTTP {(int)resp.StatusCode}): {detail}");
+            }
+
+            return (true, "Revoked on Supabase.");
         }
         catch (Exception ex)
         {
@@ -294,14 +304,20 @@ public sealed class OnlineRedeemService
     /// <summary>
     /// Apply Supabase authentication headers:
     /// - Opaque Supabase keys (<c>sb_*</c>) MUST be sent ONLY in the <c>apikey</c> header
-    ///   (sending them in <c>Authorization: Bearer</c> fails with HTTP 401).
+    ///   (sending them in <c>Authorization: Bearer</c> fails with HTTP 401 JWT rejection).
     /// - Legacy JWT keys (<c>eyJ*</c>) include both <c>apikey</c> and <c>Authorization: Bearer</c>.
     /// </summary>
     internal static void ApplySupabaseAuthHeaders(HttpRequestMessage req, string apiKey)
     {
+        req.Headers.Remove("apikey");
         req.Headers.TryAddWithoutValidation("apikey", apiKey);
-        if (!apiKey.StartsWith("sb_", StringComparison.OrdinalIgnoreCase) &&
-            apiKey.StartsWith("eyJ", StringComparison.Ordinal))
+
+        if (apiKey.StartsWith("sb_", StringComparison.OrdinalIgnoreCase))
+        {
+            // Explicitly ensure no Authorization header is attached for opaque sb_publishable_ / sb_secret_ keys.
+            req.Headers.Authorization = null;
+        }
+        else if (apiKey.StartsWith("eyJ", StringComparison.Ordinal))
         {
             req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
         }
@@ -333,6 +349,13 @@ public sealed class OnlineRedeemService
     private static bool IsValidKey(string key) =>
         !string.IsNullOrWhiteSpace(key)
         && !key.StartsWith("YOUR_", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Rejects non-publishable opaque <c>sb_*</c> keys in the Customer publishable key slot without
+    /// embedding any secret-key prefix literal in the Customer binary.</summary>
+    private static bool IsValidPublicKey(string key) =>
+        IsValidKey(key)
+        && (!key.StartsWith("sb_", StringComparison.OrdinalIgnoreCase)
+            || key.StartsWith("sb_publishable_", StringComparison.OrdinalIgnoreCase));
 
     private static string? ReadString(JsonElement obj, string propertyName)
     {
@@ -375,8 +398,5 @@ public sealed class OnlineRedeemService
         return null;
     }
 
-    private static HttpClient CreateDefaultClient() => new()
-    {
-        Timeout = TimeSpan.FromSeconds(15),
-    };
+    private static HttpClient CreateDefaultClient() => AppHttp.Create(TimeSpan.FromSeconds(15));
 }

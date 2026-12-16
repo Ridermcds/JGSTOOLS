@@ -112,6 +112,7 @@ public sealed class AccessControlServiceTests : IDisposable
         Assert.Null(reqPub.Headers.Authorization);
 
         using var reqSecret = new HttpRequestMessage(HttpMethod.Post, "https://example.supabase.co/rest/v1/redeem_keys");
+        reqSecret.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", "stale");
         OnlineRedeemService.ApplySupabaseAuthHeaders(reqSecret, "sb_secret_test456");
         Assert.Equal("sb_secret_test456", Assert.Single(reqSecret.Headers.GetValues("apikey")));
         Assert.Null(reqSecret.Headers.Authorization);
@@ -126,7 +127,7 @@ public sealed class AccessControlServiceTests : IDisposable
     }
 
     [Fact]
-    public void OnlineRedeemService_PlaceholderCredentials_ReportNotConfigured()
+    public void OnlineRedeemService_PlaceholderOrMismatchedRoleKeys_ReportNotConfigured()
     {
         var hwid = new HardwareIdService("PLACEHOLDER-PC");
         var svc = CreateOfflineOnlineService(hwid);
@@ -134,6 +135,17 @@ public sealed class AccessControlServiceTests : IDisposable
 
         var blank = new OnlineRedeemService(hwid, new HttpClient(), "", "");
         Assert.False(blank.IsConfigured);
+
+        // A secret key must never be accepted in the customer publishable slot.
+        var secretInPublicSlot = new OnlineRedeemService(hwid, new HttpClient(), "https://example.supabase.co", "sb_secret_wrong_slot");
+        Assert.False(secretInPublicSlot.IsConfigured);
+
+#if ADMIN_BUILD
+        // A publishable key must never be accepted in the admin secret slot.
+        var pubInAdminSlot = new OnlineRedeemService(hwid, new HttpClient(), "https://example.supabase.co", "sb_publishable_ok", "sb_publishable_wrong_slot");
+        Assert.True(pubInAdminSlot.IsConfigured);
+        Assert.False(pubInAdminSlot.IsAdminConfigured);
+#endif
     }
 
     [Fact]

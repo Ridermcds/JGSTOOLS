@@ -42,6 +42,8 @@ build-release.ps1
 
 # Local Supabase credentials and compiled single-file builds (never commit)
 src/LuaToolsGui/AppConfig.Secrets.cs
+Directory.Build.user.props
+.env.build
 dist/
 
 # Never commit
