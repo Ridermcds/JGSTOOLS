@@ -48,8 +48,16 @@ import { FixesView } from "./views/FixesView";
 import { HomeView } from "./views/HomeView";
 import { MyGamesView } from "./views/MyGamesView";
 import { PluginView } from "./views/PluginView";
-import { AddGameView, AdminView } from "./views/ScaffoldViews";
+import { AddGameView } from "./views/ScaffoldViews";
 import { SettingsView } from "./views/SettingsView";
+
+/**
+ * Compile-time Admin bundle flag. Vite statically replaces `import.meta.env.VITE_ADMIN_BUILD`,
+ * so in Client builds (`VITE_ADMIN_BUILD=0`) the lazy import below is dead code and the
+ * Admin Panel chunk is never emitted into `dist/`.
+ */
+const IS_ADMIN_BUNDLE = import.meta.env.VITE_ADMIN_BUILD === "1";
+const AdminPanel = IS_ADMIN_BUNDLE ? React.lazy(() => import("./pages/AdminPanel")) : null;
 
 const STORAGE_REDUCED_TRANSPARENCY = "jgs_reduced_transparency";
 const STORAGE_DISMISSED_ANNOUNCEMENTS = "jgs_dismissed_announcement_ids";
@@ -758,9 +766,20 @@ export const App: React.FC = () => {
                     onToast={pushToast}
                   />
                 )}
-                {activeTab === "admin" && snapshot.is_admin_build && (
-                  <AdminView onToast={pushToast} />
-                )}
+                {activeTab === "admin" &&
+                  IS_ADMIN_BUNDLE &&
+                  snapshot.is_admin_build === true &&
+                  AdminPanel && (
+                    <React.Suspense
+                      fallback={
+                        <div className="liquid-card rounded-[20px] p-6 text-sm text-white/60">
+                          Memuat Panel Admin…
+                        </div>
+                      }
+                    >
+                      <AdminPanel onToast={pushToast} />
+                    </React.Suspense>
+                  )}
               </motion.div>
             </AnimatePresence>
           </main>
