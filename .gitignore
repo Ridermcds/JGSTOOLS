@@ -43,10 +43,16 @@ build-release.ps1
 # Local Supabase credentials and compiled single-file builds (never commit)
 src/LuaToolsGui/AppConfig.Secrets.cs
 src/LuaToolsGui/SupabaseSecrets.local.cs
+**/secrets.local.rs
 Directory.Build.user.props
 .env.build
 dist/
 ProjectBUnlocker-*.zip
+
+# Tauri v2 build artifacts
+jgs-tauri/node_modules/
+jgs-tauri/dist/
+jgs-tauri/src-tauri/target/
 
 # Never commit
 *.lnk
