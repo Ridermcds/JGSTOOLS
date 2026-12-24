@@ -1,0 +1,430 @@
+/* ============================================================================
+ * Joshua Gaming Shop — Pure CSS + SVG Cinematic Startup Splash Screen
+ * GPU-accelerated transform / opacity keyframes only (~2.25s total).
+ * ============================================================================ */
+
+.jgs-splash-root {
+  --jgs-icon-size: 108px;
+  --jgs-gap: 24px;
+  --jgs-wordmark-w: 212px;
+  --jgs-icon-start-x: calc((var(--jgs-gap) + var(--jgs-wordmark-w)) / 2);
+
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  border-radius: inherit;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  background:
+    radial-gradient(
+      ellipse 68% 58% at 50% 48%,
+      rgba(144, 85, 255, 0.16) 0%,
+      rgba(108, 48, 224, 0.06) 38%,
+      rgba(9, 9, 14, 0) 72%
+    ),
+    radial-gradient(
+      ellipse 100% 100% at 50% 50%,
+      rgba(9, 9, 14, 0) 45%,
+      rgba(3, 3, 7, 0.78) 100%
+    ),
+    #09090e;
+  will-change: transform, opacity;
+  animation: jgs-splash-exit 450ms cubic-bezier(0.4, 0, 0.2, 1) 1800ms forwards;
+}
+
+.jgs-splash-root.is-skipping {
+  animation: none;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale3d(1.02, 1.02, 1);
+  transition:
+    opacity 110ms ease-out,
+    transform 110ms ease-out;
+}
+
+/* Lockup container */
+.jgs-splash-lockup {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--jgs-gap);
+  padding: 8px;
+}
+
+/* Stage 2: Shockwave rings anchored dead-center at the D-pad lock-in position */
+.jgs-splash-shockwave-anchor {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--jgs-icon-size);
+  height: var(--jgs-icon-size);
+  transform: translate3d(-50%, -50%, 0);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.jgs-splash-shockwave {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid rgba(168, 122, 255, 0.85);
+  box-shadow:
+    0 0 22px rgba(144, 85, 255, 0.6),
+    inset 0 0 12px rgba(196, 168, 255, 0.4);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: jgs-shockwave-pulse 260ms cubic-bezier(0.16, 1, 0.3, 1) 450ms both;
+}
+
+.jgs-splash-shockwave-outer {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1px solid rgba(144, 85, 255, 0.45);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: jgs-shockwave-outer 300ms cubic-bezier(0.16, 1, 0.3, 1) 480ms both;
+}
+
+/* Stage 3: D-Pad slides smoothly from centered to left-aligned lockup position */
+.jgs-splash-icon-stage {
+  position: relative;
+  width: var(--jgs-icon-size);
+  height: var(--jgs-icon-size);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+  animation: jgs-icon-slide 600ms cubic-bezier(0.22, 1, 0.36, 1) 580ms both;
+}
+
+/* Radial violet glow burst behind the D-pad on lock-in */
+.jgs-splash-glow-pulse {
+  position: absolute;
+  inset: -34px;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(168, 118, 255, 0.72) 0%,
+    rgba(144, 85, 255, 0.32) 42%,
+    rgba(144, 85, 255, 0) 72%
+  );
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: jgs-glow-burst 240ms cubic-bezier(0.22, 1, 0.36, 1) 450ms both;
+}
+
+/* Lock-in micro-punch wrapper */
+.jgs-dpad-punch {
+  position: relative;
+  z-index: 1;
+  width: var(--jgs-icon-size);
+  height: var(--jgs-icon-size);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+  animation: jgs-lockin-punch 200ms cubic-bezier(0.22, 1, 0.36, 1) 450ms both;
+}
+
+/* Static purple drop-shadow glow (never animated) */
+.jgs-dpad-svg {
+  overflow: visible;
+  filter:
+    drop-shadow(0 0 14px rgba(144, 85, 255, 0.45))
+    drop-shadow(0 0 28px rgba(144, 85, 255, 0.2));
+}
+
+/* Stage 1: 4 D-pad pieces fly inward simultaneously */
+.jgs-dpad-top,
+.jgs-dpad-right,
+.jgs-dpad-bottom,
+.jgs-dpad-left {
+  will-change: transform, opacity;
+}
+
+.jgs-dpad-top {
+  animation: jgs-piece-top 450ms cubic-bezier(0.22, 1.28, 0.36, 1) 0ms both;
+}
+
+.jgs-dpad-bottom {
+  animation: jgs-piece-bottom 450ms cubic-bezier(0.22, 1.28, 0.36, 1) 0ms both;
+}
+
+.jgs-dpad-left {
+  animation: jgs-piece-left 450ms cubic-bezier(0.22, 1.28, 0.36, 1) 0ms both;
+}
+
+.jgs-dpad-right {
+  animation: jgs-piece-right 450ms cubic-bezier(0.22, 1.28, 0.36, 1) 0ms both;
+}
+
+/* Clipped SVG specular glint at Stage 4 */
+.jgs-dpad-svg-sheen {
+  will-change: transform;
+  animation: jgs-svg-sheen-sweep 340ms cubic-bezier(0.4, 0, 0.2, 1) 1250ms both;
+}
+
+/* Stage 3: 3-Line Stacked Wordmark reveal */
+.jgs-splash-wordmark {
+  width: var(--jgs-wordmark-w);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  text-align: left;
+}
+
+.jgs-word-mask {
+  overflow: hidden;
+  display: block;
+}
+
+.jgs-word-line {
+  display: block;
+  color: #ffffff;
+  font-family: "Orbitron", "Chakra Petch", "Michroma", "Segoe UI", system-ui,
+    sans-serif;
+  font-weight: 800;
+  font-size: 30px;
+  line-height: 1.02;
+  letter-spacing: 0.11em;
+  white-space: nowrap;
+  text-shadow: 0 0 18px rgba(144, 85, 255, 0.18);
+  will-change: transform, opacity;
+}
+
+.jgs-word-line-1 {
+  animation: jgs-word-reveal 440ms cubic-bezier(0.22, 1, 0.36, 1) 610ms both;
+}
+
+.jgs-word-line-2 {
+  animation: jgs-word-reveal 440ms cubic-bezier(0.22, 1, 0.36, 1) 685ms both;
+}
+
+.jgs-word-line-3 {
+  animation: jgs-word-reveal 440ms cubic-bezier(0.22, 1, 0.36, 1) 760ms both;
+}
+
+/* Stage 4: Sleek diagonal white/violet sheen shimmer across full lockup */
+.jgs-splash-sheen-layer {
+  position: absolute;
+  inset: -16px -24px;
+  overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  -webkit-mask-image: radial-gradient(
+    ellipse 88% 82% at 50% 50%,
+    #000 55%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 88% 82% at 50% 50%,
+    #000 55%,
+    transparent 100%
+  );
+}
+
+.jgs-splash-sheen-bar {
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 44%;
+  background: linear-gradient(
+    112deg,
+    transparent 28%,
+    rgba(168, 118, 255, 0.24) 43%,
+    rgba(255, 255, 255, 0.68) 50%,
+    rgba(168, 118, 255, 0.24) 57%,
+    transparent 72%
+  );
+  will-change: transform, opacity;
+  animation: jgs-lockup-sheen 500ms cubic-bezier(0.4, 0, 0.2, 1) 1250ms both;
+}
+
+/* Keyframes (transform + opacity only) */
+@keyframes jgs-piece-top {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -40px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes jgs-piece-bottom {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 40px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes jgs-piece-left {
+  0% {
+    opacity: 0;
+    transform: translate3d(-40px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes jgs-piece-right {
+  0% {
+    opacity: 0;
+    transform: translate3d(40px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes jgs-lockin-punch {
+  0% {
+    transform: scale3d(1, 1, 1);
+  }
+  42% {
+    transform: scale3d(1.06, 1.06, 1);
+  }
+  100% {
+    transform: scale3d(1, 1, 1);
+  }
+}
+
+@keyframes jgs-shockwave-pulse {
+  0% {
+    opacity: 0;
+    transform: scale3d(0.35, 0.35, 1);
+  }
+  20% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+    transform: scale3d(2.35, 2.35, 1);
+  }
+}
+
+@keyframes jgs-shockwave-outer {
+  0% {
+    opacity: 0;
+    transform: scale3d(0.42, 0.42, 1);
+  }
+  24% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: scale3d(2.85, 2.85, 1);
+  }
+}
+
+@keyframes jgs-glow-burst {
+  0% {
+    opacity: 0;
+    transform: scale3d(0.45, 0.45, 1);
+  }
+  45% {
+    opacity: 1;
+    transform: scale3d(1.38, 1.38, 1);
+  }
+  100% {
+    opacity: 0.3;
+    transform: scale3d(1.05, 1.05, 1);
+  }
+}
+
+@keyframes jgs-icon-slide {
+  0% {
+    transform: translate3d(var(--jgs-icon-start-x), 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes jgs-word-reveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(-108%, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes jgs-lockup-sheen {
+  0% {
+    opacity: 0;
+    transform: translate3d(-160%, 0, 0) skewX(-24deg);
+  }
+  18% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(260%, 0, 0) skewX(-24deg);
+  }
+}
+
+@keyframes jgs-svg-sheen-sweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(-150px, 0, 0);
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(190px, 0, 0);
+  }
+}
+
+@keyframes jgs-splash-exit {
+  0% {
+    opacity: 1;
+    transform: scale3d(1, 1, 1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale3d(1.03, 1.03, 1);
+  }
+}
+
+@keyframes jgs-hint-fade {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.jgs-splash-skip-hint {
+  animation: jgs-hint-fade 400ms ease-out 350ms both;
+}

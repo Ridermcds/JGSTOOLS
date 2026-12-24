@@ -9,10 +9,13 @@ import {
   Fingerprint,
   FolderOpen,
   HelpCircle,
+  Play,
   Power,
   RefreshCw,
   ShieldCheck,
   Sparkles,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { GlassCard } from "../components/GlassCard";
 import {
@@ -42,6 +45,9 @@ interface SettingsViewProps {
   onRefreshStatus: () => void;
   onUpdateChecked: (res: UpdateCheckResult) => void;
   onReplayTour: () => void;
+  splashMuted: boolean;
+  onToggleSplashMuted: () => void;
+  onReplaySplash: () => void;
   onToast: (
     kind: "info" | "success" | "warning" | "error",
     title: string,
@@ -60,6 +66,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onRefreshStatus,
   onUpdateChecked,
   onReplayTour,
+  splashMuted,
+  onToggleSplashMuted,
+  onReplaySplash,
   onToast,
 }) => {
   const [copiedHwid, setCopiedHwid] = useState(false);
@@ -316,7 +325,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
 
           {/* Auto Update Apps */}
-          <div className="flex items-center justify-between gap-4 py-3.5 last:pb-1">
+          <div className="flex items-center justify-between gap-4 py-3.5">
             <div className="flex items-start gap-3">
               <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] bg-white/[0.06] text-sky-200 ring-1 ring-inset ring-white/15">
                 <RefreshCw className="h-4 w-4" />
@@ -336,6 +345,42 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               checked={autoUpdate}
               onToggle={() => void handleToggleAutoUpdate()}
             />
+          </div>
+
+          {/* Startup Intro Sound */}
+          <div className="flex items-center justify-between gap-4 py-3.5 last:pb-1">
+            <div className="flex items-start gap-3">
+              <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] bg-white/[0.06] text-violet-200 ring-1 ring-inset ring-white/15">
+                {splashMuted ? (
+                  <VolumeX className="h-4 w-4 text-white/60" />
+                ) : (
+                  <Volume2 className="h-4 w-4 text-[#C6A7FF]" />
+                )}
+              </div>
+              <div>
+                <div className="text-[14px] font-semibold text-white">
+                  Suara Intro Startup
+                </div>
+                <p className="mt-0.5 text-[12.5px] leading-relaxed text-white/60">
+                  Putar efek suara sinematik tersinkronisasi saat animasi
+                  pembuka Joshua Gaming Shop ditampilkan (Reguler & VVIP).
+                </p>
+              </div>
+            </div>
+            <div className="flex shrink-0 items-center gap-2.5">
+              <button
+                type="button"
+                onClick={onReplaySplash}
+                className="liquid-pill gel-interactive inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-semibold text-white/90"
+              >
+                <Play className="h-3 w-3 text-[#C6A7FF]" />
+                <span>Putar Intro</span>
+              </button>
+              <ToggleSwitch
+                checked={!splashMuted}
+                onToggle={onToggleSplashMuted}
+              />
+            </div>
           </div>
         </div>
       </GlassCard>

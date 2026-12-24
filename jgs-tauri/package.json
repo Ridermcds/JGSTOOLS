@@ -13,6 +13,7 @@
     "tauri:build:admin": "tauri build --features admin-build"
   },
   "dependencies": {
+    "@fontsource/orbitron": "^5.3.1",
     "@tauri-apps/api": "^2.5.0",
     "@tauri-apps/plugin-clipboard-manager": "^2.2.2",
     "@tauri-apps/plugin-notification": "^2.2.2",

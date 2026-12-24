@@ -19,7 +19,9 @@ import {
 import { RemoteAssistModal } from "./components/overlays/RemoteAssistModal";
 import { SpotlightTourOverlay } from "./components/overlays/SpotlightTourOverlay";
 import { ToastStack } from "./components/overlays/ToastStack";
+import { SplashScreen } from "./components/SplashScreen";
 import { UpdateModal } from "./components/overlays/UpdateModal";
+import { readSplashMuted, writeSplashMuted } from "./lib/splashAudio";
 import {
   checkHwidStatus,
   completeOnboarding,
@@ -180,6 +182,9 @@ export const App: React.FC = () => {
   });
 
   const [closeToTray, setCloseToTray] = useState(true);
+  const [showSplash, setShowSplash] = useState(true);
+  const [splashReplaySeq, setSplashReplaySeq] = useState(0);
+  const [splashMuted, setSplashMuted] = useState<boolean>(readSplashMuted);
   const [toasts, setToasts] = useState<ToastNotice[]>([]);
   const toastIdRef = useRef(1);
   const zeroRecheckTriggeredRef = useRef(false);
@@ -580,6 +585,23 @@ export const App: React.FC = () => {
     }
   }, []);
 
+  const handleToggleSplashMuted = useCallback(() => {
+    setSplashMuted((prev) => {
+      const next = !prev;
+      writeSplashMuted(next);
+      return next;
+    });
+  }, []);
+
+  const handleSplashComplete = useCallback(() => {
+    setShowSplash(false);
+  }, []);
+
+  const handleReplaySplash = useCallback(() => {
+    setSplashReplaySeq((n) => n + 1);
+    setShowSplash(true);
+  }, []);
+
   const handleDismissAnnouncement = useCallback((id: number) => {
     setDismissedAnnIds((prev) => {
       const next = prev.includes(id) ? prev : [...prev, id];
@@ -604,9 +626,10 @@ export const App: React.FC = () => {
   const isVip = snapshot.status.is_vip;
   const isBanned = snapshot.status.is_banned;
 
-  // Always suspend the Spotlight Tour cleanly while ANY modal is visible!
+  // Always suspend the Spotlight Tour cleanly while ANY modal or the startup splash is visible!
   const anyModalVisible = Boolean(
-    isBanned ||
+    showSplash ||
+      isBanned ||
       activeAnnouncement ||
       (updateInfo?.update_available &&
         (showUpdateModal || updateInfo.is_mandatory)) ||
@@ -763,6 +786,9 @@ export const App: React.FC = () => {
                       if (res.update_available) setShowUpdateModal(true);
                     }}
                     onReplayTour={() => startTourAtStep(0, true)}
+                    splashMuted={splashMuted}
+                    onToggleSplashMuted={handleToggleSplashMuted}
+                    onReplaySplash={handleReplaySplash}
                     onToast={pushToast}
                   />
                 )}
@@ -884,6 +910,15 @@ export const App: React.FC = () => {
       </AnimatePresence>
 
       <ToastStack toasts={toasts} onDismiss={dismissToast} />
+
+      {showSplash && (
+        <SplashScreen
+          key={splashReplaySeq}
+          muted={splashMuted}
+          onToggleMuted={handleToggleSplashMuted}
+          onComplete={handleSplashComplete}
+        />
+      )}
     </div>
   );
 };
