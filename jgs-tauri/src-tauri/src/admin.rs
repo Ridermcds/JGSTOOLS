@@ -1035,9 +1035,9 @@ impl AdminSupabaseClient {
         let body = resp.text().await.unwrap_or_default();
         ensure_ok(status, &body, "mengirim pengumuman global")?;
 
-        let mut rows: Vec<GlobalAnnouncement> = serde_json::from_str(&body)
+        let rows: Vec<GlobalAnnouncement> = serde_json::from_str(&body)
             .map_err(|e| format!("Pengumuman terkirim, tetapi respons server tidak valid: {e}"))?;
-        rows.drain(..)
+        rows.into_iter()
             .next()
             .ok_or_else(|| "Server tidak mengembalikan baris pengumuman yang dibuat.".to_string())
     }

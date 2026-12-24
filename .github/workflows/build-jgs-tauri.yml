@@ -1,0 +1,208 @@
+name: Build JGS-Tauri (Windows MSVC)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Rust (MSVC)
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Write secrets.local.rs from GitHub Secrets
+        shell: pwsh
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY || secrets.SUPABASE_ANON_KEY }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY || secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          if (-not $env:SUPABASE_URL -or -not $env:SUPABASE_PUBLISHABLE_KEY -or -not $env:SUPABASE_SECRET_KEY) {
+            Write-Error "Pastikan 3 GitHub Secrets (SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY/SUPABASE_ANON_KEY, SUPABASE_SECRET_KEY/SUPABASE_SERVICE_ROLE_KEY) sudah diisi!"
+            exit 1
+          }
+          $url = $env:SUPABASE_URL.Trim()
+          $pub = $env:SUPABASE_PUBLISHABLE_KEY.Trim()
+          $sec = $env:SUPABASE_SECRET_KEY.Trim()
+          $content = @"
+          pub const SUPABASE_URL: &str = "$url";
+          pub const SUPABASE_PUBLISHABLE_KEY: &str = "$pub";
+
+          #[cfg(feature = "admin-build")]
+          pub const SUPABASE_SECRET_KEY: &str = "$sec";
+          "@
+          Set-Content -Path "jgs-tauri/src-tauri/src/secrets.local.rs" -Value $content -Encoding UTF8
+          Write-Host "secrets.local.rs written successfully."
+
+      - name: Install Frontend Dependencies
+        working-directory: jgs-tauri
+        run: npm ci
+
+      - name: Build Customer (Windows MSVC)
+        shell: pwsh
+        env:
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY || secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          $ErrorActionPreference = "Stop"
+
+          function Test-BytesContains([byte[]]$haystack, [string]$needle) {
+            if ([string]::IsNullOrEmpty($needle)) { return $false }
+            $latin1 = [System.Text.Encoding]::Latin1
+            $str = $latin1.GetString($haystack)
+            foreach ($enc in @([System.Text.Encoding]::UTF8, [System.Text.Encoding]::Unicode)) {
+              $pat = $latin1.GetString($enc.GetBytes($needle))
+              if ($str.IndexOf($pat, [System.StringComparison]::Ordinal) -ge 0) {
+                return $true
+              }
+            }
+            return $false
+          }
+
+          function Find-WebView2LoaderX64 {
+            $direct = "jgs-tauri/src-tauri/target/release/WebView2Loader.dll"
+            if (Test-Path $direct) { return (Get-Item $direct).FullName }
+
+            $inBuild = Get-ChildItem -Path "jgs-tauri/src-tauri/target/release/build" -Recurse -Filter "WebView2Loader.dll" -ErrorAction SilentlyContinue |
+              Where-Object { $_.FullName -match 'x64' } |
+              Select-Object -First 1
+            if ($inBuild) { return $inBuild.FullName }
+
+            $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE ".cargo" }
+            $inRegistry = Get-ChildItem -Path (Join-Path $cargoHome "registry\src") -Recurse -Filter "WebView2Loader.dll" -ErrorAction SilentlyContinue |
+              Where-Object { $_.FullName -match 'x64' } |
+              Select-Object -First 1
+            if ($inRegistry) { return $inRegistry.FullName }
+
+            return $null
+          }
+
+          Push-Location jgs-tauri
+          $env:VITE_ADMIN_BUILD = "0"
+          npm run build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Push-Location src-tauri
+          cargo build --release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Pop-Location
+          Pop-Location
+
+          $exePath = "jgs-tauri/src-tauri/target/release/project-b-unlocker.exe"
+          if (-not (Test-Path $exePath)) { throw "Customer executable not found at $exePath" }
+
+          $exeBytes = [System.IO.File]::ReadAllBytes($exePath)
+          $secret = $env:SUPABASE_SECRET_KEY.Trim()
+          if (Test-BytesContains $exeBytes "sb_secret_") {
+            throw "SECURITY FAIL: sb_secret_ found in Customer binary!"
+          }
+          if ($secret -and (Test-BytesContains $exeBytes $secret)) {
+            throw "SECURITY FAIL: SUPABASE_SECRET_KEY found in Customer binary!"
+          }
+          if (-not (Test-BytesContains $exeBytes "supabase.co")) {
+            throw "CONFIG FAIL: supabase.co not embedded in Customer binary!"
+          }
+
+          Get-ChildItem -Path "jgs-tauri/dist" -Recurse -File | ForEach-Object {
+            $b = [System.IO.File]::ReadAllBytes($_.FullName)
+            if (Test-BytesContains $b "sb_secret_") {
+              throw "SECURITY FAIL: sb_secret_ found in frontend dist file $($_.Name)!"
+            }
+            if ($secret -and (Test-BytesContains $b $secret)) {
+              throw "SECURITY FAIL: SUPABASE_SECRET_KEY found in frontend dist file $($_.Name)!"
+            }
+          }
+
+          $dll = Find-WebView2LoaderX64
+          if (-not $dll) {
+            throw "WebView2Loader.dll (x64) not found!"
+          }
+          Write-Host "Using WebView2Loader.dll: $dll"
+
+          New-Item -ItemType Directory -Force -Path "release-out/customer" | Out-Null
+          Copy-Item $exePath "release-out/customer/ProjectBUnlocker.exe" -Force
+          Copy-Item $dll "release-out/customer/WebView2Loader.dll" -Force
+          Write-Host "AUDIT PASS: Customer build clean and packaged with WebView2Loader.dll"
+
+      - name: Build Admin (Windows MSVC)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+
+          function Test-BytesContains([byte[]]$haystack, [string]$needle) {
+            if ([string]::IsNullOrEmpty($needle)) { return $false }
+            $latin1 = [System.Text.Encoding]::Latin1
+            $str = $latin1.GetString($haystack)
+            foreach ($enc in @([System.Text.Encoding]::UTF8, [System.Text.Encoding]::Unicode)) {
+              $pat = $latin1.GetString($enc.GetBytes($needle))
+              if ($str.IndexOf($pat, [System.StringComparison]::Ordinal) -ge 0) {
+                return $true
+              }
+            }
+            return $false
+          }
+
+          function Find-WebView2LoaderX64 {
+            $direct = "jgs-tauri/src-tauri/target/release/WebView2Loader.dll"
+            if (Test-Path $direct) { return (Get-Item $direct).FullName }
+
+            $inBuild = Get-ChildItem -Path "jgs-tauri/src-tauri/target/release/build" -Recurse -Filter "WebView2Loader.dll" -ErrorAction SilentlyContinue |
+              Where-Object { $_.FullName -match 'x64' } |
+              Select-Object -First 1
+            if ($inBuild) { return $inBuild.FullName }
+
+            $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE ".cargo" }
+            $inRegistry = Get-ChildItem -Path (Join-Path $cargoHome "registry\src") -Recurse -Filter "WebView2Loader.dll" -ErrorAction SilentlyContinue |
+              Where-Object { $_.FullName -match 'x64' } |
+              Select-Object -First 1
+            if ($inRegistry) { return $inRegistry.FullName }
+
+            return $null
+          }
+
+          Push-Location jgs-tauri
+          $env:VITE_ADMIN_BUILD = "1"
+          npm run build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Push-Location src-tauri
+          cargo build --release --features admin-build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Pop-Location
+          Pop-Location
+
+          $exePath = "jgs-tauri/src-tauri/target/release/project-b-unlocker.exe"
+          if (-not (Test-Path $exePath)) { throw "Admin executable not found at $exePath" }
+
+          $exeBytes = [System.IO.File]::ReadAllBytes($exePath)
+          if (-not (Test-BytesContains $exeBytes "supabase.co")) {
+            throw "CONFIG FAIL: supabase.co not embedded in Admin binary!"
+          }
+
+          $dll = Find-WebView2LoaderX64
+          if (-not $dll) {
+            throw "WebView2Loader.dll (x64) not found!"
+          }
+          Write-Host "Using WebView2Loader.dll: $dll"
+
+          New-Item -ItemType Directory -Force -Path "release-out/admin" | Out-Null
+          Copy-Item $exePath "release-out/admin/ProjectBUnlocker-Admin.exe" -Force
+          Copy-Item $dll "release-out/admin/WebView2Loader.dll" -Force
+          Write-Host "Admin build packaged with WebView2Loader.dll"
+
+      - name: Upload Customer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: JGSClient-Customer-win-x64-v2.0.0
+          path: release-out/customer
+
+      - name: Upload Admin artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: JGSClient-Admin-win-x64-v2.0.0
+          path: release-out/admin

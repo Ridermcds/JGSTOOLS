@@ -52,6 +52,7 @@ ProjectBUnlocker-*.zip
 # Tauri v2 build artifacts
 jgs-tauri/node_modules/
 jgs-tauri/dist/
+jgs-tauri/dist-release/
 jgs-tauri/src-tauri/target/
 
 # Never commit
