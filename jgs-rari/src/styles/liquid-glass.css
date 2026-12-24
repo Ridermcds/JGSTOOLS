@@ -1,0 +1,499 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================================
+ * Project B Unlocker (JGS Tools) — Authentic Apple Liquid Glass Design System
+ * iOS / macOS Tahoe-inspired optical material with Dual Real-Time Theme Engine:
+ *   - Regular Mode: Cool Crystal Obsidian + Apple Blue (#0A84FF)
+ *   - JGS VVIP Mode: Liquid Smoked Gold + Champagne Amber (#FFD680)
+ * ============================================================================ */
+
+:root {
+  color-scheme: dark;
+  --glass-bg-shell: rgba(11, 15, 24, 0.72);
+  --glass-chrome-bg: linear-gradient(
+    148deg,
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(24, 30, 44, 0.44) 48%,
+    rgba(14, 18, 28, 0.56) 100%
+  );
+  --glass-card-bg: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.075) 0%,
+    rgba(22, 27, 40, 0.40) 55%,
+    rgba(14, 18, 28, 0.52) 100%
+  );
+  --glass-pill-bg: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.11) 0%,
+    rgba(30, 38, 56, 0.42) 100%
+  );
+  --glass-modal-bg: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.10) 0%,
+    rgba(20, 25, 38, 0.74) 45%,
+    rgba(11, 14, 22, 0.86) 100%
+  );
+
+  /* Multi-directional 1px specular rim lighting (NO heavy opaque borders) */
+  --glass-rim-chrome:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.34),
+    inset 1px 0 0.5px rgba(255, 255, 255, 0.15),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.08),
+    0 20px 52px -14px rgba(0, 0, 0, 0.58),
+    0 4px 16px -4px rgba(0, 0, 0, 0.36);
+
+  --glass-rim-card:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.28),
+    inset 1px 0 0.5px rgba(255, 255, 255, 0.12),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.06),
+    0 14px 36px -12px rgba(0, 0, 0, 0.48),
+    0 2px 10px -2px rgba(0, 0, 0, 0.28);
+
+  --glass-rim-pill:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.36),
+    inset 1px 0 0.5px rgba(255, 255, 255, 0.16),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.09),
+    0 8px 24px -6px rgba(0, 0, 0, 0.42);
+
+  --glass-sheen: rgba(255, 255, 255, 0.13);
+  --glass-accent: #0a84ff;
+  --glass-accent-soft: rgba(10, 132, 255, 0.24);
+  --glass-accent-glow: rgba(10, 132, 255, 0.38);
+  --glass-active-nav-bg: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(10, 132, 255, 0.28) 52%,
+    rgba(100, 210, 255, 0.16) 100%
+  );
+  --glass-active-nav-rim:
+    inset 0 1px 0.75px rgba(255, 255, 255, 0.48),
+    inset 1px 0 0.5px rgba(255, 255, 255, 0.22),
+    inset 0 -1px 1px rgba(100, 210, 255, 0.22),
+    0 10px 26px -8px rgba(10, 132, 255, 0.45);
+  --glass-blur-heavy: blur(28px) saturate(190%) brightness(1.06);
+  --glass-blur-card: blur(24px) saturate(180%) brightness(1.04);
+}
+
+/* ============================================================================
+ * JGS VVIP Real-Time Liquid Smoked Gold Theme
+ * Activated automatically when Rust confirms `is_vip == true`
+ * ============================================================================ */
+[data-theme="vvip"] {
+  --glass-bg-shell: rgba(15, 12, 9, 0.75);
+  --glass-chrome-bg: linear-gradient(
+    148deg,
+    rgba(255, 219, 140, 0.11) 0%,
+    rgba(36, 27, 16, 0.48) 46%,
+    rgba(18, 14, 10, 0.62) 100%
+  );
+  --glass-card-bg: linear-gradient(
+    155deg,
+    rgba(255, 216, 130, 0.09) 0%,
+    rgba(32, 24, 15, 0.46) 52%,
+    rgba(17, 13, 9, 0.58) 100%
+  );
+  --glass-pill-bg: linear-gradient(
+    135deg,
+    rgba(255, 218, 135, 0.16) 0%,
+    rgba(56, 40, 18, 0.48) 100%
+  );
+  --glass-modal-bg: linear-gradient(
+    155deg,
+    rgba(255, 218, 135, 0.12) 0%,
+    rgba(30, 22, 13, 0.80) 46%,
+    rgba(15, 11, 8, 0.90) 100%
+  );
+
+  --glass-rim-chrome:
+    inset 0 1px 0.75px rgba(255, 214, 128, 0.42),
+    inset 1px 0 0.5px rgba(255, 214, 128, 0.20),
+    inset 0 -1px 1px rgba(245, 158, 11, 0.12),
+    0 22px 56px -14px rgba(0, 0, 0, 0.66),
+    0 4px 18px -4px rgba(180, 120, 20, 0.18);
+
+  --glass-rim-card:
+    inset 0 1px 0.75px rgba(255, 214, 128, 0.36),
+    inset 1px 0 0.5px rgba(255, 214, 128, 0.16),
+    inset 0 -1px 1px rgba(245, 158, 11, 0.09),
+    0 14px 38px -12px rgba(0, 0, 0, 0.54),
+    0 2px 12px -2px rgba(180, 120, 20, 0.14);
+
+  --glass-rim-pill:
+    inset 0 1px 0.75px rgba(255, 224, 152, 0.46),
+    inset 1px 0 0.5px rgba(255, 214, 128, 0.22),
+    inset 0 -1px 1px rgba(245, 158, 11, 0.14),
+    0 8px 24px -6px rgba(180, 120, 20, 0.28);
+
+  --glass-sheen: rgba(255, 218, 135, 0.17);
+  --glass-accent: #f5b942;
+  --glass-accent-soft: rgba(245, 185, 66, 0.24);
+  --glass-accent-glow: rgba(245, 185, 66, 0.42);
+  --glass-active-nav-bg: linear-gradient(
+    135deg,
+    rgba(255, 226, 156, 0.28) 0%,
+    rgba(245, 158, 11, 0.30) 55%,
+    rgba(190, 115, 18, 0.20) 100%
+  );
+  --glass-active-nav-rim:
+    inset 0 1px 0.85px rgba(255, 232, 174, 0.62),
+    inset 1px 0 0.5px rgba(255, 214, 128, 0.28),
+    inset 0 -1px 1px rgba(245, 158, 11, 0.26),
+    0 10px 28px -6px rgba(217, 144, 24, 0.42);
+}
+
+/* ============================================================================
+ * Mode Hemat GPU ("Kurangi Transparansi") — Default OFF
+ * Disables heavy backdrop blurs, SVG refraction, and orb animations smoothly.
+ * ============================================================================ */
+[data-reduced-transparency="true"] {
+  --glass-bg-shell: #0c1018;
+  --glass-chrome-bg: #131926;
+  --glass-card-bg: #161d2b;
+  --glass-pill-bg: #1b2436;
+  --glass-modal-bg: #121825;
+  --glass-blur-heavy: none;
+  --glass-blur-card: none;
+}
+
+[data-theme="vvip"][data-reduced-transparency="true"] {
+  --glass-bg-shell: #14100b;
+  --glass-chrome-bg: #1d160e;
+  --glass-card-bg: #221a10;
+  --glass-pill-bg: #2b2013;
+  --glass-modal-bg: #1c150d;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  font-family:
+    "SF Pro Display",
+    "SF Pro Text",
+    "Segoe UI Variable Display",
+    "Segoe UI Variable",
+    "Inter",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+input,
+textarea,
+code,
+pre,
+.selectable {
+  user-select: text;
+}
+
+/* App Window Root Shell */
+.liquid-window-shell {
+  background: var(--glass-bg-shell);
+  transition: background 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ============================================================================
+ * Optical Floating Chrome Surfaces (Selective SVG Lens Refraction)
+ * Applied ONLY to hero chrome: sidebar, top header capsule, active pill, modals
+ * ============================================================================ */
+.liquid-chrome {
+  position: relative;
+  background: var(--glass-chrome-bg);
+  backdrop-filter: var(--glass-blur-heavy);
+  -webkit-backdrop-filter: var(--glass-blur-heavy);
+  box-shadow: var(--glass-rim-chrome);
+  transition:
+    background 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Selective SVG lens refraction edge layer (never blurs foreground text) */
+.liquid-chrome-refract::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    130% 95% at 15% 0%,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.03) 42%,
+    transparent 74%
+  );
+  filter: url(#liquid-glass-refract);
+  opacity: 0.72;
+  z-index: 0;
+}
+
+[data-reduced-transparency="true"] .liquid-chrome-refract::before {
+  filter: none;
+  opacity: 0.25;
+}
+
+/* Standard Liquid Glass Content Cards (NO SVG filter on scrollable lists!) */
+.liquid-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--glass-card-bg);
+  backdrop-filter: var(--glass-blur-card);
+  -webkit-backdrop-filter: var(--glass-blur-card);
+  box-shadow: var(--glass-rim-card);
+  transition:
+    background 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Interactive Cursor Specular Sheen */
+.liquid-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    280px circle at var(--mx, 50%) var(--my, 0%),
+    var(--glass-sheen),
+    transparent 70%
+  );
+  transition: opacity 0.35s ease;
+  z-index: 1;
+}
+
+.liquid-sheen:hover::after {
+  opacity: 1;
+}
+
+[data-reduced-transparency="true"] .liquid-sheen::after {
+  display: none;
+}
+
+/* Liquid Glass Pill */
+.liquid-pill {
+  position: relative;
+  overflow: hidden;
+  background: var(--glass-pill-bg);
+  backdrop-filter: var(--glass-blur-card);
+  -webkit-backdrop-filter: var(--glass-blur-card);
+  box-shadow: var(--glass-rim-pill);
+  transition:
+    background 0.5s ease,
+    box-shadow 0.4s ease,
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Active Morphing Sidebar Bubble */
+.liquid-nav-active-pill {
+  background: var(--glass-active-nav-bg);
+  box-shadow: var(--glass-active-nav-rim);
+  backdrop-filter: blur(18px) saturate(200%);
+  -webkit-backdrop-filter: blur(18px) saturate(200%);
+}
+
+/* Liquid Glass Modal Surface */
+.liquid-modal {
+  position: relative;
+  overflow: hidden;
+  background: var(--glass-modal-bg);
+  backdrop-filter: blur(34px) saturate(200%) brightness(1.08);
+  -webkit-backdrop-filter: blur(34px) saturate(200%) brightness(1.08);
+  box-shadow:
+    inset 0 1px 0.75px rgba(255, 255, 255, 0.42),
+    inset 1px 0 0.5px rgba(255, 255, 255, 0.18),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.08),
+    0 32px 84px -12px rgba(0, 0, 0, 0.75);
+}
+
+[data-theme="vvip"] .liquid-modal {
+  box-shadow:
+    inset 0 1px 0.85px rgba(255, 224, 152, 0.48),
+    inset 1px 0 0.5px rgba(255, 214, 128, 0.22),
+    inset 0 -1px 1px rgba(245, 158, 11, 0.12),
+    0 32px 84px -12px rgba(0, 0, 0, 0.82);
+}
+
+[data-reduced-transparency="true"] .liquid-modal {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Primary Glass Button — Adapts automatically between Apple Blue & Liquid Gold */
+.liquid-btn-primary {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    145deg,
+    rgba(64, 166, 255, 0.92) 0%,
+    rgba(10, 132, 255, 0.86) 55%,
+    rgba(0, 98, 224, 0.90) 100%
+  );
+  box-shadow:
+    inset 0 1px 0.75px rgba(255, 255, 255, 0.55),
+    inset 0 -1px 1px rgba(0, 40, 110, 0.35),
+    0 10px 28px -8px rgba(10, 132, 255, 0.55);
+  color: #ffffff;
+}
+
+[data-theme="vvip"] .liquid-btn-primary {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 222, 138, 0.94) 0%,
+    rgba(235, 168, 42, 0.92) 55%,
+    rgba(186, 114, 16, 0.94) 100%
+  );
+  box-shadow:
+    inset 0 1px 0.85px rgba(255, 248, 220, 0.72),
+    inset 0 -1px 1px rgba(110, 62, 4, 0.35),
+    0 10px 30px -8px rgba(235, 168, 42, 0.52);
+  color: #1a1205;
+}
+
+/* Warm Orange-Glass Shopee JGS Button */
+.liquid-btn-shopee {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    140deg,
+    rgba(255, 138, 61, 0.34) 0%,
+    rgba(238, 77, 45, 0.36) 55%,
+    rgba(196, 48, 24, 0.42) 100%
+  );
+  backdrop-filter: blur(20px) saturate(185%);
+  -webkit-backdrop-filter: blur(20px) saturate(185%);
+  box-shadow:
+    inset 0 1px 0.75px rgba(255, 214, 178, 0.52),
+    inset 1px 0 0.5px rgba(255, 180, 130, 0.24),
+    inset 0 -1px 1px rgba(255, 120, 60, 0.16),
+    0 10px 26px -8px rgba(238, 77, 45, 0.42);
+  color: #fff6f0;
+}
+
+/* Tactile Gel Micro-Interaction */
+.gel-interactive {
+  transition:
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.22s ease,
+    box-shadow 0.3s ease;
+}
+
+.gel-interactive:hover:not(:disabled) {
+  transform: scale(1.018);
+  filter: brightness(1.06);
+}
+
+.gel-interactive:active:not(:disabled) {
+  transform: scale(0.965);
+  filter: brightness(0.98);
+}
+
+/* Glass Input Surface */
+.liquid-input {
+  background: rgba(8, 12, 20, 0.44);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.48),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.14);
+  transition:
+    box-shadow 0.25s ease,
+    background 0.25s ease;
+}
+
+.liquid-input:focus {
+  outline: none;
+  background: rgba(10, 15, 26, 0.62);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.45),
+    0 0 0 1.5px var(--glass-accent),
+    0 0 18px -4px var(--glass-accent-glow);
+}
+
+/* Ambient Mesh Orb Animations (GPU-composited transform/opacity only) */
+@keyframes orb-breathe-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.62;
+  }
+  50% {
+    transform: translate3d(32px, -22px, 0) scale(1.1);
+    opacity: 0.78;
+  }
+}
+
+@keyframes orb-breathe-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.54;
+  }
+  50% {
+    transform: translate3d(-28px, 26px, 0) scale(1.08);
+    opacity: 0.72;
+  }
+}
+
+@keyframes orb-breathe-c {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.44;
+  }
+  50% {
+    transform: translate3d(20px, 24px, 0) scale(1.12);
+    opacity: 0.62;
+  }
+}
+
+.animate-orb-a {
+  animation: orb-breathe-a 16s ease-in-out infinite;
+}
+
+.animate-orb-b {
+  animation: orb-breathe-b 21s ease-in-out infinite;
+}
+
+.animate-orb-c {
+  animation: orb-breathe-c 18s ease-in-out infinite;
+}
+
+[data-reduced-transparency="true"] .animate-orb-a,
+[data-reduced-transparency="true"] .animate-orb-b,
+[data-reduced-transparency="true"] .animate-orb-c {
+  animation: none;
+  opacity: 0.12 !important;
+}
+
+/* Sleek Custom Scrollbar */
+.liquid-scroll::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.liquid-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.liquid-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+}
+
+.liquid-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+[data-theme="vvip"] .liquid-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 214, 128, 0.22);
+}
+
+[data-theme="vvip"] .liquid-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 214, 128, 0.36);
+}

@@ -63,3 +63,9 @@ jgs-tauri/src-tauri/target/
 *.p12
 *.pem
 *.snk
+
+jgs-rari/src-tauri/src/secrets.local.rs
+jgs-rari/dist-release/
+jgs-rari/node_modules/
+jgs-rari/dist/
+jgs-rari/src-tauri/target/

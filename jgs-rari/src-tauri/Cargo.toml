@@ -1,0 +1,49 @@
+[package]
+name = "project-b-unlocker"
+version = "2.0.0"
+description = "Project B Unlocker — JGS Tools (Native Rust + Tauri v2 Desktop App)"
+authors = ["Project B / JGS"]
+edition = "2021"
+rust-version = "1.77"
+
+[lib]
+name = "project_b_unlocker_lib"
+crate-type = ["rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# NOTE: Intentionally omit the `devtools` feature so WebView DevTools is stripped in release builds.
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-notification = "2"
+tauri-plugin-clipboard-manager = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync", "net", "io-util"] }
+futures-util = "0.3"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+regex = "1"
+base64 = "0.22"
+getrandom = "0.2"
+sha2 = "0.10"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std", "serde"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+winreg = "0.55"
+window-vibrancy = "0.6"
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+# Compile-time Admin build flag. Enables SUPABASE_SECRET_KEY and Admin Panel capabilities.
+# Customer builds NEVER compile with this feature and NEVER embed any secret key.
+admin-build = []
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

@@ -1,0 +1,93 @@
+name: Build JGS-Rari (Windows MSVC)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Rust (MSVC)
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Write secrets.local.rs from GitHub Secrets
+        shell: pwsh
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          if (-not $env:SUPABASE_URL -or -not $env:SUPABASE_PUBLISHABLE_KEY -or -not $env:SUPABASE_SECRET_KEY) {
+            Write-Error "Pastikan 3 GitHub Secrets (SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY) sudah diisi!"
+            exit 1
+          }
+          $content = @"
+          pub const SUPABASE_URL: &str = "$($env:SUPABASE_URL)";
+          pub const SUPABASE_PUBLISHABLE_KEY: &str = "$($env:SUPABASE_PUBLISHABLE_KEY)";
+
+          #[cfg(feature = "admin-build")]
+          pub const SUPABASE_SECRET_KEY: &str = "$($env:SUPABASE_SECRET_KEY)";
+          "@
+          Set-Content -Path "jgs-rari/src-tauri/src/secrets.local.rs" -Value $content -Encoding UTF8
+
+      - name: Install Frontend Dependencies
+        working-directory: jgs-rari
+        run: npm install
+
+      - name: Build Customer (Windows MSVC)
+        shell: pwsh
+        run: |
+          Push-Location jgs-rari
+          $env:VITE_ADMIN_BUILD = "0"
+          npm run build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Push-Location src-tauri
+          cargo build --release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Pop-Location
+          Pop-Location
+          New-Item -ItemType Directory -Force -Path "release-out/customer" | Out-Null
+          Copy-Item "jgs-rari/src-tauri/target/release/project-b-unlocker.exe" "release-out/customer/JGSRari-Customer.exe"
+
+          # Audit keamanan binary Customer
+          $bytes = [System.IO.File]::ReadAllBytes("release-out/customer/JGSRari-Customer.exe")
+          $ascii = [System.Text.Encoding]::ASCII.GetString($bytes)
+          if ($ascii.Contains("sb_secret_")) { Write-Error "FAIL: sb_secret_ bocor di Customer .exe!"; exit 1 }
+          if ($ascii.Contains("discord.com/api/webhooks")) { Write-Error "FAIL: webhook Discord bocor di Customer .exe!"; exit 1 }
+          if (-not $ascii.Contains("supabase.co")) { Write-Error "FAIL: SUPABASE_URL tidak tertanam!"; exit 1 }
+          Write-Host "AUDIT PASS: Customer .exe bersih!"
+
+      - name: Build Admin (Windows MSVC)
+        shell: pwsh
+        run: |
+          Push-Location jgs-rari
+          $env:VITE_ADMIN_BUILD = "1"
+          npm run build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Push-Location src-tauri
+          cargo build --release --features admin-build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Pop-Location
+          Pop-Location
+          New-Item -ItemType Directory -Force -Path "release-out/admin" | Out-Null
+          Copy-Item "jgs-rari/src-tauri/target/release/project-b-unlocker.exe" "release-out/admin/JGSRari-Admin.exe"
+
+      - name: Upload Customer .exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: JGSRari-Customer-win-x64
+          path: release-out/customer/JGSRari-Customer.exe
+
+      - name: Upload Admin .exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: JGSRari-Admin-win-x64
+          path: release-out/admin/JGSRari-Admin.exe
