@@ -292,11 +292,7 @@ impl AuthManager {
     ) -> Result<StoredDiscordSession, String> {
         let verifier = create_code_verifier()?;
         let challenge = URL_SAFE_NO_PAD.encode(Sha256::digest(verifier.as_bytes()));
-        let redirect_encoded = percent_encode(OAUTH_CALLBACK_URL);
-
-        let authorize_url = format!(
-            "{AUTH_SUPABASE_URL}/auth/v1/authorize?provider=discord&redirect_to={redirect_encoded}&code_challenge={challenge}&code_challenge_method=s256"
-        );
+        let authorize_url = build_discord_authorize_url(&challenge)?;
 
         let listener = TcpListener::bind(("127.0.0.1", OAUTH_CALLBACK_PORT))
             .await
@@ -599,4 +595,35 @@ fn build_oauth_result_html(ok: bool, err: Option<&str>) -> String {
   <div class="brand">Project B Unlocker • Joshua Gaming Shop (JGS)</div>
 </div></body></html>"#
     )
+}
+
+/// Builds and validates the Discord OAuth PKCE authorization URL.
+pub fn build_discord_authorize_url(challenge: &str) -> Result<String, String> {
+    let trimmed = challenge.trim();
+    if trimmed.is_empty() {
+        return Err("PKCE code challenge kosong.".to_string());
+    }
+    let redirect_encoded = percent_encode(OAUTH_CALLBACK_URL);
+    let url = format!(
+        "{AUTH_SUPABASE_URL}/auth/v1/authorize?provider=discord&redirect_to={redirect_encoded}&code_challenge={trimmed}&code_challenge_method=s256"
+    );
+    remote::validate_https_url(&url)?;
+    Ok(url)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn builds_valid_discord_oauth_url_with_encoded_query_params() {
+        let url = build_discord_authorize_url("abc_123-XYZ~test").expect("valid oauth url");
+        assert!(url.starts_with("https://db.lua.tools/auth/v1/authorize?"));
+        assert!(url.contains("provider=discord"));
+        assert!(url.contains("&redirect_to=http%3A%2F%2Flocalhost%3A53789%2Fcallback"));
+        assert!(url.contains("&code_challenge=abc_123-XYZ~test"));
+        assert!(url.contains("&code_challenge_method=s256"));
+        assert!(remote::validate_https_url(&url).is_ok());
+        assert!(build_discord_authorize_url("").is_err());
+    }
 }

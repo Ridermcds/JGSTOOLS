@@ -95,7 +95,7 @@ pub fn launch_quick_assist_internal(
 }
 
 pub fn validate_https_url(url: &str) -> Result<(), String> {
-    if !url.starts_with("https://") {
+    if url.is_empty() || url.len() <= "https://".len() || !url.starts_with("https://") {
         return Err("Hanya tautan aman https:// yang diizinkan.".to_string());
     }
     if url.len() > 2048 {
@@ -111,13 +111,51 @@ pub fn validate_https_url(url: &str) -> Result<(), String> {
 }
 
 fn open_uri_os(uri: &str) -> Result<(), String> {
+    if uri.trim().is_empty() {
+        return Err("Tautan kosong.".to_string());
+    }
+
     #[cfg(target_os = "windows")]
     {
-        Command::new("explorer.exe")
-            .arg(uri)
+        #[link(name = "shell32")]
+        extern "system" {
+            fn ShellExecuteW(
+                hwnd: *mut core::ffi::c_void,
+                lp_operation: *const u16,
+                lp_file: *const u16,
+                lp_parameters: *const u16,
+                lp_directory: *const u16,
+                n_show_cmd: i32,
+            ) -> isize;
+        }
+
+        const SW_SHOWNORMAL: i32 = 1;
+        let verb: Vec<u16> = "open\0".encode_utf16().collect();
+        let target: Vec<u16> = uri.encode_utf16().chain(std::iter::once(0)).collect();
+
+        // Direct ShellExecuteW mirrors C# UseShellExecute=true: bypasses cmd.exe/explorer.exe
+        // so `&`, `=`, and `%` query parameters stay completely intact in the default browser.
+        let rc = unsafe {
+            ShellExecuteW(
+                std::ptr::null_mut(),
+                verb.as_ptr(),
+                target.as_ptr(),
+                std::ptr::null(),
+                std::ptr::null(),
+                SW_SHOWNORMAL,
+            )
+        };
+
+        if rc > 32 {
+            return Ok(());
+        }
+
+        // Fallback via rundll32 url.dll,FileProtocolHandler (also passes raw URI without cmd.exe).
+        Command::new("rundll32.exe")
+            .args(["url.dll,FileProtocolHandler", uri])
             .spawn()
             .map(|_| ())
-            .map_err(|e| e.to_string())
+            .map_err(|e| format!("ShellExecuteW rc={rc}; fallback rundll32 gagal: {e}"))
     }
 
     #[cfg(target_os = "macos")]
@@ -230,5 +268,14 @@ mod tests {
     #[test]
     fn rejects_zero_steam_app_id() {
         assert!(open_steam_run_uri(0, None).is_err());
+    }
+
+    #[test]
+    fn accepts_discord_oauth_url_and_rejects_empty() {
+        let oauth_url = "https://db.lua.tools/auth/v1/authorize?provider=discord&redirect_to=http%3A%2F%2Flocalhost%3A53789%2Fcallback&code_challenge=abc_123-XYZ&code_challenge_method=s256";
+        assert!(validate_https_url(oauth_url).is_ok());
+        assert!(validate_https_url("").is_err());
+        assert!(validate_https_url("https://").is_err());
+        assert!(open_uri_os("   ").is_err());
     }
 }
