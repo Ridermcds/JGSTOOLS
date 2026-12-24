@@ -305,3 +305,74 @@ export interface DailyLimitModalData {
   used: number;
   reset_in_seconds: number;
 }
+
+export interface SteamMovieItem {
+  id: number;
+  name: string;
+  thumbnail: string;
+  mp4_480: string | null;
+  mp4_max: string | null;
+  webm_480: string | null;
+  webm_max: string | null;
+  hls_h264: string | null;
+}
+
+export interface SteamScreenshotItem {
+  id: number;
+  thumbnail: string;
+  full: string;
+}
+
+export interface SteamDlcItem {
+  app_id: number;
+  name: string;
+}
+
+export interface SteamAppDetails {
+  app_id: number;
+  name: string;
+  short_description: string;
+  header_image: string;
+  background_image: string | null;
+  release_date: string | null;
+  developers: string[];
+  publishers: string[];
+  genres: string[];
+  metacritic_score: number | null;
+  movies: SteamMovieItem[];
+  screenshots: SteamScreenshotItem[];
+  dlcs: SteamDlcItem[];
+  dlc_count: number;
+}
+
+export interface WishlistGameItem {
+  app_id: number;
+  name: string;
+  image: string;
+  added_at: string;
+}
+
+export type InstallQueueStatus =
+  | "pending"
+  | "installing"
+  | "completed"
+  | "failed"
+  | "cancelled";
+
+export interface InstallQueueItem {
+  app_id: number;
+  name: string;
+  image: string;
+  status: InstallQueueStatus;
+  error?: string | null;
+}
+
+export type VvipMainTab = "explore" | "my-games" | "wishlist";
+
+export type VvipUtilityView =
+  | "fixes"
+  | "plugin"
+  | "downloads"
+  | "settings"
+  | "admin"
+  | null;

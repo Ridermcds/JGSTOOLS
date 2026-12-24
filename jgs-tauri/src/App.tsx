@@ -9,6 +9,7 @@ import { LiquidGlassFilters } from "./components/LiquidGlassFilters";
 import { Sidebar } from "./components/Sidebar";
 import { TopBar } from "./components/TopBar";
 import { VvipInfoStrip } from "./components/VvipInfoStrip";
+import { VvipLauncher } from "./components/vvip/VvipLauncher";
 import { AnnouncementModal } from "./components/overlays/AnnouncementModal";
 import { BanLockOverlay } from "./components/overlays/BanLockOverlay";
 import {
@@ -160,6 +161,7 @@ export const App: React.FC = () => {
   const [updateInfo, setUpdateInfo] = useState<UpdateCheckResult | null>(null);
   const [showUpdateModal, setShowUpdateModal] = useState(false);
   const [showRemoteModal, setShowRemoteModal] = useState(false);
+  const [vvipDetailModalOpen, setVvipDetailModalOpen] = useState(false);
 
   // Phase 2 Post-Redeem & VVIP Quota Modals
   const [bonusModalGameName, setBonusModalGameName] = useState<string | null>(null);
@@ -636,6 +638,7 @@ export const App: React.FC = () => {
       showRemoteModal ||
       showBonusModal ||
       showVvipWelcomeModal ||
+      vvipDetailModalOpen ||
       dailyLimitModal
   );
 
@@ -673,144 +676,202 @@ export const App: React.FC = () => {
       <LiquidGlassFilters />
       <AmbientBackdrop isVip={isVip} />
 
-      <div className="relative z-10 flex h-full w-full gap-3 p-3">
-        <Sidebar
-          activeTab={activeTab}
-          onSelectTab={setActiveTab}
+      {isVip ? (
+        <VvipLauncher
           snapshot={snapshot}
+          auth={auth}
+          steam={steam}
+          downloads={downloads}
           liveVipRemainingSecs={liveVipRemainingSecs}
+          liveResetInSecs={liveResetInSecs}
+          isSyncing={isSyncing}
+          optionalUpdate={updateInfo}
+          currentBannerStage={currentBannerStage}
+          installedRefreshSeq={installedRefreshSeq}
+          reducedTransparency={reducedTransparency}
+          closeToTray={closeToTray}
+          splashMuted={splashMuted}
+          adminPanelSlot={
+            IS_ADMIN_BUNDLE &&
+            snapshot.is_admin_build === true &&
+            AdminPanel ? (
+              <React.Suspense
+                fallback={
+                  <div className="liquid-card rounded-[20px] p-6 text-sm text-white/60">
+                    Memuat Panel Admin…
+                  </div>
+                }
+              >
+                <AdminPanel onToast={pushToast} />
+              </React.Suspense>
+            ) : null
+          }
+          onRefreshStatus={() => void handleRefreshStatus()}
+          onOpenUpdateModal={() => setShowUpdateModal(true)}
+          onOpenRemoteAssist={() => setShowRemoteModal(true)}
+          onStartTour={() => startTourAtStep(undefined, false)}
+          onSelectGame={handleSelectGame}
+          onRedeemSuccess={handleRedeemSuccess}
+          onGameInstalled={handleGameInstalled}
+          onDailyLimitReached={setDailyLimitModal}
+          onSteamRestarted={handleSteamRestarted}
+          onDownloadsCleared={setDownloads}
+          onRetryDownloadGame={(id, name) =>
+            void handleRetryDownloadGame(id, name)
+          }
+          onToggleReducedTransparency={handleToggleReducedTransparency}
+          onCloseToTrayChanged={setCloseToTray}
+          onSteamUpdated={setSteam}
+          onUpdateChecked={(res) => {
+            setUpdateInfo(res);
+            if (res.update_available) setShowUpdateModal(true);
+          }}
+          onReplayTour={() => startTourAtStep(0, true)}
+          onToggleSplashMuted={handleToggleSplashMuted}
+          onReplaySplash={handleReplaySplash}
+          onDetailModalOpenChange={setVvipDetailModalOpen}
           onToast={pushToast}
         />
-
-        <div className="flex min-w-0 flex-1 flex-col gap-3">
-          <TopBar
+      ) : (
+        <div className="relative z-10 flex h-full w-full gap-3 p-3">
+          <Sidebar
             activeTab={activeTab}
+            onSelectTab={setActiveTab}
             snapshot={snapshot}
             liveVipRemainingSecs={liveVipRemainingSecs}
-            liveResetInSecs={liveResetInSecs}
-            isSyncing={isSyncing}
-            optionalUpdate={updateInfo}
-            onRefreshStatus={() => void handleRefreshStatus()}
-            onOpenUpdateModal={() => setShowUpdateModal(true)}
+            onToast={pushToast}
           />
 
-          {/* Top Liquid Glass Step Timeline (`1. Siapkan Akun` -> ... -> `Selesai!`) */}
-          <ContextualActionBanner
-            currentStage={currentBannerStage}
-            isVip={isVip}
-            onStartTour={() => startTourAtStep(undefined, false)}
-          />
+          <div className="flex min-w-0 flex-1 flex-col gap-3">
+            <TopBar
+              activeTab={activeTab}
+              snapshot={snapshot}
+              liveVipRemainingSecs={liveVipRemainingSecs}
+              liveResetInSecs={liveResetInSecs}
+              isSyncing={isSyncing}
+              optionalUpdate={updateInfo}
+              onRefreshStatus={() => void handleRefreshStatus()}
+              onOpenUpdateModal={() => setShowUpdateModal(true)}
+            />
 
-          {/* Persistent VVIP Info Strip whenever `is_vip == true` */}
-          {isVip && <VvipInfoStrip onOpenFixes={() => setActiveTab("fixes")} />}
+            {/* Top Liquid Glass Step Timeline (`1. Siapkan Akun` -> ... -> `Selesai!`) */}
+            <ContextualActionBanner
+              currentStage={currentBannerStage}
+              isVip={isVip}
+              onStartTour={() => startTourAtStep(undefined, false)}
+            />
 
-          <main className="liquid-scroll relative min-h-0 flex-1 overflow-y-auto pr-1">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeTab}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              >
-                {activeTab === "home" && (
-                  <HomeView
-                    snapshot={snapshot}
-                    auth={auth}
-                    steam={steam}
-                    liveVipRemainingSecs={liveVipRemainingSecs}
-                    liveResetInSecs={liveResetInSecs}
-                    selectedGame={selectedGame}
-                    onSelectGame={handleSelectGame}
-                    onRedeemSuccess={handleRedeemSuccess}
-                    onGameInstalled={handleGameInstalled}
-                    onDailyLimitReached={setDailyLimitModal}
-                    onSteamRestarted={handleSteamRestarted}
-                    onNavigate={setActiveTab}
-                    onToast={pushToast}
-                  />
-                )}
-                {activeTab === "add-game" && (
-                  <AddGameView
-                    snapshot={snapshot}
-                    auth={auth}
-                    selectedGame={selectedGame}
-                    onSelectGame={handleSelectGame}
-                    onRedeemSuccess={handleRedeemSuccess}
-                    onGameInstalled={handleGameInstalled}
-                    onDailyLimitReached={setDailyLimitModal}
-                    onToast={pushToast}
-                  />
-                )}
-                {activeTab === "my-games" && (
-                  <MyGamesView
-                    refreshSignal={installedRefreshSeq}
-                    onSteamRestarted={handleSteamRestarted}
-                    onToast={pushToast}
-                  />
-                )}
-                {activeTab === "fixes" && (
-                  <FixesView
-                    onOpenRemoteAssist={() => setShowRemoteModal(true)}
-                    onToast={pushToast}
-                  />
-                )}
-                {activeTab === "plugin" &&
-                  (snapshot.status.is_vip || snapshot.is_admin_build) && (
-                    <PluginView snapshot={snapshot} onToast={pushToast} />
+            {/* Persistent VVIP Info Strip whenever `is_vip == true` */}
+            {isVip && <VvipInfoStrip onOpenFixes={() => setActiveTab("fixes")} />}
+
+            <main className="liquid-scroll relative min-h-0 flex-1 overflow-y-auto pr-1">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeTab}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  {activeTab === "home" && (
+                    <HomeView
+                      snapshot={snapshot}
+                      auth={auth}
+                      steam={steam}
+                      liveVipRemainingSecs={liveVipRemainingSecs}
+                      liveResetInSecs={liveResetInSecs}
+                      selectedGame={selectedGame}
+                      onSelectGame={handleSelectGame}
+                      onRedeemSuccess={handleRedeemSuccess}
+                      onGameInstalled={handleGameInstalled}
+                      onDailyLimitReached={setDailyLimitModal}
+                      onSteamRestarted={handleSteamRestarted}
+                      onNavigate={setActiveTab}
+                      onToast={pushToast}
+                    />
                   )}
-                {activeTab === "downloads" && (
-                  <DownloadsView
-                    jobs={downloads}
-                    onJobsCleared={setDownloads}
-                    onRetryGame={(id, name) =>
-                      void handleRetryDownloadGame(id, name)
-                    }
-                    onToast={pushToast}
-                  />
-                )}
-                {activeTab === "settings" && (
-                  <SettingsView
-                    snapshot={snapshot}
-                    steam={steam}
-                    reducedTransparency={reducedTransparency}
-                    onToggleReducedTransparency={
-                      handleToggleReducedTransparency
-                    }
-                    closeToTray={closeToTray}
-                    onCloseToTrayChanged={setCloseToTray}
-                    onSteamUpdated={setSteam}
-                    onRefreshStatus={() => void handleRefreshStatus()}
-                    onUpdateChecked={(res) => {
-                      setUpdateInfo(res);
-                      if (res.update_available) setShowUpdateModal(true);
-                    }}
-                    onReplayTour={() => startTourAtStep(0, true)}
-                    splashMuted={splashMuted}
-                    onToggleSplashMuted={handleToggleSplashMuted}
-                    onReplaySplash={handleReplaySplash}
-                    onToast={pushToast}
-                  />
-                )}
-                {activeTab === "admin" &&
-                  IS_ADMIN_BUNDLE &&
-                  snapshot.is_admin_build === true &&
-                  AdminPanel && (
-                    <React.Suspense
-                      fallback={
-                        <div className="liquid-card rounded-[20px] p-6 text-sm text-white/60">
-                          Memuat Panel Admin…
-                        </div>
+                  {activeTab === "add-game" && (
+                    <AddGameView
+                      snapshot={snapshot}
+                      auth={auth}
+                      selectedGame={selectedGame}
+                      onSelectGame={handleSelectGame}
+                      onRedeemSuccess={handleRedeemSuccess}
+                      onGameInstalled={handleGameInstalled}
+                      onDailyLimitReached={setDailyLimitModal}
+                      onToast={pushToast}
+                    />
+                  )}
+                  {activeTab === "my-games" && (
+                    <MyGamesView
+                      refreshSignal={installedRefreshSeq}
+                      onSteamRestarted={handleSteamRestarted}
+                      onToast={pushToast}
+                    />
+                  )}
+                  {activeTab === "fixes" && (
+                    <FixesView
+                      onOpenRemoteAssist={() => setShowRemoteModal(true)}
+                      onToast={pushToast}
+                    />
+                  )}
+                  {activeTab === "plugin" &&
+                    (snapshot.status.is_vip || snapshot.is_admin_build) && (
+                      <PluginView snapshot={snapshot} onToast={pushToast} />
+                    )}
+                  {activeTab === "downloads" && (
+                    <DownloadsView
+                      jobs={downloads}
+                      onJobsCleared={setDownloads}
+                      onRetryGame={(id, name) =>
+                        void handleRetryDownloadGame(id, name)
                       }
-                    >
-                      <AdminPanel onToast={pushToast} />
-                    </React.Suspense>
+                      onToast={pushToast}
+                    />
                   )}
-              </motion.div>
-            </AnimatePresence>
-          </main>
+                  {activeTab === "settings" && (
+                    <SettingsView
+                      snapshot={snapshot}
+                      steam={steam}
+                      reducedTransparency={reducedTransparency}
+                      onToggleReducedTransparency={
+                        handleToggleReducedTransparency
+                      }
+                      closeToTray={closeToTray}
+                      onCloseToTrayChanged={setCloseToTray}
+                      onSteamUpdated={setSteam}
+                      onRefreshStatus={() => void handleRefreshStatus()}
+                      onUpdateChecked={(res) => {
+                        setUpdateInfo(res);
+                        if (res.update_available) setShowUpdateModal(true);
+                      }}
+                      onReplayTour={() => startTourAtStep(0, true)}
+                      splashMuted={splashMuted}
+                      onToggleSplashMuted={handleToggleSplashMuted}
+                      onReplaySplash={handleReplaySplash}
+                      onToast={pushToast}
+                    />
+                  )}
+                  {activeTab === "admin" &&
+                    IS_ADMIN_BUNDLE &&
+                    snapshot.is_admin_build === true &&
+                    AdminPanel && (
+                      <React.Suspense
+                        fallback={
+                          <div className="liquid-card rounded-[20px] p-6 text-sm text-white/60">
+                            Memuat Panel Admin…
+                          </div>
+                        }
+                      >
+                        <AdminPanel onToast={pushToast} />
+                      </React.Suspense>
+                    )}
+                </motion.div>
+              </AnimatePresence>
+            </main>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* 5-Step Interactive Spotlight Tour (suspends cleanly whenever any modal is visible) */}
       <SpotlightTourOverlay

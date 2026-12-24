@@ -21,6 +21,7 @@ import type {
   PluginStatusInfo,
   RedeemCodeOutcome,
   SourceAvailability,
+  SteamAppDetails,
   SteamStatusInfo,
   UpdateCheckResult,
   VipRevokedEvent,
@@ -148,6 +149,24 @@ export async function checkGameSources(
   appId: number
 ): Promise<SourceAvailability[]> {
   return invoke<SourceAvailability[]>("check_game_sources", { appId });
+}
+
+export async function getSteamAppDetails(
+  appId: number
+): Promise<SteamAppDetails> {
+  return invoke<SteamAppDetails>("get_steam_app_details", { appId });
+}
+
+export async function launchSteamGame(appId: number): Promise<LaunchOutcome> {
+  if (isTauriRuntime()) {
+    return invoke<LaunchOutcome>("launch_steam_game", { appId });
+  }
+  window.open(`steam://rungameid/${appId}`, "_blank", "noopener,noreferrer");
+  return {
+    launched: true,
+    mode: "browser_uri",
+    message: `Meluncurkan game #${appId} melalui Steam...`,
+  };
 }
 
 export async function installGame(

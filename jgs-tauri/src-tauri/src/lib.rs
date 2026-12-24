@@ -25,7 +25,9 @@ use tauri::{AppHandle, Emitter, Manager, State, WindowEvent};
 use tauri_plugin_clipboard_manager::ClipboardExt;
 
 use crate::auth::{AuthManager, DiscordAuthInfo};
-use crate::catalog::{CatalogGameItem, FeaturedCatalogResponse, SourceAvailability};
+use crate::catalog::{
+    CatalogGameItem, FeaturedCatalogResponse, SourceAvailability, SteamAppDetails,
+};
 use crate::diagnostics::DiagnosticEntry;
 use crate::fixes::{FixInstallOutcome, FixListingsResponse, GameFixesResponse};
 use crate::installer::{DownloadProgressEvent, InstallGameResult};
@@ -466,6 +468,20 @@ async fn check_game_sources(
     app_id: u64,
 ) -> Result<Vec<SourceAvailability>, String> {
     catalog::check_game_sources(app_id, Some(&state.diagnostics)).await
+}
+
+#[tauri::command]
+async fn get_steam_app_details(
+    state: State<'_, AppState>,
+    app_id: u64,
+) -> Result<SteamAppDetails, String> {
+    catalog::get_steam_app_details(app_id, Some(&state.diagnostics)).await
+}
+
+#[tauri::command]
+fn launch_steam_game(state: State<'_, AppState>, app_id: u64) -> Result<LaunchOutcome, String> {
+    state.ensure_not_banned()?;
+    remote::open_steam_run_uri(app_id, Some(&state.diagnostics))
 }
 
 #[tauri::command]
@@ -994,6 +1010,8 @@ pub fn run() {
         search_games,
         get_featured_games,
         check_game_sources,
+        get_steam_app_details,
+        launch_steam_game,
         install_game,
         get_download_queue,
         cancel_download,
@@ -1061,6 +1079,8 @@ pub fn run() {
         search_games,
         get_featured_games,
         check_game_sources,
+        get_steam_app_details,
+        launch_steam_game,
         install_game,
         get_download_queue,
         cancel_download,

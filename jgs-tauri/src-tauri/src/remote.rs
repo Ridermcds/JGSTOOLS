@@ -189,6 +189,30 @@ fn find_local_rustdesk() -> Option<PathBuf> {
     None
 }
 
+/// Opens a Steam game via `steam://rungameid/<app_id>` (strictly numeric u64, no injection surface).
+pub fn open_steam_run_uri(
+    app_id: u64,
+    diagnostics: Option<&DiagnosticsStore>,
+) -> Result<LaunchOutcome, String> {
+    if app_id == 0 {
+        return Err("AppID game tidak valid.".to_string());
+    }
+    let uri = format!("steam://rungameid/{app_id}");
+    open_uri_os(&uri).map_err(|e| {
+        let msg = format!("Gagal meluncurkan game #{app_id} melalui Steam: {e}");
+        if let Some(d) = diagnostics {
+            d.log_warn("remote", &msg);
+        }
+        "Tidak dapat meluncurkan Steam secara otomatis. Pastikan Steam sudah terpasang."
+            .to_string()
+    })?;
+    Ok(LaunchOutcome {
+        launched: true,
+        mode: "steam_rungameid".to_string(),
+        message: format!("Meluncurkan game #{app_id} melalui Steam..."),
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -201,5 +225,10 @@ mod tests {
         assert!(validate_https_url("javascript:alert(1)").is_err());
         assert!(validate_https_url("file:///C:/Windows/cmd.exe").is_err());
         assert!(validate_https_url("https://example.com/\"bad").is_err());
+    }
+
+    #[test]
+    fn rejects_zero_steam_app_id() {
+        assert!(open_steam_run_uri(0, None).is_err());
     }
 }

@@ -497,3 +497,24 @@ pre,
 [data-theme="vvip"] .liquid-scroll::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 214, 128, 0.36);
 }
+
+/* ============================================================================
+ * VVIP Netflix / Steam Big Picture Utilities
+ * ============================================================================ */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.vvip-cinema-shell {
+  background: linear-gradient(
+    180deg,
+    rgba(10, 9, 8, 0.92) 0%,
+    rgba(13, 11, 9, 0.88) 45%,
+    rgba(9, 8, 7, 0.94) 100%
+  );
+}
