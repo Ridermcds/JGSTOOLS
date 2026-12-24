@@ -354,36 +354,7 @@ export const App: React.FC = () => {
     let unlisteners: Array<() => void> = [];
 
     void (async () => {
-      try {
-        const boot = await getBootstrapState();
-        if (!mounted) return;
-        applySnapshot(boot.snapshot);
-        setAuth(boot.auth);
-        setSteam(boot.steam);
-        setDownloads(boot.downloads);
-        if (boot.announcements.length > 0) {
-          setAnnouncements(boot.announcements);
-        }
-        if (boot.update?.update_available) {
-          setUpdateInfo(boot.update);
-          setShowUpdateModal(true);
-        }
-
-        // Auto-launch 5-Step Spotlight Tour on true first run
-        if (!boot.snapshot.onboarding_completed && !tourAutoStartedRef.current) {
-          tourAutoStartedRef.current = true;
-          const initial: TourStepIndex = !boot.auth.is_signed_in
-            ? 0
-            : !boot.snapshot.has_ever_redeemed && !boot.snapshot.status.is_vip
-              ? 1
-              : 2;
-          setTourStep(initial);
-          setTourOpen(true);
-        }
-      } catch {
-        // Watcher will sync shortly
-      }
-
+      // Subscribe BEFORE reading bootstrap state so we never miss the watcher's initial sync event.
       unlisteners = await subscribeAppEvents({
         onStatusUpdated: (next) => {
           if (!mounted) return;
@@ -439,6 +410,54 @@ export const App: React.FC = () => {
           void refreshSteamStatus();
         },
       });
+
+      if (!mounted) {
+        for (const unlisten of unlisteners) {
+          unlisten();
+        }
+        return;
+      }
+
+      try {
+        const boot = await getBootstrapState();
+        if (!mounted) return;
+        applySnapshot(boot.snapshot);
+        setAuth(boot.auth);
+        setSteam(boot.steam);
+        setDownloads(boot.downloads);
+        if (boot.announcements.length > 0) {
+          setAnnouncements(boot.announcements);
+        }
+        if (boot.update?.update_available) {
+          setUpdateInfo(boot.update);
+          setShowUpdateModal(true);
+        }
+
+        // Trigger a non-blocking live sync immediately if bootstrap hasn't synced yet (runs behind SplashScreen).
+        if (!boot.snapshot.online_synced) {
+          void checkHwidStatus()
+            .then((fresh) => {
+              if (mounted) applySnapshot(fresh);
+            })
+            .catch(() => {
+              // Background watcher will retry automatically
+            });
+        }
+
+        // Auto-launch 5-Step Spotlight Tour on true first run
+        if (!boot.snapshot.onboarding_completed && !tourAutoStartedRef.current) {
+          tourAutoStartedRef.current = true;
+          const initial: TourStepIndex = !boot.auth.is_signed_in
+            ? 0
+            : !boot.snapshot.has_ever_redeemed && !boot.snapshot.status.is_vip
+              ? 1
+              : 2;
+          setTourStep(initial);
+          setTourOpen(true);
+        }
+      } catch {
+        // Watcher will sync shortly
+      }
     })();
 
     return () => {

@@ -32,6 +32,10 @@ jobs:
           $url = $env:SUPABASE_URL.Trim()
           $pub = $env:SUPABASE_PUBLISHABLE_KEY.Trim()
           $sec = $env:SUPABASE_SECRET_KEY.Trim()
+          if ($url -notmatch '^https://[a-zA-Z0-9.-]+\.supabase\.co$') {
+            Write-Error "SUPABASE_URL tidak valid (harus URL mentah https://<ref>.supabase.co tanpa markdown/spasi/kurung)."
+            exit 1
+          }
           $content = @"
           pub const SUPABASE_URL: &str = "$url";
           pub const SUPABASE_PUBLISHABLE_KEY: &str = "$pub";
@@ -49,6 +53,7 @@ jobs:
       - name: Build Customer (Windows MSVC)
         shell: pwsh
         env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY || secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
           $ErrorActionPreference = "Stop"
@@ -105,8 +110,12 @@ jobs:
           if ($secret -and (Test-BytesContains $exeBytes $secret)) {
             throw "SECURITY FAIL: SUPABASE_SECRET_KEY found in Customer binary!"
           }
-          if (-not (Test-BytesContains $exeBytes "supabase.co")) {
-            throw "CONFIG FAIL: supabase.co not embedded in Customer binary!"
+          $envUrl = $env:SUPABASE_URL.Trim()
+          if (Test-BytesContains $exeBytes ("[" + $envUrl)) {
+            throw "CONFIG FAIL: Markdown-wrapped SUPABASE_URL found in Customer binary!"
+          }
+          if (-not (Test-BytesContains $exeBytes $envUrl)) {
+            throw "CONFIG FAIL: Exact SUPABASE_URL not embedded in Customer binary!"
           }
 
           Get-ChildItem -Path "jgs-tauri/dist" -Recurse -File | ForEach-Object {
