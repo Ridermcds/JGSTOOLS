@@ -820,6 +820,15 @@ async fn admin_disable_active_version(
         .await
 }
 
+#[cfg(feature = "admin-build")]
+#[tauri::command]
+async fn admin_search_steam_games(
+    state: State<'_, AppState>,
+    query: String,
+) -> Result<Vec<admin::AdminSteamGameItem>, String> {
+    admin::search_steam_games(&query, Some(&state.diagnostics)).await
+}
+
 // ── Native Vibrancy & System Tray Setup ──────────────────────────────────────
 
 fn apply_native_window_vibrancy(window: &tauri::WebviewWindow) {
@@ -841,9 +850,50 @@ fn restore_main_window(app: &AppHandle) {
         let _ = window.show();
         let _ = window.set_focus();
     }
+    #[cfg(not(feature = "admin-build"))]
     watcher::trigger_focus_recheck(app.clone());
 }
 
+#[cfg(feature = "admin-build")]
+fn setup_system_tray(app: &tauri::App) -> tauri::Result<()> {
+    let open_item =
+        MenuItem::with_id(app, "tray_open", "Buka JGS Admin Panel", true, None::<&str>)?;
+    let separator = PredefinedMenuItem::separator(app)?;
+    let quit_item = MenuItem::with_id(app, "tray_quit", "Keluar", true, None::<&str>)?;
+
+    let menu = Menu::with_items(app, &[&open_item, &separator, &quit_item])?;
+
+    let mut tray_builder = TrayIconBuilder::with_id("jgs-tray")
+        .menu(&menu)
+        .tooltip("JGS Admin Panel — Joshua Gaming Shop")
+        .show_menu_on_left_click(false)
+        .on_menu_event(|app, event| match event.id.as_ref() {
+            "tray_open" => restore_main_window(app),
+            "tray_quit" => {
+                app.exit(0);
+            }
+            _ => {}
+        })
+        .on_tray_icon_event(|tray, event| {
+            if let TrayIconEvent::Click {
+                button: MouseButton::Left,
+                button_state: MouseButtonState::Up,
+                ..
+            } = event
+            {
+                restore_main_window(tray.app_handle());
+            }
+        });
+
+    if let Some(icon) = app.default_window_icon() {
+        tray_builder = tray_builder.icon(icon.clone());
+    }
+
+    tray_builder.build(app)?;
+    Ok(())
+}
+
+#[cfg(not(feature = "admin-build"))]
 fn setup_system_tray(app: &tauri::App) -> tauri::Result<()> {
     let open_item =
         MenuItem::with_id(app, "tray_open", "Buka Project B Unlocker", true, None::<&str>)?;
@@ -922,9 +972,10 @@ pub fn run() {
                 apply_native_window_vibrancy(&window);
 
                 #[cfg(feature = "admin-build")]
-                let _ = window.set_title("Project B Unlocker (Admin) — JGS Tools");
+                let _ = window.set_title("JGS Admin Panel — Joshua Gaming Shop");
 
                 // Support `--minimized` startup flag quietly into System Tray
+                #[cfg(not(feature = "admin-build"))]
                 if std::env::args().any(|a| a == "--minimized") {
                     let _ = window.hide();
                     let state = app.state::<AppState>();
@@ -941,6 +992,7 @@ pub fn run() {
                     .log_warn("tray", format!("Tray sistem tidak tersedia: {e}"));
             }
 
+            #[cfg(not(feature = "admin-build"))]
             watcher::start_background_watcher(app.handle().clone());
             Ok(())
         })
@@ -949,6 +1001,7 @@ pub fn run() {
                 return;
             }
             match event {
+                #[cfg(not(feature = "admin-build"))]
                 WindowEvent::CloseRequested { api, .. } => {
                     let close_to_tray = {
                         let state = window.state::<AppState>();
@@ -964,6 +1017,7 @@ pub fn run() {
                         let _ = window.hide();
                     }
                 }
+                #[cfg(not(feature = "admin-build"))]
                 WindowEvent::Focused(true) => {
                     watcher::trigger_focus_recheck(window.app_handle().clone());
                 }
@@ -1046,6 +1100,7 @@ pub fn run() {
         admin_get_active_version,
         admin_publish_version,
         admin_disable_active_version,
+        admin_search_steam_games,
     ]);
 
     #[cfg(not(feature = "admin-build"))]

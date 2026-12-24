@@ -12,6 +12,11 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { invoke } from "@tauri-apps/api/core";
+import { Check, Copy, MessageSquareText } from "lucide-react";
+import {
+  SteamGameSearchPicker,
+  type SelectedSteamGame,
+} from "../components/admin/SteamGameSearchPicker";
 import { isTauriRuntime } from "../lib/tauriApi";
 import type { ToastNotice } from "../types/app";
 
@@ -115,7 +120,7 @@ interface AdminAppVersionsResponse {
   note: string | null;
 }
 
-type AdminTabId = "codes" | "devices" | "announcements" | "updates";
+export type AdminTabId = "codes" | "devices" | "announcements" | "updates";
 
 // ── Constants ────────────────────────────────────────────────────────────────
 
@@ -570,18 +575,53 @@ const ConfirmModal: React.FC<{ state: ConfirmState | null; onClose: () => void }
 
 type CodeFilter = "all" | "vvip" | "regular" | "available" | "used";
 
+interface GeneratedCodesMeta {
+  isVip: boolean;
+  gameName: string;
+  appId: number;
+  isDlc: boolean;
+  vipDurationDays: number | null;
+  adminNote: string | null;
+}
+
+function formatBuyerChatMessage(codes: string[], meta: GeneratedCodesMeta): string {
+  const header = meta.isVip
+    ? `Terima kasih sudah order JGS VVIP (Unlock All${
+        meta.vipDurationDays ? ` ${meta.vipDurationDays} Hari` : " Permanen"
+      })!`
+    : `Terima kasih sudah order ${meta.isDlc ? "DLC " : ""}${
+        meta.gameName || `Game AppID ${meta.appId}`
+      } (AppID ${meta.appId})!`;
+
+  const codeLabel = "Kode Redeem Anda:";
+  const codeBlock = codes.map((c) => `• ${c}`).join("\n");
+
+  const steps = [
+    "Cara Aktivasi di Project B Unlocker:",
+    "1. Buka aplikasi Project B Unlocker di PC Anda.",
+    "2. Login akun Discord & masukkan Kode Redeem di atas.",
+    "3. Klik Pasang / Install game, lalu Restart Steam.",
+    "4. Buka Steam Library & nikmati game Anda!",
+  ].join("\n");
+
+  return [header, "", codeLabel, codeBlock, "", steps].join("\n");
+}
+
 const VoucherTab: React.FC<{ onToast: ToastFn }> = ({ onToast }) => {
   const [kind, setKind] = useState<"vvip" | "regular">("vvip");
   const [mode, setMode] = useState<"single" | "batch">("single");
   const [countStr, setCountStr] = useState("10");
   const [appId, setAppId] = useState("");
   const [gameName, setGameName] = useState("");
+  const [selectedGame, setSelectedGame] = useState<SelectedSteamGame | null>(null);
   const [isDlc, setIsDlc] = useState(false);
   const [vipPreset, setVipPreset] = useState("30");
   const [vipCustom, setVipCustom] = useState("");
   const [note, setNote] = useState("");
   const [generating, setGenerating] = useState(false);
   const [result, setResult] = useState<BatchGenerateCodesResponse | null>(null);
+  const [generatedMeta, setGeneratedMeta] = useState<GeneratedCodesMeta | null>(null);
+  const [copiedMode, setCopiedMode] = useState<"code" | "chat" | null>(null);
 
   const [codes, setCodes] = useState<AdminRedeemCodeRow[]>([]);
   const [loading, setLoading] = useState(false);
@@ -644,6 +684,15 @@ const VoucherTab: React.FC<{ onToast: ToastFn }> = ({ onToast }) => {
         },
       });
       setResult(resp);
+      setGeneratedMeta({
+        isVip,
+        gameName: isVip ? "" : gameName.trim(),
+        appId: isVip ? 0 : parsedAppId,
+        isDlc: isVip ? false : isDlc,
+        vipDurationDays: vipDays,
+        adminNote: note.trim() || null,
+      });
+      setCopiedMode(null);
       onToast("success", "Kode Berhasil Dibuat", resp.message);
       void loadCodes();
     } catch (e) {
@@ -657,7 +706,39 @@ const VoucherTab: React.FC<{ onToast: ToastFn }> = ({ onToast }) => {
     if (!result || result.codes.length === 0) return;
     try {
       await copyText(result.codes.join("\n"));
+      setCopiedMode("code");
+      window.setTimeout(() => setCopiedMode((m) => (m === "code" ? null : m)), 2000);
       onToast("success", "Tersalin!", `${result.codes.length} kode disalin ke clipboard.`);
+    } catch (e) {
+      onToast("error", "Gagal Menyalin", errText(e));
+    }
+  };
+
+  const handleCopyBuyerChat = async () => {
+    if (!result || result.codes.length === 0 || !generatedMeta) return;
+    try {
+      const msg = formatBuyerChatMessage(result.codes, generatedMeta);
+      await copyText(msg);
+      setCopiedMode("chat");
+      window.setTimeout(() => setCopiedMode((m) => (m === "chat" ? null : m)), 2200);
+      onToast("success", "Chat Pembeli Tersalin!", "Siap ditempel ke chat Shopee / Discord pembeli.");
+    } catch (e) {
+      onToast("error", "Gagal Menyalin", errText(e));
+    }
+  };
+
+  const handleCopyRowChat = async (row: AdminRedeemCodeRow) => {
+    try {
+      const msg = formatBuyerChatMessage([row.code], {
+        isVip: row.is_vip_code,
+        gameName: row.game_name,
+        appId: row.app_id,
+        isDlc: row.is_dlc,
+        vipDurationDays: row.duration_days,
+        adminNote: row.admin_note,
+      });
+      await copyText(msg);
+      onToast("success", "Format Chat Tersalin!", row.code);
     } catch (e) {
       onToast("error", "Gagal Menyalin", errText(e));
     }
@@ -750,30 +831,30 @@ const VoucherTab: React.FC<{ onToast: ToastFn }> = ({ onToast }) => {
                 />
               </div>
             ) : (
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <FieldLabel>Steam AppID</FieldLabel>
-                  <input
-                    type="number"
-                    min={1}
-                    className={inputClass}
-                    placeholder="contoh: 1245620"
-                    value={appId}
-                    onChange={(e) => setAppId(e.target.value)}
-                  />
-                </div>
-                <div>
-                  <FieldLabel hint="(opsional)">Nama Game</FieldLabel>
-                  <input
-                    className={inputClass}
-                    placeholder="contoh: ELDEN RING"
-                    value={gameName}
-                    onChange={(e) => setGameName(e.target.value)}
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <Toggle checked={isDlc} onChange={setIsDlc} label="Kode untuk DLC" />
-                </div>
+              <div className="space-y-3">
+                <SteamGameSearchPicker
+                  selectedGame={selectedGame}
+                  appId={appId}
+                  gameName={gameName}
+                  isDlc={isDlc}
+                  onSelectGame={(game) => {
+                    setSelectedGame(game);
+                    setAppId(String(game.appId));
+                    setGameName(game.name);
+                  }}
+                  onClearGame={() => {
+                    setSelectedGame(null);
+                    setAppId("");
+                    setGameName("");
+                  }}
+                  onManualAppIdChange={(nextId) => {
+                    setSelectedGame(null);
+                    setAppId(nextId);
+                  }}
+                  onGameNameChange={setGameName}
+                  onDlcToggle={setIsDlc}
+                />
+                <Toggle checked={isDlc} onChange={setIsDlc} label="Kode untuk DLC" />
               </div>
             )}
 
@@ -793,18 +874,42 @@ const VoucherTab: React.FC<{ onToast: ToastFn }> = ({ onToast }) => {
           </div>
 
           <div className="flex min-h-[220px] flex-col rounded-[16px] bg-black/20 p-4">
-            <div className="mb-2 flex items-center justify-between gap-2">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <span className="text-[12px] font-medium text-white/70">
                 Hasil Kode {result ? `(${result.codes.length})` : ""}
               </span>
-              <Btn
-                variant="success"
-                size="sm"
-                disabled={!result || result.codes.length === 0}
-                onClick={() => void handleCopyAll()}
-              >
-                Salin Semua Kode
-              </Btn>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Btn
+                  variant="success"
+                  size="sm"
+                  disabled={!result || result.codes.length === 0}
+                  onClick={() => void handleCopyAll()}
+                >
+                  {copiedMode === "code" ? (
+                    <Check className="h-3.5 w-3.5" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5" />
+                  )}
+                  {copiedMode === "code"
+                    ? "Tersalin!"
+                    : result && result.codes.length > 1
+                      ? "Copy Semua Kode"
+                      : "Copy Kode"}
+                </Btn>
+                <Btn
+                  variant="primary"
+                  size="sm"
+                  disabled={!result || result.codes.length === 0 || !generatedMeta}
+                  onClick={() => void handleCopyBuyerChat()}
+                >
+                  {copiedMode === "chat" ? (
+                    <Check className="h-3.5 w-3.5" />
+                  ) : (
+                    <MessageSquareText className="h-3.5 w-3.5" />
+                  )}
+                  {copiedMode === "chat" ? "Chat Tersalin!" : "Copy + Format Chat Pembeli"}
+                </Btn>
+              </div>
             </div>
             {result && result.codes.length > 0 ? (
               <>
@@ -926,6 +1031,14 @@ const VoucherTab: React.FC<{ onToast: ToastFn }> = ({ onToast }) => {
                     <td className="px-3 py-2 text-[11.5px] text-white/55">{fmtWib(c.created_at)}</td>
                     <td className="px-3 py-2">
                       <div className="flex justify-end gap-1.5">
+                        <Btn
+                          size="sm"
+                          title="Salin kode + format chat pembeli"
+                          onClick={() => void handleCopyRowChat(c)}
+                        >
+                          <MessageSquareText className="h-3 w-3" />
+                          Chat
+                        </Btn>
                         {c.is_redeemed && (
                           <Btn
                             size="sm"
@@ -2075,49 +2188,67 @@ const UpdatesTab: React.FC<{ onToast: ToastFn }> = ({ onToast }) => {
 
 // ── Root Admin Panel ─────────────────────────────────────────────────────────
 
-const ADMIN_TABS: Array<{ key: AdminTabId; label: string }> = [
-  { key: "codes", label: "Kode Voucher" },
+export const ADMIN_TABS: Array<{ key: AdminTabId; label: string }> = [
+  { key: "codes", label: "Kode Redeem" },
   { key: "devices", label: "Perangkat & HWID" },
-  { key: "announcements", label: "Pengumuman Global" },
+  { key: "announcements", label: "Pengumuman" },
   { key: "updates", label: "Update Aplikasi" },
 ];
 
 export interface AdminPanelProps {
   onToast: ToastFn;
+  activeTab?: AdminTabId;
+  onTabChange?: (tab: AdminTabId) => void;
+  hideHeader?: boolean;
 }
 
-export const AdminPanel: React.FC<AdminPanelProps> = ({ onToast }) => {
-  const [tab, setTab] = useState<AdminTabId>("codes");
+export const AdminPanel: React.FC<AdminPanelProps> = ({
+  onToast,
+  activeTab,
+  onTabChange,
+  hideHeader = false,
+}) => {
+  const [internalTab, setInternalTab] = useState<AdminTabId>("codes");
+  const tab = activeTab ?? internalTab;
+  const setTab = (next: AdminTabId) => {
+    if (onTabChange) {
+      onTabChange(next);
+    } else {
+      setInternalTab(next);
+    }
+  };
 
   return (
     <div className="space-y-4 pb-4">
-      <div className="liquid-chrome liquid-chrome-refract relative rounded-[22px] p-5">
-        <div className="relative z-[1] flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-[19px] font-semibold text-white">Panel Admin JGS</h2>
-              <Badge tone="red">ADMIN BUILD</Badge>
+      {!hideHeader && (
+        <div className="liquid-chrome liquid-chrome-refract relative rounded-[22px] p-5">
+          <div className="relative z-[1] flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-[19px] font-semibold text-white">Panel Admin JGS</h2>
+                <Badge tone="red">ADMIN BUILD</Badge>
+              </div>
+              <p className="mt-0.5 text-[12.5px] text-white/55">
+                Kelola kode voucher, perangkat, pengumuman, dan update langsung ke Supabase.
+              </p>
             </div>
-            <p className="mt-0.5 text-[12.5px] text-white/55">
-              Kelola kode voucher, perangkat, pengumuman, dan update langsung ke Supabase.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-1.5 rounded-full bg-black/20 p-1">
-            {ADMIN_TABS.map((t) => (
-              <button
-                key={t.key}
-                type="button"
-                onClick={() => setTab(t.key)}
-                className={`gel-interactive rounded-full px-4 py-1.5 text-[12.5px] font-semibold transition-colors ${
-                  tab === t.key ? "liquid-nav-active-pill text-white" : "text-white/60 hover:text-white"
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
+            <div className="flex flex-wrap gap-1.5 rounded-full bg-black/20 p-1">
+              {ADMIN_TABS.map((t) => (
+                <button
+                  key={t.key}
+                  type="button"
+                  onClick={() => setTab(t.key)}
+                  className={`gel-interactive rounded-full px-4 py-1.5 text-[12.5px] font-semibold transition-colors ${
+                    tab === t.key ? "liquid-nav-active-pill text-white" : "text-white/60 hover:text-white"
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {!isTauriRuntime() && (
         <div className="rounded-[14px] bg-[#ff9f0a]/15 p-3 text-[12.5px] text-[#ffc66b]">

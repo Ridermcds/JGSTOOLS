@@ -60,7 +60,7 @@ import { SettingsView } from "./views/SettingsView";
  * Admin Panel chunk is never emitted into `dist/`.
  */
 const IS_ADMIN_BUNDLE = import.meta.env.VITE_ADMIN_BUILD === "1";
-const AdminPanel = IS_ADMIN_BUNDLE ? React.lazy(() => import("./pages/AdminPanel")) : null;
+const AdminShell = IS_ADMIN_BUNDLE ? React.lazy(() => import("./pages/AdminShell")) : null;
 
 const STORAGE_REDUCED_TRANSPARENCY = "jgs_reduced_transparency";
 const STORAGE_DISMISSED_ANNOUNCEMENTS = "jgs_dismissed_announcement_ids";
@@ -137,7 +137,7 @@ function readDismissedAnnouncementIds(): number[] {
   }
 }
 
-export const App: React.FC = () => {
+const CustomerApp: React.FC = () => {
   const [activeTab, setActiveTab] = useState<NavTabId>("home");
   const [snapshot, setSnapshot] = useState<ClientStatusSnapshot>(INITIAL_SNAPSHOT);
   const [auth, setAuth] = useState<DiscordAuthInfo>(INITIAL_AUTH);
@@ -710,21 +710,7 @@ export const App: React.FC = () => {
           reducedTransparency={reducedTransparency}
           closeToTray={closeToTray}
           splashMuted={splashMuted}
-          adminPanelSlot={
-            IS_ADMIN_BUNDLE &&
-            snapshot.is_admin_build === true &&
-            AdminPanel ? (
-              <React.Suspense
-                fallback={
-                  <div className="liquid-card rounded-[20px] p-6 text-sm text-white/60">
-                    Memuat Panel Admin…
-                  </div>
-                }
-              >
-                <AdminPanel onToast={pushToast} />
-              </React.Suspense>
-            ) : null
-          }
+          adminPanelSlot={null}
           onRefreshStatus={() => void handleRefreshStatus()}
           onOpenUpdateModal={() => setShowUpdateModal(true)}
           onOpenRemoteAssist={() => setShowRemoteModal(true)}
@@ -871,20 +857,6 @@ export const App: React.FC = () => {
                       onToast={pushToast}
                     />
                   )}
-                  {activeTab === "admin" &&
-                    IS_ADMIN_BUNDLE &&
-                    snapshot.is_admin_build === true &&
-                    AdminPanel && (
-                      <React.Suspense
-                        fallback={
-                          <div className="liquid-card rounded-[20px] p-6 text-sm text-white/60">
-                            Memuat Panel Admin…
-                          </div>
-                        }
-                      >
-                        <AdminPanel onToast={pushToast} />
-                      </React.Suspense>
-                    )}
                 </motion.div>
               </AnimatePresence>
             </main>
@@ -1001,6 +973,23 @@ export const App: React.FC = () => {
       )}
     </div>
   );
+};
+
+export const App: React.FC = () => {
+  if (IS_ADMIN_BUNDLE && AdminShell) {
+    return (
+      <React.Suspense
+        fallback={
+          <div className="liquid-window-shell flex h-screen w-screen items-center justify-center rounded-[22px] bg-[#0B0F19] text-sm text-white/70">
+            Memuat JGS Admin Panel…
+          </div>
+        }
+      >
+        <AdminShell />
+      </React.Suspense>
+    );
+  }
+  return <CustomerApp />;
 };
 
 export default App;

@@ -234,3 +234,17 @@ export async function adminPublishVersion(
 export async function adminDisableActiveVersion(): Promise<AdminMutationOutcome> {
   return invoke<AdminMutationOutcome>("admin_disable_active_version");
 }
+
+export interface AdminSteamGameItem {
+  app_id: number;
+  name: string;
+  tiny_image: string;
+  header_image: string;
+  item_type: string | null;
+}
+
+export async function adminSearchSteamGames(
+  query: string
+): Promise<AdminSteamGameItem[]> {
+  return invoke<AdminSteamGameItem[]>("admin_search_steam_games", { query });
+}

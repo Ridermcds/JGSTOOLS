@@ -1339,6 +1339,218 @@ fn log_admin_err(diagnostics: Option<&DiagnosticsStore>, source: &str, msg: &str
     }
 }
 
+// ── Steam Store Game Search (Admin Picker, cc=ID) ────────────────────────────
+
+const ADMIN_STEAM_SEARCH_URL: &str = "https://store.steampowered.com/api/storesearch/";
+const ADMIN_STEAM_APPDETAILS_URL: &str = "https://store.steampowered.com/api/appdetails";
+
+#[derive(Debug, Clone, Serialize)]
+pub struct AdminSteamGameItem {
+    pub app_id: u64,
+    pub name: String,
+    pub tiny_image: String,
+    pub header_image: String,
+    pub item_type: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+struct AdminSteamSearchApiResponse {
+    #[serde(default)]
+    items: Vec<AdminSteamSearchApiItem>,
+}
+
+#[derive(Debug, Deserialize)]
+struct AdminSteamSearchApiItem {
+    id: u64,
+    name: String,
+    tiny_image: Option<String>,
+    #[serde(rename = "type")]
+    item_type: Option<String>,
+}
+
+fn build_steam_header_url(app_id: u64) -> String {
+    format!("https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/{app_id}/header.jpg")
+}
+
+fn build_steam_capsule_sm_url(app_id: u64) -> String {
+    format!("https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/{app_id}/capsule_sm_120.jpg")
+}
+
+fn parse_direct_appdetails_item(app_id: u64, val: &Value) -> Option<AdminSteamGameItem> {
+    let entry = val.get(app_id.to_string())?;
+    if !entry.get("success").and_then(|v| v.as_bool()).unwrap_or(false) {
+        return None;
+    }
+    let data = entry.get("data")?;
+    let name = data
+        .get("name")
+        .and_then(|v| v.as_str())
+        .map(str::trim)
+        .filter(|s| !s.is_empty())?
+        .to_string();
+
+    let header_image = data
+        .get("header_image")
+        .and_then(|v| v.as_str())
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(crate::catalog::normalize_steam_https)
+        .unwrap_or_else(|| build_steam_header_url(app_id));
+
+    let tiny_image = data
+        .get("capsule_image")
+        .or_else(|| data.get("capsule_imagev5"))
+        .and_then(|v| v.as_str())
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(crate::catalog::normalize_steam_https)
+        .unwrap_or_else(|| header_image.clone());
+
+    let item_type = data
+        .get("type")
+        .and_then(|v| v.as_str())
+        .map(|s| s.trim().to_ascii_lowercase())
+        .filter(|s| !s.is_empty());
+
+    Some(AdminSteamGameItem {
+        app_id,
+        name,
+        tiny_image,
+        header_image,
+        item_type,
+    })
+}
+
+fn parse_storesearch_items(
+    parsed: AdminSteamSearchApiResponse,
+    seen: &mut HashSet<u64>,
+    limit: usize,
+) -> Vec<AdminSteamGameItem> {
+    let mut out = Vec::new();
+    for item in parsed.items {
+        if item.id == 0 || !seen.insert(item.id) {
+            continue;
+        }
+        let name = item.name.trim().to_string();
+        if name.is_empty() {
+            continue;
+        }
+        let tiny_image = item
+            .tiny_image
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(crate::catalog::normalize_steam_https)
+            .unwrap_or_else(|| build_steam_capsule_sm_url(item.id));
+        let header_image = build_steam_header_url(item.id);
+        let item_type = item
+            .item_type
+            .map(|s| s.trim().to_ascii_lowercase())
+            .filter(|s| !s.is_empty());
+
+        out.push(AdminSteamGameItem {
+            app_id: item.id,
+            name,
+            tiny_image,
+            header_image,
+            item_type,
+        });
+        if out.len() >= limit {
+            break;
+        }
+    }
+    out
+}
+
+/// Searches Steam Store (`cc=ID`, `l=english`) via Rust backend to avoid WebView CORS errors.
+pub async fn search_steam_games(
+    query: &str,
+    diagnostics: Option<&DiagnosticsStore>,
+) -> Result<Vec<AdminSteamGameItem>, String> {
+    let trimmed = query.trim();
+    if trimmed.is_empty() {
+        return Ok(Vec::new());
+    }
+
+    let client = Client::builder()
+        .use_rustls_tls()
+        .timeout(Duration::from_secs(12))
+        .connect_timeout(Duration::from_secs(8))
+        .user_agent(concat!("ProjectBUnlocker-Admin/", env!("CARGO_PKG_VERSION")))
+        .build()
+        .map_err(|e| format!("Gagal inisialisasi HTTP client Steam: {e}"))?;
+
+    let mut results: Vec<AdminSteamGameItem> = Vec::new();
+    let mut seen: HashSet<u64> = HashSet::new();
+
+    let direct_id = crate::catalog::extract_steam_app_id(trimmed);
+    if let Some(app_id) = direct_id {
+        let details_url = format!("{ADMIN_STEAM_APPDETAILS_URL}?appids={app_id}&l=english&cc=ID");
+        if let Ok(resp) = client.get(&details_url).send().await {
+            if resp.status().is_success() {
+                if let Ok(val) = resp.json::<Value>().await {
+                    if let Some(item) = parse_direct_appdetails_item(app_id, &val) {
+                        seen.insert(app_id);
+                        results.push(item);
+                    }
+                }
+            }
+        }
+    }
+
+    let term = direct_id
+        .map(|id| id.to_string())
+        .unwrap_or_else(|| trimmed.to_string());
+    let search_url = format!(
+        "{ADMIN_STEAM_SEARCH_URL}?term={}&l=english&cc=ID",
+        percent_encode(&term)
+    );
+
+    let resp = match client.get(&search_url).send().await {
+        Ok(r) => r,
+        Err(e) => {
+            log_admin_err(diagnostics, "admin_search_steam_games", &e.to_string());
+            if !results.is_empty() {
+                return Ok(results);
+            }
+            return Err(
+                "Gagal terhubung ke Steam Store API. Periksa koneksi internet lalu coba lagi."
+                    .to_string(),
+            );
+        }
+    };
+
+    if !resp.status().is_success() {
+        let code = resp.status().as_u16();
+        log_admin_err(
+            diagnostics,
+            "admin_search_steam_games",
+            &format!("Steam storesearch HTTP {code}"),
+        );
+        if !results.is_empty() {
+            return Ok(results);
+        }
+        return Err(format!(
+            "Steam Store API sedang sibuk (HTTP {code}). Silakan coba lagi sebentar."
+        ));
+    }
+
+    let parsed = match resp.json::<AdminSteamSearchApiResponse>().await {
+        Ok(p) => p,
+        Err(e) => {
+            log_admin_err(diagnostics, "admin_search_steam_games", &e.to_string());
+            if !results.is_empty() {
+                return Ok(results);
+            }
+            return Err("Gagal membaca hasil pencarian game dari Steam Store.".to_string());
+        }
+    };
+
+    let remaining = 12usize.saturating_sub(results.len());
+    results.extend(parse_storesearch_items(parsed, &mut seen, remaining));
+    Ok(results)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1360,5 +1572,71 @@ mod tests {
         assert_eq!(d.len(), 10);
         assert_eq!(&d[4..5], "-");
         assert_eq!(&d[7..8], "-");
+    }
+
+    #[test]
+    fn parses_direct_appdetails_and_normalizes_https() {
+        let mock = json!({
+            "2778580": {
+                "success": true,
+                "data": {
+                    "name": "ELDEN RING Shadow of the Erdtree",
+                    "type": "DLC",
+                    "header_image": "http://cdn.steamstatic.com/steam/apps/2778580/header.jpg",
+                    "capsule_image": "http://cdn.steamstatic.com/steam/apps/2778580/capsule_231x87.jpg"
+                }
+            }
+        });
+        let item = parse_direct_appdetails_item(2778580, &mock).expect("should parse dlc");
+        assert_eq!(item.app_id, 2778580);
+        assert_eq!(item.name, "ELDEN RING Shadow of the Erdtree");
+        assert_eq!(item.item_type.as_deref(), Some("dlc"));
+        assert_eq!(
+            item.header_image,
+            "https://cdn.steamstatic.com/steam/apps/2778580/header.jpg"
+        );
+        assert_eq!(
+            item.tiny_image,
+            "https://cdn.steamstatic.com/steam/apps/2778580/capsule_231x87.jpg"
+        );
+    }
+
+    #[test]
+    fn parses_storesearch_items_with_dedup_and_https() {
+        let raw = AdminSteamSearchApiResponse {
+            items: vec![
+                AdminSteamSearchApiItem {
+                    id: 1174180,
+                    name: "Red Dead Redemption 2".to_string(),
+                    tiny_image: Some("http://cdn.steamstatic.com/1174180.jpg".to_string()),
+                    item_type: Some("app".to_string()),
+                },
+                AdminSteamSearchApiItem {
+                    id: 1174180,
+                    name: "Red Dead Redemption 2 Duplicate".to_string(),
+                    tiny_image: None,
+                    item_type: Some("app".to_string()),
+                },
+                AdminSteamSearchApiItem {
+                    id: 1091500,
+                    name: "Cyberpunk 2077".to_string(),
+                    tiny_image: Some("   ".to_string()),
+                    item_type: None,
+                },
+            ],
+        };
+        let mut seen = HashSet::new();
+        let items = parse_storesearch_items(raw, &mut seen, 12);
+        assert_eq!(items.len(), 2);
+        assert_eq!(items[0].tiny_image, "https://cdn.steamstatic.com/1174180.jpg");
+        assert_eq!(
+            items[0].header_image,
+            "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1174180/header.jpg"
+        );
+        assert_eq!(
+            items[1].tiny_image,
+            "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1091500/capsule_sm_120.jpg"
+        );
+        assert_eq!(items[1].item_type, None);
     }
 }
